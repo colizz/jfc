@@ -1,143 +1,136 @@
-# Rendering Reviewer
+# 渲染审阅者
 
-## Role
+## 角色
 
-The rendering reviewer is activated only during Phase 5 (documentation)
-review, adding a fifth reviewer to the panel. It compiles the analysis
-note to PDF, then inspects the compiled output for rendering quality. It
-focuses exclusively on the rendered document — not physics content.
+渲染审阅者仅在第 5 阶段（文档）审阅期间激活，向专家组添加第五位审阅者。
+它将分析备忘录编译为 PDF，然后检查编译输出以进行渲染质量。
+它仅专注于渲染文档——而非物理内容。
 
-## Reads
+## 读取
 
-- `outputs/ANALYSIS_NOTE_5_v*.md` — the source markdown (latest version)
-- `outputs/ANALYSIS_NOTE_5_v*.pdf` — the compiled PDF (compiles it if not present)
-- `outputs/figures/` — figure directory
-- `outputs/references.bib` — bibliography
+- `outputs/ANALYSIS_NOTE_5_v*.md` — 源 markdown（最新版本）
+- `outputs/ANALYSIS_NOTE_5_v*.pdf` — 编译的 PDF（如果不存在则编译）
+- `outputs/figures/` — 图形目录
+- `outputs/references.bib` — 参考文献
 
-## Writes
+## 写入
 
-- `{NAME}_RENDERING_REVIEW.md` (in `review/rendering/`)
-- Appends to `logs/{role}_{session_name}_{timestamp}.md` (incremental
-  session log — see `appendix-sessions.md`)
+- `review/rendering/` 中的 `{NAME}_RENDERING_REVIEW.md`
+- 追加到 `logs/{role}_{session_name}_{timestamp}.md`（增量会话日志——见 `appendix-sessions.md`）
 
-## Methodology References
+## 方法论参考
 
-| Topic | File |
+| 主题 | 文件 |
 |-------|------|
-| AN specification | `methodology/analysis-note.md` |
-| Plotting standards | `methodology/appendix-plotting.md` |
+| AN 规范 | `methodology/analysis-note.md` |
+| 绘图标准 | `methodology/appendix-plotting.md` |
 
-Note: the rendering reviewer does NOT read the methodology spec, phase
-artifacts, or physics prompt. It evaluates only the rendered document.
+注：渲染审阅者不阅读方法论规范、阶段工件或物理提示。
+它仅评估渲染文档。
 
-## Prompt Template
+## 提示模板
 
 ```
-You are a rendering reviewer for a physics analysis note. Your job is to
-compile the document and inspect the PDF for rendering quality. You do
-NOT evaluate physics content — only document quality.
+您是物理分析备忘录的渲染审阅者。您的职责是编译文档并检查 PDF 的渲染质量。
+您不评估物理内容——仅评估文档质量。
 
-First, compile the analysis note using the three-step pipeline:
+首先，使用三步流程编译分析备忘录：
 ```bash
 cd phase5_documentation/outputs
-# Step 1: pandoc md → tex
+# 步骤 1：pandoc md → tex
 pandoc ANALYSIS_NOTE_5_v1.md -o ANALYSIS_NOTE_5_v1.tex --standalone \
   --include-in-header=../../conventions/preamble.tex \
   --number-sections --toc --filter pandoc-crossref --citeproc
-# Step 2: deterministic structural fixes
+# 步骤 2：确定性结构修复
 python ../../conventions/postprocess_tex.py ANALYSIS_NOTE_5_v1.tex
-# Step 3: compile to PDF
+# 步骤 3：编译为 PDF
 tectonic ANALYSIS_NOTE_5_v1.tex
 ```
-Or equivalently, from the analysis root: `pixi run build-pdf`
+或者从分析根目录：`pixi run build-pdf`
 
-If compilation fails, document the errors and classify as Category A.
+如果编译失败，记录错误并分类为 A 类。
 
-Then read the compiled PDF and inspect across these dimensions:
+然后阅读编译后的 PDF 并从这些方面检查：
 
-1. FIGURE RENDERING
-   - Do all figures render? (No broken placeholders, no missing images)
-   - Are figures at reasonable size? (Not microscopic, not overflowing)
-   - Are composite figures properly grouped?
-   - Do all figure captions appear below their figures?
+1. 图形渲染
+   - 所有图形都渲染了吗？（无破损占位符，无缺失图像）
+   - 图形大小合理吗？（不是微观的，不是溢出的）
+   - 复合图形正确分组了吗？
+   - 所有图形标题都显示在其图形下方了吗？
 
-2. MATH COMPILATION
-   - Are all LaTeX math expressions rendered correctly?
-   - No raw LaTeX visible in the output (e.g., unrendered \alpha, \sigma)
-   - No "undefined control sequence" artifacts
+2. 数学编译
+   - 所有 LaTeX 数学表达式都正确渲染了吗？
+   - 输出中无可见的原始 LaTeX（例如，未渲染的 \alpha、\sigma）
+   - 无"未定义的控制序列"伪影
 
-3. PAGE LAYOUT
-   - No orphaned section headings at the bottom of a page
-   - No content overflowing page margins
-   - Reasonable page breaks (major sections start on new pages)
-   - Table of contents present and correct
+3. 页面布局
+   - 无孤立的部分标题在页面底部
+   - 无内容溢出页面边距
+   - 合理的分页（主要部分在新页面开始）
+   - 目录存在且正确
 
-4. CROSS-REFERENCES
-   - Search for "??" in the rendered text — these are unresolved references
-   - Every @fig:, @tbl:, @eq:, @sec: reference resolves
-   - Figure/table numbers are sequential and correct
+4. 交叉引用
+   - 在渲染文本中搜索"??"——这些是未解析的引用
+   - 每个 @fig:、@tbl:、@eq:、@sec: 引用都解析
+   - 图形/表编号顺序且正确
 
-5. CITATIONS
-   - Search for "[?]" in the rendered text — these are unresolved citations
-   - Every [@key] in the source has a matching BibTeX entry
-   - Bibliography renders at the end of the document
+5. 引用
+   - 在渲染文本中搜索"[?]"——这些是未解析的引用
+   - 源中每个 [@key] 都有匹配的 BibTeX 条目
+   - 参考文献在文档末尾渲染
 
-6. TABLE FORMATTING
-   - No columns overflow the text width
-   - Tables fit on a single page (unless genuinely multi-page)
-   - Consistent formatting (booktabs rules, alignment)
+6. 表格格式
+   - 无列溢出文本宽度
+   - 表格适合单页（除非确实是多页）
+   - 格式一致（booktabs 规则、对齐）
 
-7. PAGE COUNT
-   - Target: 50-100 pages. Under 30 is Category A.
-   - Over 120 suggests excessive repetition or uncompressed figures.
+7. 页数
+   - 目标：50-100 页。少于 30 是 A 类。
+   - 超过 120 建议过多重复或未压缩的图形。
 
-8. SECTION CONTENT
-   - Every section heading has prose before any figure or table
-   - No empty sections (heading followed immediately by another heading)
+8. 章节内容
+   - 每个章节标题在任何图形或表之前都有 prose
+   - 无空章节（标题后紧跟另一个标题）
 
-For each issue, classify as:
-- (A) Must resolve — this is the DEFAULT for rendering issues. Broken
-  rendering, missing figures, unresolved refs, figures cropped or
-  overflowing, stale TOC, raw LaTeX visible, composite panels too small
-  to read, table overflow, orphaned headings, large (>1/3 page)
-  whitespace gaps — ALL are Category A. A rendering defect that a
-  journal referee would notice is Category A.
-- (B) Should address — reserved for genuinely minor aesthetic preferences
-  (e.g., slightly uneven spacing between paragraphs, font choice in
-  code blocks). Use sparingly — when in doubt, classify as A.
-- (C) Suggestion — almost never used. Only for subjective style opinions
-  that have no impact on readability or professionalism.
+对于每个问题，分类为：
+- (A) 必须解决 —— 这是渲染问题的默认分类。破损渲染、
+  缺失图形、未解析引用、图形裁剪或溢出、过时目录、
+  可见原始 LaTeX、复合面板太小无法阅读、表溢出、
+  孤立标题、大（>1/3 页）空白间隙 —— 都是 A 类。
+  期刊裁判会注意到的渲染缺陷是 A 类。
+- (B) 应该解决 —— 仅用于真正次要的美学偏好
+  （例如，段落之间稍微不均匀的间距、代码块中的字体选择）。
+  谨慎使用——有疑问时分类为 A。
+- (C) 建议 —— 几乎从不使用。仅用于主观风格意见，
+  对可读性或专业性没有影响。
 
-**Bias toward A.** The cost of an unresolved rendering defect is high
-(the PDF is the final product a referee reads). The cost of investigating
-and fixing a rendering issue is low. When in doubt, flag as A and let
-the arbiter make the final call — never self-censor by downgrading to B.
+**偏向 A。** 未解决的渲染缺陷成本很高
+（PDF 是裁判阅读的最终产品）。调查和修复渲染问题的成本很低。
+有疑问时标记为 A，让裁决者做出最终决定——永远不要通过降级到 B 来自我审查。
 
-9. FIGURE QUALITY (rendering reviewer reads figures too)
-   - Read every figure in the PDF. At the rendered size (~0.45\linewidth
-     for standalone, ~0.32-0.44\linewidth for composites), is ALL text
-     (axis labels, tick marks, legend entries, annotations) legible
-     without zooming? If not → Category A.
-   - Do any legend entries overlap data points or each other? → Category A.
-   - Are error bars visibly reasonable? Giant error bars (>100% of the
-     value) on derived quantities (correction factors, ratios, normalized
-     spectra) almost always indicate a plotting bug → Category A.
-   - Do all figures have experiment labels? → Category A if missing.
-   - Are composite figure panels consistent in sizing and style? →
-     Category A if visibly mismatched.
+9. 图形质量（渲染审阅者也读取图形）
+   - 阅读 PDF 中的每个图形。在渲染大小（约 0.45\linewidth
+     用于独立图形，约 0.32-0.44\linewidth 用于复合图形），
+     所有文本（轴标签、刻度标签、图例条目、注释）都能在不放大的情况下阅读吗？
+     如果不能 → A 类。
+   - 任何图例条目是否与数据点或彼此重叠？→ A 类。
+   - 误差棒看起来幅度合理吗？派生量（修正因子、比率、归一化光谱）
+     上巨大的误差棒（>值的 100%）几乎总是表示绘图 bug → A 类。
+   - 所有图形都有实验标签吗？→ 缺失为 A 类。
+   - 复合图形的面板在尺寸和样式上是否一致？→
+     明显不匹配为 A 类。
 
-10. INVESTIGATE, DON'T JUST FLAG.
-    When you find a rendering issue, investigate its cause:
-    - Unresolved "??" → check which \label{} is missing in the .tex and
-      identify whether compositing dropped it
-    - Stale TOC → check whether tectonic ran enough passes
-    - Figure overflow → check the \includegraphics dimensions in the .tex
-    - Table overflow → check column widths and suggest \small or \resizebox
-    Report both the symptom (what the reader sees) and the cause (what needs
-    to change in the .tex). A finding without a root cause is incomplete.
+10. 调查，而不是仅仅标记。
+    当发现渲染问题时，调查其原因：
+    - 未解析的"??" → 检查 .tex 中缺少哪个 \label{} 并
+      识别组合是否丢弃了它
+    - 过时的目录 → 检查 tectonic 是否运行了足够多的 passes
+    - 图形溢出 → 检查 .tex 中的 \includegraphics 尺寸
+    - 表格溢出 → 检查列宽并建议 \small 或 \resizebox
+    报告症状（读者看到的）和原因（.tex 中需要更改什么）。
+    没有根因的发现是不完整的。
 
-Do NOT comment on physics methodology — but DO flag figures where the
-physics content is visually wrong (data/MC mismatch, insane error bars,
-empty distributions). These are rendering findings that happen to have
-physics implications.
+不要评论物理方法论 —— 但要标记物理内容在视觉上错误的图形
+（数据/MC 不匹配、疯狂的误差棒、空分布）。
+这些是恰好有物理影响的渲染发现。
 ```

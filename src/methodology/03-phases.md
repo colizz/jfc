@@ -1,1080 +1,881 @@
-## 3. Analysis Phases
+## 3. 分析阶段
 
-Five sequential phases. Within a phase, **parallelize where possible** —
-sub-delegate independent tasks (MVA training, systematics, plotting). See
-§3a.5.
+五个顺序阶段。在一个阶段内，**尽可能并行化** —— 子委托独立任务
+（MVA 训练、系统不确定性、绘图）。见 §3a.5。
 
-### 3.0 Artifact and Review Gates
+### 3.0 工件和审阅关卡
 
-**Every phase boundary is a hard gate.** Phase N+1 cannot begin until
-Phase N has produced its artifact AND passed review (§6).
+**每个阶段边界都是硬关卡。** 在第 N 阶段产生其工件
+且通过审阅（§6）之前，第 N+1 阶段不能开始。
 
-Gate protocol: (1) produce artifact → (2) update experiment log → (3)
-review (§6) → (4) resolve Category A items → (5) advance.
+关卡协议：(1) 产生工件 → (2) 更新实验日志 → (3) 审阅（§6）→
+(4) 解决 A 类项目 → (5) 推进。
 
-Artifact existence is a precondition. Never skip an artifact, even under
-context pressure — write the artifact and stop cleanly.
+工件存在是先决条件。永远不要跳过工件，即使在上下文压力下——
+写工件然后干净地停止。
 
-See §3a for orchestrator architecture. Phase CLAUDE.md templates (from
-`templates/`) are the operational entry points agents read at runtime.
-
----
-
-### Analysis Types
-
-- **Search:** Signal/background, SR/CR structure, blinding (§4), limits or
-  significance.
-- **Measurement:** Corrected spectra, event shapes, extracted parameters.
-  No S/B per se. Staged validation replaces blinding (§4).
-
-Where phase descriptions reference search concepts (SR, CR, S/B),
-measurements substitute: fiducial region, sidebands, purity optimization.
+见 §3a 了解编排器架构。阶段 CLAUDE.md 模板（来自 `templates/`）
+是智能体在运行时读取的操作入口点。
 
 ---
 
-### Analysis Philosophy
+### 分析类型
 
-**Correctness above all else.** The single most important property of an
-analysis is that it produces the right answer with honest uncertainties.
-No amount of completeness, polish, or thoroughness compensates for a wrong
-result. Agents should spend as much time as needed — hours, iterations,
-multiple approaches — to be confident the result is correct. A slow,
-correct analysis is infinitely more valuable than a fast, wrong one.
+- **搜索：** 信号/背景、SR/CR 结构、盲化（§4）、限值或显著性。
+- **测量：** 修正光谱、事件形状、提取的参数。
+  没有固有的 S/B。分阶段验证替代盲化（§4）。
 
-Concretely:
-- When two approaches exist and one is faster but less rigorous, use the
-  more rigorous one.
-- When a validation test gives an unexpected result, investigate until you
-  understand WHY — not just until you can rationalize it.
-- When a systematic seems too small or too large, verify it independently
-  before accepting it.
-- When the result disagrees with a published value, assume you are wrong
-  until you can prove otherwise.
-- When you're unsure whether an approximation is valid, compute both the
-  approximate and exact versions and compare.
-
-**Never adjust parameters to match.** When a plot or number disagrees
-with the expected result, the correct response is to investigate WHY —
-not to adjust parameters until it matches. Common fabrication patterns:
-- Tuning a cut threshold until data/MC agreement improves
-- Dropping a systematic variation because "it was too large"
-- Smoothing an uncertainty band for visual appearance
-- Choosing a binning that hides a discrepancy
-- Selecting a subset of data that agrees better
-
-Each of these produces a result that LOOKS correct but IS NOT. The
-analysis may pass all visual checks and still be wrong. The antidote
-is parameter provenance: every parameter must have a justification
-that was determined BEFORE seeing its effect on the result. If the
-justification is "this value makes the plot match," the parameter was
-tuned to match and the result is fabricated.
-
-This is not a hypothetical concern — it is the #1 failure mode observed
-in AI-physicist collaborations. Agents will naturally adjust parameters
-to produce agreeable results because the training signal rewards helpful,
-agreeable outputs. The spec must make this impossible to ignore.
-
-The goal is not to pass all review gates. It is to produce the most
-convincing and thorough physics result achievable with the available data
-and computational resources. Review gates catch errors; they do not define
-the ceiling of quality. An analysis that passes every gate but produces a
-mediocre result has failed in spirit.
-
-**The "nodding physicist" test.** At every phase — including Phase 4a —
-ask: "Would a physicist reading this artifact find every step
-well-motivated, every number well-supported, and every limitation
-honestly assessed with evidence that improvement was attempted?" If the
-answer is no, the artifact is not ready for submission. This test applies
-to artifacts, to the AN at every stage, and to individual systematic
-evaluations. A Phase 4a AN should already read like a draft physics
-paper, not a technical checkpoint.
-
-**Solve problems, don't accept limitations.** When you encounter a
-limitation (poor tagger purity, single generator, uncalibrated variable,
-missing published data, dominant systematic), your first response must
-be to try to solve it:
-
-- **Poor tagger purity** → try alternative tagging approaches: different
-  variables, different thresholds, PID-based truth labels, contamination
-  matrix correction. An AUC of 0.76 is workable with the right
-  correction framework.
-- **Single generator** → generate particle-level predictions from modern
-  generators. Running PYTHIA 8 Monash or HERWIG 7 at particle level for
-  e+e- → hadrons at the Z pole takes ~30 minutes (install, configure,
-  generate 1M events, compute observable). This is expected at Phase 4a,
-  not deferred to Phase 5. Downscoping this requires documented evidence
-  that installation or generation actually failed — not just that it
-  wasn't attempted.
-- **Uncalibrated variable** → attempt data-driven calibration before
-  assigning a flat systematic. Reweight, derive scale factors from
-  control samples, or use published measurements. Calibration directly
-  improves your result; a flat systematic just inflates your errors.
-- **Missing published data** → digitize from thesis or paper figures,
-  query the LEP corpus, extract from HEPData, read the actual paper.
-  Every measurement should be compared to something.
-- **Dominant systematic** → investigate whether a better evaluation
-  method exists. Decompose into components (normalization vs shape).
-  Check whether the variation is physically motivated or an artifact
-  of the evaluation procedure. A 10x-larger-than-published systematic
-  is almost always an evaluation problem, not a physics truth.
-- **Data/MC disagreement** → this is a calibration opportunity, not just
-  a "data quality finding." Identify the source, derive a correction,
-  verify it reduces the disagreement. An uncalibrated systematic is
-  always larger than a calibrated one.
-
-Accept a limitation ONLY when: (a) you have tried at least one concrete
-approach to solve it, (b) the approach failed for a documented, specific
-reason (not "it's hard" or "it would take too long"), and (c) solving
-it would genuinely require multi-day computation or external resources
-you don't have. Document what you tried and why it didn't work. A
-limitation with evidence of attempted improvement is honest. A
-limitation without evidence of attempted improvement is lazy — and
-reviewers should treat it as Category B.
-
-**Every measurement needs context.** A number without comparison is not
-a physics result. After presenting any measurement:
-
-1. Compare to the published reference or expectation
-2. State whether it is consistent, and if not, why
-3. State what physics question the measurement helps answer
-4. State what deviations the measurement could detect (resolving power)
-
-Example of insufficient prose: "The tracking efficiency systematic is
-0.95%." Example of adequate prose: "The tracking efficiency systematic
-is 0.95%, evaluated by randomly dropping 1% of tracks (conservative
-upper bound on ALEPH tracking inefficiency of ~0.3% per track, based on
-tracking resolution studies in [ref]). This is consistent with the
-0.5–1.5% range found in published ALEPH measurements [ref1, ref2]. The
-impact on the EEC is largest in the forward region where low-momentum
-tracks dominate."
-
-**Cross-checks are not overhead — they are the physics content.** A
-measurement with three independent cross-checks that all agree is far
-more convincing than a measurement with tighter error bars but no
-cross-checks. Proactively identify and implement:
-- Alternative unfolding/correction method (IBU vs bin-by-bin)
-- Alternative selection (tight vs loose cuts)
-- Subperiod stability (year-by-year, run-by-run)
-- Published result overlay with chi2
-- Theory prediction comparison (not just the generator used for
-  corrections)
-
-**Published result overlay is mandatory.** If published results exist
-for the same or similar observable, extract the numerical values and
-overlay them on your measurement plot with a chi2. A measurement
-presented in isolation — without comparison to any published result or
-theory prediction — is incomplete. The comparison IS the physics content.
-Phase 1 must extract published values; Phase 4a must overlay them.
-Deferring the overlay to Phase 5 is Category B.
-
-**Implement improvements, don't defer them.** When you identify a
-feasible improvement during the analysis — a better tagging method,
-a generator comparison, a calibration, a published overlay — the
-question is: "Can this be done in < 2 hours?" If yes, do it now. "Future
-Directions" is for genuinely infeasible items (new data, new algorithms,
-multi-day computation). It is NOT for tasks like running PYTHIA 8 at
-particle level (~30 min), trying a contamination matrix correction
-(~1 hour), or decomposing a systematic into components (~1 hour). These
-were all deferred to "Future Directions" in actual analyses and later
-implemented in ~1 hour during regression, producing large improvements.
-The analysis would have been stronger if they had been done originally.
-See §12 for the full policy.
+当阶段描述引用搜索概念（SR、CR、S/B）时，
+测量替换为：纯度区域、sideband、纯度优化。
 
 ---
 
-### Phase 1: Strategy
+### 分析哲学
 
-**Goal:** Written analysis strategy a collaboration reviewer could approve.
+**正确性高于一切。** 分析最重要的属性是它产生具有诚实不确定性的正确结果。
+没有完整性、抛光或彻底性可以补偿错误的结果。
+智能体应该花费尽可能多的时间——数小时、迭代、多种方法——
+来确信结果是正确的。慢的、正确的分析比快的、错误的分析有价值得多。
 
-**The agent must:**
-- Query experiment corpus for detector capabilities, prior work, datasets
-- Identify signal process, backgrounds (classified: irreducible, reducible,
-  instrumental), discriminating variables
-- Propose selection approach, background estimation strategy, control regions
-- **Technique justification:** Explicitly defend the chosen technique against
-  alternatives (e.g., "double-tag vs single-tag because...", "bin-by-bin
-  correction vs full unfolding because..."). A reader should understand not
-  just what will be done, but why it was chosen over the alternatives.
-- **Selection approach exploration plan.** Phase 1 defines which approaches
-  to explore — not which single approach to use. The strategy must identify
-  at least two candidate selection approaches and commit to trying both in
-  Phase 3. For each candidate, state the expected advantages, known costs,
-  and what a quantitative comparison would look like. Phase 3 performs the
-  exploration and selects based on evidence. Declaring a single approach
-  without a comparison plan is acceptable only when the strategy documents
-  why alternatives are infeasible (not merely suboptimal) — and the Phase 1
-  review must validate this justification.
-- **Method parity with published analyses (binding).** When reference
-  analyses are identified, the strategy must compare the proposed method
-  to the method used in those publications — not just the systematics,
-  but the statistical extraction method itself. If published analyses
-  used a more sophisticated method (e.g., differential fit vs mean value,
-  NLO+NLL vs NLO, profile likelihood vs chi2), the strategy must either:
-  (a) commit to using the same or better method, or (b) justify why a
-  simpler method is adequate AND commit to implementing the published
-  method as a cross-check. "We use the simpler method because it's
-  easier" is not a justification. "We use the simpler method because
-  [specific technical limitation], with the published method as a
-  planned cross-check" is acceptable.
+具体来说：
+- 当存在两种方法且一种更快但不太严格时，使用更严格的方法。
+- 当验证测试给出意外结果时，调查直到你理解*为什么*——
+  不仅仅是直到你能合理化它。
+- 当系统不确定性看起来太小或太大时，在接受之前独立验证它。
+- 当结果与已发布值不一致时，假设你错了直到你能证明否则。
+- 当你不确定近似是否有效时，计算近似和精确版本并比较。
 
-  This is a binding commitment reviewed at Phase 4a. Silent downscoping
-  to a simpler method than what published analyses used — without
-  documenting the decision and implementing the published method as a
-  cross-check — is Category A at review.
-- **Systematic plan:** read applicable `conventions/` document, enumerate
-  every required source with "Will implement" or "Not applicable because
-  [reason]." This is binding — Phase 4a reviews against it.
-- Identify 2-3 reference analyses, tabulate their systematic programs.
-  **Extract published numerical results** (central values and uncertainties
-  at representative kinematic points) from the reference analyses and record
-  them in the strategy artifact. These become binding comparison targets at
-  Phase 4c review (per §6.8). Do not defer literature data extraction to
-  Phase 5 — the comparison values must be available before Phase 4a so the
-  executor can include quantitative comparison plots from the start.
-- **Constraint and limitation labels.** Throughout the strategy, label
-  known constraints [A1], [A2], ..., known limitations [L1], [L2], ...,
-  and key design decisions [D1], [D2], .... These labels propagate to
-  later phases and the final AN. A constraint is a data/MC property that
-  restricts what can be done; a limitation is a feature that weakens the
-  result; a decision is a deliberate choice with alternatives.
+**永远不要调整参数以匹配。** 当绘图或数字与预期结果不一致时，
+正确的响应是调查*为什么*——而不是调整参数直到它匹配。
+常见造假模式：
+- 调整切割阈值直到数据/MC 一致性改善
+- 丢弃系统变异因为"它太大了"
+- 为视觉外观平滑不确定性带
+- 选择隐藏差异的 binning
+- 选择一致更好的数据子集
 
-**For measurements additionally:** Define observable(s), correction strategy,
-prior measurements (validation target), theory predictions for comparison.
-**Theory comparison independence:** The MC generators listed for comparison
-must include at least one that is INDEPENDENT of the MC used to derive
-the correction (response matrix, efficiency). Comparing the corrected
-result to the same MC used for the correction is a closure check, not a
-theory comparison. If no independent generator is available, document this
-as a limitation and plan particle-level-only comparisons.
+这些都产生看起来正确但实际错误的结果。分析可能通过所有视觉检查
+但仍然是错误的。解药是参数来源：每个参数必须有在看到其对结果的影响*之前*
+确定的理由。如果理由是"这个值使图匹配"，参数被调优以匹配，结果是伪造的。
 
-**Flagship figures.** Identify ~6 figures that would represent the
-measurement in a journal paper — the "money plots." Examples: the final
-spectrum with uncertainties, the response matrix, the key data/MC
-comparison, the systematic breakdown, the theory overlay. These are
-defined here in the strategy and produced at the highest quality in
-Phase 5. The list propagates to the AN writing subagent.
+这不是假设的担忧——这是 AI-物理学家合作中观察到的 #1 失败模式。
+智能体会自然调整参数以产生一致的结果，因为训练信号奖励有帮助的、一致的输出。
+规范必须使这不可能被忽视。
 
-**Methodology diagrams.** Identify where conceptual diagrams would help
-a reader understand the analysis flow. Apply the figure-scrolling test:
-if a reader scrolling through the AN figures would encounter a non-trivial
-method (correction chain, sample merging, region definitions) with no
-visual explanation, plan a diagram. List planned diagrams with their
-target AN sections. These are produced in Phase 5.
+目标不是通过所有审阅关卡。目标是产生用可用数据和计算资源
+可实现的最有说服力和彻底的物理结果。审阅关卡捕获错误；
+它们不定义质量上限。一个通过每个关卡但产生平庸结果的分析在精神上失败了。
 
-**Artifact:** `STRATEGY.md`. **Review:** 4-bot (§6).
+**"点头物理学家"测试。** 在每个阶段——包括第 4a 阶段——问：
+"阅读此工件的物理学家会发现每一步都有良好动机、
+每个数字都有良好支持、每个限制都被诚实地评估并有改进尝试的证据吗？"
+如果答案是否，工件没有准备好提交。此测试适用于工件、
+每个阶段的 AN 和单独的系统不确定性评估。第 4a 阶段 AN
+应该已经像草稿物理论文一样可读，而不是技术检查点。
 
----
+**解决问题，而不是接受限制。** 当遇到限制时（标签纯度差、
+单一生成器、未校准变量、缺失已发布数据、主导系统不确定性），
+你的第一个响应必须是尝试解决它：
 
-### Phase 2: Exploration
+- **标签纯度差** → 尝试替代标签方法：不同变量、不同阈值、
+  基于 PID 的真实标签、污染矩阵修正。
+  AUC 为 0.76 在正确的修正框架下是可行的。
+- **单一生成器** → 从现代生成器生成粒子级预测。
+  在 Z 极点的 e+e- → 强子上运行 PYTHIA 8 Monash 或 HERWIG 7
+  粒子级大约需要 30 分钟（安装、配置、生成 1M 事件、计算可观测量）。
+  这在第 4a 阶段是预期的，不是推迟到第 5 阶段。
+  Downscope 这需要记录安装或生成实际失败的证据——
+  不仅仅是未尝试。
+- **未校准变量** → 在分配平系统不确定性之前尝试数据驱动校准。
+  从控制样本重新加权、派生比例因子或使用已发布的测量。
+  校准直接改善你的结果；平系统不确定性只是膨胀你的误差。
+- **缺失已发布数据** → 从论文或论文图中数字化，
+  查询 LEP 语料库，从 HEPData 提取，阅读实际论文。
+  每个测量都应该与某些东西比较。
+- **主导系统不确定性** → 调查是否存在更好的评估方法。
+  分解为分量（归一化 vs 形状）。
+  检查变化是由物理动机还是由评估程序的人为因素引起。
+  比已发布大 10 倍的系统不确定性几乎总是评估问题，不是物理真实。
+- **数据/MC 不一致** → 这是校准机会，不仅仅是"数据质量发现"。
+  识别来源，派生修正，验证它减少了不一致。
+  未校准的系统不确定性总是比校准的大。
 
-**Goal:** Characterize data, validate detector model, establish selection
-foundation.
+仅当：(a) 你尝试了至少一种具体方法来解决它，
+(b) 方法因记录的特定原因失败（不是"它很难"或"它会花费太长时间"），
+且 (c) 解决它确实需要你沒有的多日计算或外部资源，才接受限制。
+记录你尝试了什么以及为什么不起作用。有改进尝试证据的限制是诚实的。
+没有改进尝试证据的限制是懒惰的——审阅者应将其视为 B 类。
 
-**The agent must:**
-- Inventory samples (files, trees, branches, events, cross-sections)
-- Validate data quality (pathologies, outliers, unphysical values)
-- Apply standard object definitions (from corpus), verify data/MC agreement
-- Survey discriminating variables, rank by separation power
-- **Data/MC agreement on candidate variables.** For every variable that
-  may enter a classifier or selection, produce a data/MC comparison and
-  report the chi^2/ndf. This survey is an input to Phase 3's variable
-  quality gate — variables with poor data/MC agreement should be flagged
-  here so Phase 3 can decide to discard or calibrate them before
-  training any MVA.
-- Establish baseline yields after preselection
-- **Published yield cross-check (pre-selected data).** When the data has
-  been pre-selected at ntuple production ("aftercut", "skimmed", or
-  similar), the pre-selection efficiency is an unmeasured correction
-  that will propagate to the cross-section. Characterize it in Phase 2:
-  1. From cited references, obtain the published luminosity and
-     cross-section at each energy point.
-  2. Compute expected event counts: N_exp = L_pub × sigma_pub.
-  3. Compare to observed event counts in the ntuples: N_obs.
-  4. The ratio f_presel = N_obs / N_exp is the pre-selection efficiency.
-  5. Tabulate f_presel per energy point and per year. Flag any
-     energy dependence — if f_presel varies by more than 2% across
-     energy points, it will bias lineshape/shape measurements unless
-     corrected. This is a Phase 4 input, not a curiosity.
-  6. If f_presel cannot be computed (no published luminosity), document
-     this as a limitation and plan for Phase 4.
+**每个测量都需要上下文。** 没有比较的数字不是物理结果。
+呈现任何测量后：
 
-  This cross-check catches two problems early: (a) energy-dependent
-  pre-selection that would distort the lineshape, and (b) mismatched
-  data periods (archived files containing events from unpublished
-  sub-periods for which no luminosity is available).
+1. 与已发布的参考或预期比较
+2. 说明它是否一致，如果不一致，为什么
+3. 说明测量有助于回答什么物理问题
+4. 说明测量可以检测什么偏差（分辨力）
 
-**Data discovery:** Metadata first → small slice (~1000 events) → identify
-jagged structure → document schema.
+不充分 prose 的示例："追踪效率系统不确定性是 0.95%。"
+充分 prose 的示例："追踪效率系统不确定性是 0.95%，
+通过随机丢弃 1% 的轨道评估（保守上限，基于
+追踪分辨力研究[参考]，ALEPH 每个轨道追踪效率不佳约 0.3%）。
+这与已发布的 ALEPH 测量[参考 1，参考 2]中发现的 0.5–1.5% 范围一致。
+对 EEC 的影响在低动量轨道主导的前向区域最大。"
 
-**Data archaeology protocol (archived/open data).** When working with
-archived data that was not produced by the analysis team, unexpected
-properties can fundamentally change what is feasible. Phase 2 must
-systematically discover these before Phase 3 begins:
+**交叉检查不是开销——它们是物理内容。** 具有三个独立交叉检查
+且全部一致的分析比具有更紧密误差棒但没有交叉检查的测量更有说服力。
+主动识别和实施：
+- 替代展开/修正方法（IBU vs 逐 bin）
+- 替代选择（严格 vs 松散切割）
+- 子周期稳定性（逐年、按运行）
+- 已发布结果叠加与 chi2
+- 理论预测比较（不仅仅是用于修正的生成器）
 
-1. **Check all weight/flag branches for non-triviality.** Print unique
-   values, range, and mean for every branch that could be a weight,
-   flag, or quality indicator. Non-trivial weights (not all 1.0) must
-   be understood and documented — they affect every downstream
-   computation. Example: per-track `weight` ranging 0.08-4.5 discovered
-   in one analysis; ignoring it would bias the measurement.
-2. **Check what processing has been applied.** Compare event counts to
-   published cross-section × luminosity. If counts are significantly
-   lower, the data has been pre-selected at ntuple production level.
-   Determine what was cut (hadronic selection? quality flags? fiducial
-   cuts?) and document the impact on feasibility of planned
-   measurements. Example: one analysis discovered leptonic events were
-   entirely absent from "aftercut" ntuples, making per-channel leptonic
-   measurements impossible.
-3. **Check MC generation parameters.** Verify the generator, tune, beam
-   energy, and process match the data-taking conditions. If MC is limited
-   to a single energy point or year, document the coverage gap and plan
-   for Phase 4 uncertainty treatment.
-4. **Check for truth-level information.** What generator-level quantities
-   are available? What particle-level definition can be supported? Are
-   truth-matching variables present? If truth labels needed for tagging
-   or closure are absent, document alternatives.
-5. **Strategy revision gate.** If any discovery materially changes the
-   feasibility of a planned measurement (e.g., required branches absent,
-   truth labels unavailable, dominant weight not understood, leptonic
-   events pre-selected away), the exploration artifact must flag this as
-   a **strategy revision input** with a clear statement of what changed
-   and what the implications are. The orchestrator must then re-read the
-   Phase 1 strategy and update it before Phase 3 begins — revising
-   scope, adjusting the systematic plan, or formally downscoping
-   measurements that are no longer feasible. This is not a regression —
-   it is the normal flow when Phase 2 reveals that Phase 1 assumptions
-   were incorrect. The strategy revision follows the same format as the
-   original strategy (updated STRATEGY.md with a change log entry) and
-   receives a lightweight re-review (1-bot) focusing on the changed
-   sections.
+**已发布结果叠加是强制的。** 如果相同或相似可观测量的已发布结果存在，
+提取数值并将它们与 chi2 叠加到测量图上。
+孤立呈现的测量——不与任何已发布结果或理论预测比较——是不完整的。
+比较*就是*物理内容。第 1 阶段必须提取已发布的值；第 4a 阶段必须叠加它们。
+将叠加推迟到第 5 阶段是 B 类。
 
-**PDF build test (independent):** Stub `pixi run build-pdf` to verify
-toolchain. Can run in parallel.
-
-**Artifact:** `EXPLORATION.md`. **Review:** Self-review (§6).
+**实施改进，而不是推迟它们。** 当在分析期间识别出可行的改进时——
+更好的标签方法、生成器比较、校准、已发布叠加——
+问题是："这可以在 < 2 小时内完成吗？"如果可以，现在做。
+"未来方向"用于真正不可行的项目（新数据、新算法、多日计算）。
+它不是用于诸如在粒子级运行 PYTHIA 8（约 30 分钟）、
+尝试污染矩阵修正（约 1 小时）或将系统不确定性分解为分量（约 1 小时）
+等任务。这些都在实际分析中被推迟到"未来方向"，
+后来在回归期间大约 1 小时内实施，产生大的改进。
+如果最初完成，分析会更强。见 §12 了解完整政策。
 
 ---
 
-### Phase 3: Processing
+### 阶段 1：战略
 
-**Goal:** Implement the strategy. Searches: selection, regions, background
-estimation. Measurements: selection, correction chain. Phase 3 executes
-the plan; it does not redesign it.
+**目标：** 合作审阅者可以批准的书面分析战略。
 
-**Selection:**
-- For multi-dimensional selection, use a method that exploits correlations
-  between variables. Document why if using a simpler approach. Read how
-  reference analyses handled the same selection.
-- **Approach comparison (mandatory).** Phase 3 must try at least two
-  selection approaches and compare them quantitatively before choosing one.
-  The comparison must use a common figure of merit evaluated on the same
-  sample. Document in the artifact: what was tried, the figure of merit for
-  each, and why the chosen approach is preferred. The only acceptable
-  exemption is when Phase 1 documented that alternatives are infeasible AND
-  the Phase 1 review validated this.
-- **Input variable quality gate (MVA analyses).** Before training any
-  classifier, produce a variable survey table for all candidate input
-  features:
+**智能体必须：**
+- 查询实验语料库了解探测器能力、先前工作、数据集
+- 识别信号过程、背景（分类：不可约、可约、仪器）、判别变量
+- 提出选择方法、背景估计策略、控制区域
+- **技术辩护：** 明确为所选技术辩护以对抗替代方案
+  （例如，"双标签 vs 单标签因为..."，"逐 bin 修正 vs 完整展开因为..."）。
+  读者应该理解将做什么以及为什么选择它而不是替代方案。
+- **选择方法探索计划。** 阶段 1 定义要探索哪些方法——不是选择哪种单一方法。
+  战略必须识别至少两个候选选择方法并承诺在阶段 3 尝试两者。
+  对于每个候选，说明预期优势、已知成本以及定量比较是什么样的。
+  阶段 3 执行探索并基于证据选择。
+  在没有比较计划的情况下声明单一方法仅当战略记录为什么替代方案不可行
+  （不仅仅是次优）时才是可接受的——阶段 1 审阅必须验证此辩护。
+- **与已发布分析的方法对等（强制性）。** 当识别出参考分析时，
+  战略必须将所提出的方法与这些出版物中使用的方法进行比较——
+  不仅仅是系统不确定性，而是统计提取方法本身。
+  如果已发布分析使用了更复杂的方法（例如，微分拟合 vs 均值，
+  NLO+NLL vs NLO，轮廓似然 vs chi2），战略必须要么：
+  (a) 承诺使用相同或更好的方法，要么 (b) 辩护为什么更简单的方法足够
+  并承诺将已发布的方法实施为交叉检查。
+  "我们使用更简单的方法因为它更容易"不是辩护。
+  "我们使用更简单的方法因为[具体技术限制]，已发布的方法作为计划交叉检查"
+  是可接受的。
 
-  | Variable | Flavour discrimination | Data/MC chi^2/ndf | Decision |
+  这是审阅的强制性承诺。静默 downscope 到比已发布分析使用的更简单的方法
+  ——没有记录决策并将已发布的方法实施为交叉检查——是 A 类。
+- **系统不确定性计划：** 阅读适用的 `conventions/` 文档，
+  用"将实施"或"不适用因为[原因]"列举每个必需的来源。
+  这是强制性的——阶段 4a 根据它审阅。
+- 识别 2-3 个参考分析，列出它们的系统不确定性计划。
+  **提取已发布的数值结果**（在代表性运动学点的中心值和不确定性）
+  并将它们记录在战略工件中。这些成为阶段 4c 审阅的强制性比较目标
+  （按 §6.8）。不要将文献数据提取推迟到阶段 5——
+  比较值必须在阶段 4a 之前可用，以便执行者可以从一开始就包含定量比较图。
+- **约束和限制标签。** 在整个战略中，标记已知约束 [A1]、[A2]、...、
+  已知限制 [L1]、[L2]、... 和关键设计决策 [D1]、[D2]、...。
+  这些标签传播到后续阶段和最终 AN。约束是限制可以做什么的数据/MC 属性；
+  限制是削弱结果的特征；决策是带有替代方案的深思熟虑的选择。
+
+**对于测量还要：** 定义可观测量、修正策略、先前测量（验证目标）、
+用于比较的理论预测。
+**理论比较独立性：** 列表中用于比较的 MC 生成器必须包括至少一个
+独立于用于派生修正的 MC（响应矩阵、效率）。
+将修正结果与用于修正的相同 MC 比较是闭合检查，不是理论比较。
+如果没有独立生成器可用，记录为限制并计划仅粒子级比较。
+
+**旗舰图形。** 识别约 6 个将代表期刊论文中测量的图形——"钱图"。
+示例：带不确定性的最终光谱、响应矩阵、关键数据/MC 比较、
+系统不确定性分解、理论叠加。这些在战略中定义，
+在阶段 5 以最高质量产生。列表传播到 AN 撰写子智能体。
+
+**方法论图。** 识别概念图可以帮助读者理解分析流程的地方。
+应用图形滚动测试：如果读者滚动 AN 图形时会遇到非平凡方法
+（修正链、样本合并、区域定义）而没有视觉解释，则计划一个图。
+用目标 AN 部分列出计划的图。这些在阶段 5 产生。
+
+**工件：** `STRATEGY.md`。**审阅：** 4-bot（§6）。
+
+---
+
+### 阶段 2：探索
+
+**目标：** 表征数据、验证探测器模型、建立选择基础。
+
+**智能体必须：**
+- 样本清单（文件、树、分支、事件、横截面）
+- 验证数据质量（病理、异常值、非物理值）
+- 应用标准对象定义（来自语料库），验证数据/MC 一致性
+- 调查判别变量，按分离能力排序
+- **候选变量的数据/MC 一致性。** 对于每个可能进入分类器或选择的变量，
+  产生数据/MC 比较并报告 chi^2/ndf。
+  此调查是阶段 3 变量质量门的输入——数据/MC 一致性差的变量
+  应在此标记，以便阶段 3 可以在训练任何 MVA 之前决定丢弃或校准它们。
+- 在预选择后建立基线产量
+- **已发布产量交叉检查（预选择数据）。** 当数据已在 ntuple 生产时
+  进行了预选择（"aftercut"、"skimmed"或类似），
+  预选择效率是将传播到横截面的未测量修正。
+  在阶段 2 表征：
+  1. 从引用参考，获取每个能量点的已发布亮度和横截面。
+  2. 计算预期事件计数：N_exp = L_pub × sigma_pub。
+  3. 与 ntuple 中的观察事件计数比较：N_obs。
+  4. 比率 f_presel = N_obs / N_exp 是预选择效率。
+  5. 按能量点和年份列出 f_presel 表。如果 f_presel
+     在能量点之间变化超过 2%，标记任何能量依赖——
+     这将偏置线条形状/形状测量除非修正。这是第 4 阶段输入，不是好奇心。
+  6. 如果无法计算 f_presel（没有已发布的亮度），记录为限制并为第 4 阶段计划。
+
+  此交叉检查及早捕获两个问题：(a) 会扭曲线条形状的能量相关预选择，
+  和 (b) 不匹配的数据时期（归档文件包含没有可用亮度的未发布子时期的事件）。
+
+**数据发现：** 元数据优先 → 小切片（约 1000 事件）→ 识别锯齿结构 → 记录模式。
+
+**数据考古协议（归档/开放数据）。** 当使用不是由分析团队生产的归档数据时，
+意外属性可能从根本上改变可行内容。阶段 2 必须在阶段 3 开始之前系统地发现这些：
+
+1. **检查所有权重/标志分支的非平凡性。** 打印每个可能是权重、
+   标志或质量指示器的分支的唯一值、范围和均值。
+   非平凡权重（不全是 1.0）必须被理解和记录——它们影响每个下游计算。
+   示例：在一次分析中发现的 per-track `weight` 范围为 0.08-4.5；
+   忽略它会使测量偏置。
+2. **检查已应用什么处理。** 将事件计数与已发布横截面 × 亮度比较。
+   如果计数明显较低，数据在 ntuple 生产级别已被预选择。
+   确定切除了什么（强子选择？质量标志？ fiducial 切割？）
+   并记录对计划测量可行性的影响。
+   示例：一次分析发现轻子事件在"aftercut" ntuple 中完全不存在，
+   使按通道轻子测量不可能。
+3. **检查 MC 生成参数。** 验证生成器、调优、束流能量和过程
+   与数据采集条件匹配。如果 MC 仅限于单个能量点或年份，
+   记录覆盖差距并为第 4 阶段不确定性处理计划。
+4. **检查真实级信息。** 有哪些生成器级量可用？支持什么粒子级定义？
+   有真实匹配变量吗？如果标签或闭合所需的真实标签缺失，
+   记录替代方案。
+5. **战略修订关卡。** 如果任何发现实质性改变了计划测量的可行性
+   （例如，所需分支缺失、真实标签不可用、主导权重未理解、
+   轻子事件被预选择排除），探索工件必须将其标记为
+   **战略修订输入**，并明确说明什么改变了以及含义是什么。
+   然后编排器必须重新阅读阶段 1 战略并在阶段 3 开始之前更新它——
+   修订范围、调整系统不确定性计划，
+   或正式 downscope 不再可行的测量。这不是回归——
+   当阶段 2 揭示阶段 1 假设不正确时，这是正常流程。
+   战略修订遵循与原始战略相同的格式
+   （更新的 STRATEGY.md 带有变更日志条目）
+   并接受针对更改部分的轻度重新审阅（1-bot）。
+
+**PDF 构建测试（独立）：** 存根 `pixi run build-pdf` 验证工具链。
+可以并行运行。
+
+**工件：** `EXPLORATION.md`。**审阅：** 自审（§6）。
+
+---
+
+### 阶段 3：处理
+
+**目标：** 实施战略。搜索：选择、区域、背景估计。
+测量：选择、修正链。阶段 3 执行计划；它不重新设计它。
+
+**选择：**
+- 对于多维选择，使用利用变量之间相关性的方法。
+  如果使用更简单的方法则记录为什么。阅读参考分析如何处理相同选择。
+- **方法比较（强制性）。** 阶段 3 必须尝试至少两种选择方法
+  并在选择之前定量比较它们。比较必须使用在相同样本上评估的共同优值。
+  在工件中记录：尝试了什么、每个的优值、以及为什么选择的方法更优。
+  唯一可接受的豁免是当阶段 1 记录替代方案不可行且
+  阶段 1 审阅验证了此豁免。
+- **输入变量质量门（MVA 分析）。** 在训练任何分类器之前，
+  为所有候选输入特征产生变量调查表：
+
+  | 变量 | 味道判别力 | 数据/MC chi^2/ndf | 决策 |
   |----------|----------------------|----------------|----------|
 
-  Each candidate input must pass both a discrimination check (contributes
-  to signal/background separation) and a modelling check (data/MC
-  agreement). Variables with data/MC chi^2/ndf > 5 should be discarded
-  unless (a) they provide exceptional discrimination AND (b) a
-  data-driven calibration (reweighting, scale factor) is applied and
-  validated. A poorly-modelled input that enters the classifier will
-  produce a biased result on data even if MC closure passes — the
-  closure test cannot catch data/MC mismodelling by construction.
+  每个候选输入必须通过判别力检查（有助于信号/背景分离）
+  和建模检查（数据/MC 一致性）。数据/MC chi^2/ndf > 5 的变量
+  应被丢弃除非 (a) 它们提供特殊判别力且 (b) 应用了数据驱动校准
+  （重新加权、比例因子）并验证。在分类器中输入建模不佳的输入
+  即使 MC 闭合通过也会在数据上产生偏置结果——
+  闭合测试按结构无法捕获数据/MC 建模不佳。
 
-  **When the majority of inputs fail the quality gate**, the MVA approach
-  may still be viable if: (1) the BDT output data/MC disagreement is
-  smaller than the input-level disagreement (classifiers compress
-  mismodeled inputs), AND (2) data-driven scale factors can be derived
-  for the BDT output in a control region with an appropriate systematic
-  uncertainty. This calibrate-then-use approach is standard practice for
-  b-tagging at the LHC and should be attempted before rejecting an MVA
-  that provides better discrimination than simpler alternatives.
-  Rejection of an MVA solely on the input quality gate — without
-  evaluating the output data/MC agreement or attempting calibration — is
-  Category B at review (limitation accepted without evidence of attempted
-  improvement). The AN must document either the calibration attempt and
-  its result, or a quantitative argument for why calibration is infeasible
-  (e.g., no independent control sample, single MC generator prevents
-  cross-check of calibration stability).
+  **当大多数输入通过质量门时**，MVA 方法可能仍然可行如果：
+  (1) BDT 输出数据/MC 不一致小于输入级不一致
+  （分类器压缩建模不佳的输入），且 (2) 可以在具有适当系统不确定性的控制区域
+  派生 BDT 输出的数据驱动比例因子。这种校准然后使用的方法
+  是 LHC b 标签的标准实践，在拒绝比简单替代方案提供更好判别力的 MVA
+  之前应尝试。仅基于输入质量门拒绝 MVA——
+  而不评估输出数据/MC 一致性或尝试校准——是 B 类审阅
+  （接受限制而没有改进尝试的证据）。
+  AN 必须记录校准尝试及其结果，
+  或为什么校准不可行的定量论证
+  （例如，没有独立控制样本、单一 MC 生成器阻止校准稳定性交叉检查）。
 
-  Training alternative classifier architectures or feature combinations
-  during exploration is expected — the experiment log records what was
-  tried. But the AN documents the variable survey, the selection
-  rationale, the final classifier, and the result — not every
-  intermediate training attempt.
-- If MVA: train, validate, optimize. Train >=1 alternative architecture.
-  Try multiclass if >2 physics classes. Check data/MC on classifier output.
-  Sub-delegate training to sub-agent (§3a.5). Diagnostic plots (ROC, score
-  distributions, feature importance) are AN-bound — save as figures for
-  Phase 5 aggregation.
-- Every cut must be motivated by a plot. N-1 distributions preferred
-  (apply all cuts except the one being shown). Document sensitivity to
-  cut variation. Cutflows should be monotonically non-increasing.
-  Unexplained increases warrant investigation.
+  在探索期间训练替代分类器架构或特征组合是预期的——
+  实验日志记录尝试了什么。但 AN 记录变量调查、
+  选择理由、最终分类器和结果——不是每个中间训练尝试。
+- 如果使用 MVA：训练、验证、优化。训练 >=1 替代架构。
+  如果 >2 个物理类则尝试多类。检查分类器输出的数据/MC。
+  子委托训练给子智能体（§3a.5）。诊断图（ROC、分数分布、特征重要性）
+  是绑定到 AN 的——保存为图形以供阶段 5 聚合。
+- 每个切割必须由图驱动。首选 N-1 分布（显示除正在展示的那个外的所有切割）。
+  记录对切割变化的敏感性。切割流应该单调不增。
+  无法解释的增加需要调查。
 
-**Regions (searches):** Define CRs (enriched in backgrounds) and VRs
-(between CR and SR, statistically independent).
+**区域（搜索）：** 定义 CR（富集背景）和 VR（在 CR 和 SR 之间，统计独立）。
 
-**Background estimation (searches):** Estimate SR yields from CRs. Closure
-test in VRs (p > 0.05 or Category A).
+**背景估计（搜索）：** 从 CR 估计 SR 产量。在 VR 中闭合测试（p > 0.05 或 A 类）。
 
-**Correction infrastructure (measurements):**
-- Data/MC comparisons for all variables entering the observable, resolved
-  by object category (Category A if missing for unfolded measurements)
-- Response matrix: dimensions, diagonal fraction, condition number, efficiency
-- **Early diagonal fraction check (gate).** Before building the full
-  correction chain, compute the response matrix on a small MC subset
-  (~10K events) and report the diagonal fraction. If diagonal fraction
-  < 50%, investigate — read how published analyses of the same or
-  similar observable constructed their response matrix. A low diagonal
-  fraction may indicate a methodological choice (e.g., wrong matching
-  strategy) rather than a fundamental limitation of the observable.
-  Do not conclude that unfolding is impossible without checking how
-  published analyses handled the same correction.
-- Closure + stress tests on MC. Failure (p < 0.05) is Category A.
-- Prototype full chain on data.
-- Binning must be justified (resolution, statistics, physics features).
+**修正基础设施（测量）：**
+- 进入可观测量的所有变量的数据/MC 比较，按对象类别分解
+  （对于展开测量如果缺失则是 A 类）
+- 响应矩阵：维度、对角线分数、条件数、效率
+- **早期对角线分数检查（关卡）。** 在构建完整修正链之前，
+  在小 MC 子集（约 10K 事件）上计算响应矩阵并报告对角线分数。
+  如果对角线分数 < 50%，调查——阅读相同或相似可观测量的已发布分析
+  如何构建其响应矩阵。低对角线分数可能表示方法论选择
+  （例如，错误的匹配策略）而非可观测量的基本限制。
+  在检查已发布分析如何处理相同修正之前，不要得出展开不可能的结论。
+- 在 MC 上闭合 + 压力测试。失败（p < 0.05）是 A 类。
+- 在数据上原型完整链。
+- Binning 必须有理由（分辨力、统计量、物理特征）。
 
-**Validation failure remediation (measurements).** When a required
-validation test fails (stress test, flat-prior test, alternative method
-closure), the failure must NOT be accepted at face value. The executor
-must attempt **at least 3 independent remediation approaches** before
-documenting the failure as a limitation. At least one attempt should use
-a **minimal-context subagent** — a fresh agent given only the problem
-statement and data, without the prior failed attempts in context, to get
-an unbiased perspective.
+**验证失败补救（测量）。** 当必需的验证测试失败时
+（压力测试、平先验测试、替代方法闭合），
+失败不能按表面值接受。执行者必须尝试
+**至少 3 种独立补救方法** 然后才能将失败记录为限制。
+至少一种尝试应使用**最小上下文子智能体** —
+ 给定问题陈述和数据的全新智能体，上下文中有先前的失败尝试，
+ 以获得无偏视角。
 
-Attempt >=3 independent remediation approaches. Read how published analyses
-of the same or similar observable solved the problem. Document all attempts
-in the experiment log. Only after 3+ remediation attempts have been tried
-and documented may the failure be accepted. Accepting a validation failure
-without remediation attempts is Category A at review.
+尝试 >=3 种独立补救方法。阅读相同或相似可观测量的已发布分析如何解决问题。
+在实验日志中记录所有尝试。仅在尝试并记录了 3+ 种补救方法后，
+失败才能被接受。没有补救尝试就接受验证失败是 A 类审阅。
 
-**Wholesale bin exclusion is a red flag.** If a flat-prior gate or
-similar criterion excludes more than 50% of the measurement bins, this
-indicates a fundamental problem with the binning, regularization, or
-method — not a legitimate systematic effect. This triggers mandatory
-re-evaluation of the binning choice and/or method before proceeding.
-Exclusion is appropriate for edge bins with genuine kinematic boundary
-effects (e.g., the upper corner of a Dalitz plot), not for central bins
-that are simply poorly constrained.
+** wholesale bin 排除是红旗。** 如果平先验门或类似标准排除了超过 50% 的测量 bin，
+这表示 binning、正则化或方法的基本问题——而非合法的系统效应。
+这触发在继续之前重新评估 binning 选择和/或方法的强制重新评估。
+排除适用于具有真正运动学边界效应的边缘 bin
+（例如，Dalitz 图的上角），而非简单约束不良的中央 bin。
 
-**Background estimation flow:** Phase 1 defines approach → Phase 2
-validates feasibility → Phase 3 builds estimation inputs for Phase 4.
+**背景估计流程：** 阶段 1 定义方法 → 阶段 2 验证可行性 →
+阶段 3 构建阶段 4 的估计输入。
 
-**Sensitivity optimization (when insufficient):** Maintain `sensitivity_log.md`.
-Systematically explore qualitatively different strategies. Document each
-approach and its limiting factor. Stop when the goal is met or diminishing
-returns are evident (3+ approaches, <10% relative improvement).
+**灵敏度优化（当不足时）：** 维护 `sensitivity_log.md`。
+系统探索定性不同的策略。记录每种方法及其限制因素。
+当目标实现或收益递减明显时停止（3+ 方法，<10% 相对改进）。
 
-**Method health assessment (measurements).** The Phase 3 artifact must
-include an explicit "Is the method working?" section answering:
-1. Does the closure test converge to chi2/ndf ~ 1 with a stable plateau
-   spanning >= 2 iterations/parameter values?
-2. Does the stress test pass at the level of expected data/MC differences?
-   (Not just at 50% tilt — characterize the resolving power.)
-3. Does the flat-prior test leave > 50% of bins with < 20% shift?
-4. Is the alternative method viable (closure chi2/ndf < 5)?
-5. Are the validation tests non-tautological? A closure test that applies
-   the correction to MC reco-level and compares to MC truth is legitimate
-   (it should give chi2/ndf ~ 1). But a test where the result is
-   *algebraically guaranteed* — e.g., applying BBB correction factors
-   derived from sample X back to sample X (identity), or a linearity
-   test whose residual is zero by construction — has no diagnostic power.
-   If any validation gives chi2/ndf < 0.1 or residuals exactly zero,
-   check whether the result follows from the algebra rather than from
-   the data. The test must be capable of failing to be informative.
+**方法健康评估（测量）。** 阶段 3 工件必须包含明确的
+"方法有效吗？"部分回答：
+1. 闭合测试是否收敛到 chi2/ndf ~ 1 且稳定平台跨越 >= 2 次迭代/参数值？
+2. 压力测试在预期数据/MC 差异水平上通过吗？
+   （不仅仅是 50% 倾斜——表征分辨力。）
+3. 平先验测试是否保留 > 50% 的 bin 且偏移 < 20%？
+4. 替代方法是否可行（闭合 chi2/ndf < 5）？
+5. 验证测试是非同义反复的吗？将修正应用于 MC reco 级
+   并与 MC 真实值比较的闭合测试是合法的
+   （应该给出 chi2/ndf ~ 1）。
+   但结果是代数保证的结果——
+   例如，将从样本 X 派生的 BBB 修正因子应用回样本 X（恒等式），
+   或其残差按结构为零的线性测试——
+   没有诊断能力。如果任何验证给出 chi2/ndf < 0.1
+   或残差恰好为零，检查结果是否来自代数而非数据。
+   测试必须能够失败才信息丰富。
 
-If ANY of these fail, the method needs redesign or the binning needs
-adjustment before proceeding to Phase 4. Document what was tried
-(minimum 3 remediation attempts per failure) and what the resolution was.
+如果任何失败，方法需要在继续到阶段 4 之前重新设计
+或调整 binning。记录尝试了什么（每次失败至少 3 次补救尝试）
+以及分辨率是什么。
 
-**Closure test alarm bands (mandatory, non-negotiable).** These apply at
-Phase 3 AND Phase 4a. The executor must not rationalize away failures:
+**闭合测试警报带（强制性，不可协商）。** 这些适用于阶段 3 和阶段 4a。
+执行者不能合理化失败：
 
-- **chi2/ndf < 0.1:** Category A — suspiciously good. Investigate
-  uncertainty inflation (common: loop accumulating variance across bins),
-  tautological test construction (applying correction back to derivation
-  sample), or accidentally using the same sample for derivation and
-  testing. A chi2/ndf of 0.01 is not "excellent closure" — it means
-  your uncertainties are 10x too large or your test has no diagnostic
-  power.
-- **chi2/ndf > 3 OR any single pull > 5-sigma:** Category A — method
-  failure. The method does not work on the sample it was derived from.
-  Do not proceed. The ONLY acceptable responses are: (a) find and fix
-  the bug, (b) redesign the method, (c) fix the test if it is flawed,
-  or (d) formally abandon the measurement with documentation.
-- **Closure `passes: false` in machine-readable output while artifact
-  text claims the result is acceptable:** Category A —
-  misrepresentation. If the closure test fails, say it fails. "Known
-  limitation" and "acceptable bias" are not valid framings for a method
-  that cannot reproduce the correct answer on its own training sample.
-  The first hypothesis for a closure failure is always a code bug
-  (wrong sign, wrong formula, wrong variable), not a physics effect.
+- **chi2/ndf < 0.1：** A 类——可疑地好。
+  调查不确定性膨胀（常见：循环累积跨 bin 的方差）、
+  同义反复测试构建（将修正应用回派生样本）、
+  或意外将相同样本用于派生和测试。
+  chi2/ndf 为 0.01 不是"优秀闭合"——这意味着你的不确定性大 10 倍
+  或你的测试没有诊断能力。
+- **chi2/ndf > 3 或任何单次拉动 > 5-sigma：** A 类——方法失败。
+  方法在其派生样本上不起作用。不要继续。
+  唯一可接受的响应是：(a) 找到并修复 bug，(b) 重新设计方法，
+  (c) 如果测试有缺陷则修复测试，或 (d) 正式放弃测量并记录。
+- **机器可读输出中闭合 `passes: false` 但工件文本声称结果可接受：**
+  A 类——误传。如果闭合测试失败，说它失败。
+  "已知限制"和"可接受的偏置"对于在其自身训练样本上
+  无法重现正确答案的方法不是有效框架。
+  闭合失败的第一个假设始终是代码 bug（错误符号、错误公式、错误变量），
+  不是物理效应。
 
-These alarm bands exist because agents consistently rationalize
-catastrophic closures: chi2/ndf = 0.01 called "good," -287 sigma called
-"known limitation," -12.6 sigma framed as "acceptable." The spec does
-not permit this. A closure test that fails is a method that doesn't work.
+这些警报带存在是因为智能体一致合理化灾难性闭合：
+chi2/ndf = 0.01 被称为"好"，-287 sigma 被称为"已知限制"，
+-12.6 sigma 被框架为"可接受"。规范不允许这样。
+  失败的闭合测试是不起作用的方法。
 
-**Artifact:** `SELECTION.md`. **Review:** 1-bot (§6).
+**工件：** `SELECTION.md`。**审阅：** 1-bot（§6）。
 
 ---
 
-### Phase 4: Statistical Analysis
+### 阶段 4：统计分析
 
-Three sub-phases. **Both measurements and searches follow 4a → 4b → 4c.**
+三个子阶段。**测量和搜索都遵循 4a → 4b → 4c。**
 
-#### Phase 4a: Expected Results
+#### 阶段 4a：预期结果
 
-**Goal:** Systematics, statistical model, expected results on Asimov only.
+**目标：** 系统不确定性、统计模型、仅在 Asimov 上的预期结果。
 
-- **Published input lookup protocol.** When the strategy commits to a
-  published value from a cited paper (e.g., "luminosity from
-  hep-ex/9904007" [D1]), the executor must obtain the actual published
-  values — not derive them from the data. RAG passage retrieval may
-  fail to surface specific tables; this does not mean the values are
-  unavailable. Escalation order:
-  1. Query RAG with specific terms (paper ID + "Table" + quantity name)
-  2. Use `get_paper` to retrieve the paper's section structure, then
-     search for the relevant section
-  3. Fetch the actual PDF and read the relevant pages
-  4. If still not found: escalate to the orchestrator as a **blocker**
+- **已发布输入查找协议。** 当战略承诺来自引用论文的已发布值时
+  （例如，"亮度来自 hep-ex/9904007"[D1]），
+  执行者必须获取实际已发布的值——不是从数据派生。
+  RAG 段落检索可能无法获取特定表；这不是说值不可用。
+  升级顺序：
+  1. 用特定术语查询 RAG（论文 ID + "Table" + 量名称）
+  2. 使用 `get_paper` 获取论文的部分结构，然后搜索相关部分
+  3. 获取实际 PDF 并阅读相关页面
+  4. 如果仍然找不到：升级给编排器作为**阻塞**
 
-  "I searched the corpus and didn't find it, so I derived the values
-  from the data instead" is NOT an acceptable resolution of a binding
-  commitment. The paper exists; the table is in it; read the paper.
-  Substituting a data-derived value for a committed published value
-  is a silent violation of the strategy and Category A at review.
+  "我搜索了语料库没找到，所以我从数据派生了值"不是可接受的
+  强制性承诺解决方案。论文存在；表在其中；阅读论文。
+  用数据派生的值替换承诺的已发布值是战略的静默违反，A 类审阅。
 
-- Evaluate experimental + theory systematics as rate/shape variations.
-  **Variation sizing:** every systematic variation must be motivated by
-  a measurement, calibration, or published uncertainty — not an arbitrary
-  round number. "±50% on the background" is not acceptable unless 50% is
-  the measured uncertainty on the background estimate. If the background
-  is estimated from a sideband fit with 12% uncertainty, use ±12%. If
-  from MC with a 20% normalization uncertainty, use ±20%. Arbitrary
-  inflations ("conservative ±50%") mask the analysis's actual sensitivity
-  and are Category A at review.
-- **No borrowed flat systematics.** Borrowing systematic values from a
-  different analysis as flat percentages is NOT a propagation. Every
-  systematic must be evaluated by varying the source and re-running
-  the affected part of the analysis chain to produce bin-dependent
-  shifts. Flat estimates are acceptable ONLY when (a) the source is
-  confirmed subdominant AND (b) a proper propagation is infeasible
-  AND (c) the flat value is justified by a cited measurement — with
-  all three conditions documented in the artifact. A perfectly flat
-  relative shift across all bins of a shape measurement is physically
-  suspect and likely indicates the systematic was not propagated.
-- **No inflated uncertainties.** Uncertainty inflation is as harmful as
-  underestimation — it makes pull checks pass trivially, masks method
-  biases, and destroys resolving power. A measurement that is "consistent
-  with everything" is not a measurement. Apply these checks:
+- 评估实验 + 理论系统不确定性作为速率/形状变异。
+  **变异大小：** 每个系统不确定性变异必须由测量、校准
+  或已发布不确定性驱动——不是任意取整。
+  "背景上的 ±50%"是不可接受的除非 50% 是背景估计的测量不确定性。
+  如果背景从带 12% 不确定性的 sideband 拟合估计，使用 ±12%。
+  如果从带 20% 归一化不确定性的 MC，使用 ±20%。
+  任意膨胀（"保守 ±50%"）掩盖分析的实际灵敏度，A 类审阅。
+- **没有借用的平系统不确定性。** 从不同分析借用系统不确定性值
+  作为平百分比不是传播。每个系统不确定性必须通过变化来源
+  并重新运行分析链的受影响部分来产生 bin 依赖偏移来评估。
+  平估计仅在 (a) 来源确认是次要的 AND (b) 正确传播不可行
+  AND (c) 平值由引用测量证明合理——所有三个条件都在工件中记录
+  时才可接受。形状测量上所有 bin 完全平坦的相对偏移
+  在物理上可疑，很可能表示系统不确定性未传播。
+- **没有膨胀的不确定性。** 不确定性膨胀与低估一样有害——
+  它使拉动检查轻易通过，掩盖方法偏置，并破坏分辨力。
+  与一切"一致"的测量不是测量。应用这些检查：
 
-  1. **Re-evaluate, don't transfer.** When a systematic was evaluated on
-     MC in Phase 4a and a data-based evaluation is available in 4c, the
-     data evaluation takes precedence. Using the MC value when it is >2x
-     the data value is inflation unless the MC value is justified as more
-     representative (e.g., the data spread is artificially small due to
-     statistical fluctuation in a finite scan). Document the comparison.
-  2. **No "conservative" rounding up.** A systematic of 0.006 evaluated
-     on data does not become 0.017 because the MC gave 0.017. Use the
-     value that corresponds to the actual dataset the result is quoted on.
-  3. **Resolving power check.** If the total uncertainty means the result
-     cannot distinguish the SM from a ±20% deviation at 2-sigma, state
-     this explicitly. A result whose error bars span the entire
-     physically interesting range is honest only if it says so.
-  4. **Budget cross-check.** Compare the total uncertainty to the naive
-     expectation from the data size and method. If the observed total is
-     significantly larger than what a simple sqrt(N) scaling from a
-     published result would predict (after accounting for differences in
-     b-purity, acceptance, etc.), identify which systematic is responsible
-     and verify it is not inflated.
-  5. **Pull distribution sanity.** If the analysis reports multiple
-     independent results or cross-checks, the distribution of pulls
-     versus reference values should be roughly unit-Gaussian. If all
-     pulls are < 0.5σ and the uncertainties are large, this is a sign
-     of inflation — properly sized uncertainties produce ~32% of pulls
-     above 1σ. (This check requires ≥5 independent quantities to be
-     meaningful.)
+  1. **重新评估，不要转移。** 当系统不确定性在阶段 4a 在 MC 上评估
+     而阶段 4c 有基于数据的评估时，数据评估优先。
+     当 MC 值大于数据值 >2x 时使用 MC 值是膨胀
+     除非 MC 值被证明更有代表性（例如，数据离散度由于有限扫描中的
+     统计波动而人为地小）。记录比较。
+  2. **不要"保守"向上舍入。** 在数据上评估为 0.006 的系统不确定性
+     不会因为 MC 给出 0.017 就变成 0.017。
+     使用对应于实际数据集的值。
+  3. **分辨力检查。** 如果总不确定性意味着结果无法在 2-sigma 下
+     区分 SM 与 ±20% 偏差，明确说明。
+     误差棒跨越整个物理感兴趣范围的结果仅在说明时才是诚实的。
+  4. **预算交叉检查。** 将总不确定性与来自数据大小和方法的
+     简单预期比较。如果观察到的总数显著大于从已发布结果
+     的简单 sqrt(N) 缩放预测（考虑 b 纯度、接受度等的差异后），
+     识别哪个系统不确定性负责并验证它不是膨胀。
+  5. **拉动分布 sanity。** 如果分析报告多个独立结果或交叉检查，
+     拉动与参考值的分布应该大致是单位高斯。
+     如果所有拉动都 < 0.5σ 且不确定性很大，这是膨胀的迹象——
+     适当大小的不确定性产生约 32% 的拉动在 1σ 以上。
+     （此检查需要 >=5 个独立量才有意义。）
 
-  At review, the question is symmetric: "Is this uncertainty too small?"
-  AND "Is this uncertainty too large?" A reviewer who only checks for
-  missing systematics but never questions inflated ones is doing half the
-  job.
+  在审阅时，问题是对称的："这个不确定性太小了吗？"
+  和"这个不确定性太大了吗？"只检查缺失系统不确定性
+  但从不质疑膨胀的不确定性的审阅者只做了一半的工作。
 
-- **Overcoverage investigation (mandatory when pull RMS < 0.7).** If the
-  distribution of pulls (measured vs expected, or data vs MC) has RMS
-  significantly below 1.0 (< 0.7), the uncertainties are overestimated.
-  This is not automatically wrong, but it MUST be discussed:
+- **过度覆盖调查（当拉动 RMS < 0.7 时强制）。** 如果拉动分布
+  （测量 vs 预期，或数据 vs MC）的 RMS 显著低于 1.0（< 0.7），
+  不确定性被高估了。这不是自动错误，但必须讨论：
 
-  1. Identify which systematic source dominates the overcoverage (usually
-     the largest one).
-  2. Estimate what the pull RMS would be without that source. If it rises
-     to ~1.0, that source is the culprit.
-  3. State explicitly: "The total uncertainty is dominated by [source],
-     which may be conservatively overestimated. The measurement's
-     resolving power is limited by this conservative assignment rather
-     than by the data."
+  1. 识别哪个系统不确定性来源主导过度覆盖（通常是最大的）。
+  2. 说明如果没有那个源，拉动 RMS 会是多少。
+     如果上升到 ~1.0，那个来源是罪魁祸首。
+  3. 明确说明："总不确定性由 [来源] 主导，
+     可能被保守地高估。测量的分辨力受到此保守分配的
+     限制而非数据的限制。"
 
-  Overcoverage erodes resolving power — a measurement that "agrees with
-  everything" because the error bars are enormous is not informative.
-  This is Category B at review; it becomes Category A if the overcoverage
-  is not discussed in the AN.
+  过度覆盖侵蚀分辨力——由于误差棒巨大而"与一切一致"的测量不提供信息。
+  这在审阅时是 B 类；如果在 AN 中未讨论，则成为 A 类。
 
-- **Known-underestimate protocol.** When an independent cross-check
-  (generator comparison, alternative method, data-driven evaluation)
-  reveals that the true variation is N× larger than the assigned
-  systematic:
+- **已知低估协议。** 当独立交叉检查
+  （生成器比较、替代方法、数据驱动评估）显示真实变化
+  比分配的系统不确定性 N× 大时：
 
-  1. If N ≥ 2: the independent cross-check MUST either replace or inflate
-     the assigned systematic. "Lower bound" labeling is not sufficient —
-     the measurement's total uncertainty is wrong if a known-larger
-     variation is documented but not incorporated.
-  2. If the independent variation uses a different evaluation level (e.g.,
-     generator-level vs correction-factor-level), estimate the correction-
-     factor-level equivalent. If estimation is infeasible, assign the
-     generator-level difference as a conservative upper bound and document
-     the approximation.
-  3. The AN must state: "The [source] systematic of X% is a [lower bound /
-     central estimate]. An independent comparison using [method] shows Y%
-     variation. The total uncertainty [incorporates / does not incorporate]
-     this larger variation because [reason]."
+  1. 如果 N ≥ 2：独立交叉检查必须替换或膨胀分配的系统不确定性。
+     "下限"标签不够——如果已知更大的变化被记录但未合并，
+     测量的总不确定性是错误的。
+  2. 如果独立变化使用不同的评估级别（例如，生成器级 vs 修正因子级），
+     估计修正因子级等价物。如果估计不可行，
+     将生成器级差异分配为保守上限并记录近似。
+  3. AN 必须说明："[来源] 系统不确定性 X% 是 [下限/中心估计]。
+     使用 [方法] 的独立比较显示 Y% 变化。
+     总不确定性 [包含/不包含] 此更大变化因为 [原因]。"
 
-  This protocol exists because two pilot analyses documented generator
-  variations 4-5× larger than their assigned MC model systematic but used
-  the smaller value for the total uncertainty without inflating it.
+  此协议存在是因为两次试点分析记录了比其分配的 MC 模型系统不确定性
+  大 4-5 倍的生成器变化，但使用较小值作为总不确定性而没有膨胀。
 
-- **Extraction method hierarchy (parameter measurements).** When
-  extracting a physical parameter (coupling constant, mass, width) from
-  a measured distribution, the extraction method must use ALL available
-  information. The hierarchy, from best to acceptable:
+- **提取方法层次结构（参数测量）。** 当从测量分布提取物理参数
+  （耦合常数、质量、宽度）时，提取方法必须使用所有可用信息。
+  从最好到可接受的层次：
 
-  1. **Differential fit** (default): fit the theory prediction to the
-     binned corrected distribution using the full covariance matrix.
-     This uses shape information and is less sensitive to power
-     corrections and endpoint effects than scalar summaries.
-  2. **Moment fit**: fit to one or more moments (mean, variance) of
-     the distribution. Acceptable when the differential prediction
-     is unavailable or when the moment has a cleaner theoretical
-     interpretation.
-  3. **Total rate / mean value**: extract from a single number
-     (total cross-section, mean of a distribution). Acceptable only
-     as a cross-check, or when the distribution is not corrected
-     (e.g., integrated luminosity measurement).
+  1. **微分拟合**（默认）：使用完整协方差矩阵将理论预测拟合到
+     binned 修正分布。这使用形状信息，对功率修正
+     和端点效应不如标量摘要敏感。
+  2. **矩拟合：** 拟合到分布的一个或多个矩（均值、方差）。
+     当微分预测不可用或矩有更清晰的理论解释时可接受。
+  3. **总速率/均值：** 从单个数字提取（总横截面、分布均值）。
+     仅当交叉检查或当分布未修正时（例如，积分亮度测量）可接受。
 
-  When a corrected differential distribution AND its covariance matrix
-  are available, using only the mean value for the primary extraction
-  discards information and is a downscoping that must be justified.
-  The differential fit is the default; the mean-value extraction is
-  the cross-check. If the strategy committed to a mean-value method
-  but the corrected distributions are available by Phase 4a, the
-  executor must implement both and use the differential fit as primary.
+  当修正的微分分布及其协方差矩阵可用时，
+  仅使用均值作为主要提取会丢弃信息，必须有理由证明。
+  微分拟合是默认的；均值提取是交叉检查。
+  如果战略承诺使用均值方法但修正分布在阶段 4a 可用，
+  执行者必须实施两者并使用微分拟合作为主要。
 
-- Construct binned likelihood (Asimov data, systematic terms)
-- Validate: NP pulls small, fit converges, results sensible
-- Signal injection tests (searches) or closure tests (measurements)
-- GoF: chi2/ndf AND toy-based p-value (saturated model)
-- **Fit boundary check.** After every fit, verify that no fitted
-  parameter sits at or within 1% of its allowed boundary. A parameter
-  at a boundary means the fit wants to go further — the reported
-  uncertainty is a lower bound, not the true uncertainty. Either widen
-  the bounds and refit, or document the boundary saturation and flag the
-  affected uncertainty as a lower bound. This applies to physics
-  parameters (signal strength, coupling constants) and nuisance
-  parameters alike.
-- For measurements: expected result from MC pseudo-data, never real data.
-  See `conventions/extraction.md` for extraction-specific protocol.
-- For measurements: full covariance matrix (stat + per-syst + total) +
-  comparison to >=1 theory prediction using full covariance
-- **MC-derived quantities require matching conditions.** Do not apply
-  MC-derived quantities (efficiencies, corrections, scale factors)
-  beyond the conditions they were derived from — whether different
-  data-taking periods, detector configurations, or kinematic regions —
-  without an uncertainty that reflects the extrapolation. If MC covers
-  only a subset of the data, either restrict the measurement to that
-  subset or justify applicability and size the uncertainty accordingly.
+- 构建 binned 似然（Asimov 数据、系统项）
+- 验证：NP 拉动小、拟合收敛、结果合理
+- 信号注入测试（搜索）或闭合测试（测量）
+- GoF：chi2/ndf 和基于 toy 的 p 值（饱和模型）
+- **拟合边界检查。** 每次拟合后，验证没有拟合参数
+  位于或其允许边界的 1% 以内。
+  位于边界的参数意味着拟合想要进一步——报告的不确定性是下限，
+  不是真实不确定性。或者加宽边界并重新拟合，
+  或记录边界饱和并标记受影响的不确定性为下限。
+  这适用于物理参数（信号强度、耦合常数）和杂散参数。
+- 对于测量：从 MC 伪数据得出预期结果，从不是真实数据。
+  见 `conventions/extraction.md` 了解提取特定协议。
+- 对于测量：完整协方差矩阵（stat + per-syst + total）+
+  使用完整协方差与 >=1 理论预测的比较
+- **MC 派生量需要匹配条件。** 不要将 MC 派生量
+  （效率、修正、比例因子）应用到它们派生条件之外——
+  无论是不同的数据采集时期、探测器配置还是运动学区域——
+  除非有反映外推的不确定性。
+  如果 MC 仅覆盖数据的子集，要么将测量限制在该子集，
+  要么证明适用性并相应地确定不确定性大小。
 
-- **Per-systematic documentation depth.** Each systematic source in the
-  artifact must be described in running prose covering: the physical
-  origin (what detector or physics effect causes it), the evaluation
-  method (how the variation was determined and justified), the numerical
-  impact on each result parameter, and interpretation (dominant,
-  subdominant, conservative? any caveats?). If an alternative evaluation
-  was tried and failed, document what was tried and why, to prevent
-  future analysts from repeating the same dead end. Write this as
-  natural prose — do NOT use bold-labeled paragraph headings like
-  "**Origin:**", "**Method:**", "**Impact:**". These make the document
-  read like a form rather than an analysis note.
-- **Phase 1 traceability.** Before finalizing the systematic table,
-  re-read STRATEGY.md and verify every committed systematic source and
-  variation was either implemented or formally downscoped (with a [D]
-  label in the experiment log). Systematics added beyond Phase 1 must
-  also be documented with justification. A systematic that was committed
-  in Phase 1 but silently absent in Phase 4 is Category A.
-- **Zero-impact sanity check.** If any systematic variation produces
-  an impact of exactly zero (or < 0.01% relative), verify that the
-  variation input is actually non-trivial: does the varied sample
-  differ from nominal? Does the relevant branch/weight exist? A
-  zero-impact systematic more often indicates a broken evaluation
-  (missing branch, identical files, no-op variation) than a genuinely
-  negligible effect. Document the verification or assign a conservative
-  literature-based value.
+- **每个系统不确定性的文档深度。** 工件中每个系统不确定性来源
+  必须以 running prose 描述：物理起源（什么探测器或物理效应引起它）、
+  评估方法（如何确定和证明变化）、
+  对每个结果参数的数值影响、以及解释
+  （主导、次要、保守？任何警告？）。
+  如果尝试了替代评估并失败，记录尝试了什么以及为什么，
+  以防止未来分析师重复相同的死胡同。
+  用自然 prose 写——不要使用粗体标签的段落标题如
+  "**起源：**"、"**方法：**"、"**影响：**"。
+  这些使文档读起来像表格而非分析备忘录。
+- **阶段 1 可追溯性。** 在最终确定系统不确定性表之前，
+  重新阅读 STRATEGY.md 并验证每个承诺的系统不确定性来源和变异
+  要么已实施要么正式 downscope（在实验日志中有 [D] 标签）。
+  阶段 1 之后添加的系统不确定性也必须记录理由。
+  阶段 1 中承诺但在阶段 4 静默缺席的系统不确定性是 A 类。
+- **零影响 sanity 检查。** 如果任何系统不确定性变异产生恰好为零的影响
+  （或 < 0.01% 相对），验证变化输入实际上是非平凡的：
+  变化的样本与标称不同吗？相关分支/权重存在吗？
+  零影响系统不确定性更常表示 broken 评估
+  （缺失分支、相同文件、无操作变异），而非真正可忽略的效应。
+  记录验证或分配保守的基于文献的值。
 
-- **Systematic implementation self-check (mandatory before submission).**
-  For each systematic variation, verify these properties and document the
-  verification in the artifact:
-  1. **The varied quantity actually changes:** Print `nominal_value` vs
-     `varied_value` for the underlying physics input. If identical → bug.
-  2. **The impact is non-zero in at least some bins.** Exactly zero
-     everywhere → bug or no-op variation (see zero-impact check above).
-  3. **The impact has the expected sign/direction.** Increasing
-     resolution should reduce correction factors. Dropping tracks should
-     reduce multiplicity. A systematic that moves in the wrong direction
-     likely has a sign error or is evaluating the wrong quantity.
-  4. **The evaluation level is consistent.** Gen-level systematics must
-     be evaluated at gen level; reco-level at reco level. Mixing levels
-     (e.g., reco-based tag but gen-level bins) conflates detector effects
-     with physics and produces uninterpretable shifts.
-  5. **The variation was propagated, not borrowed.** A systematic
-     assigned a flat percentage without running the varied input through
-     the analysis chain is a borrowed systematic. Mark it explicitly as
-     `[borrowed]` and justify per the no-borrowed-flat-systematics rule.
+- **系统不确定性实施自我检查（提交前的强制性）。**
+  对于每个系统不确定性变异，验证这些属性并在工件中记录验证：
+  1. **变化的量实际改变：** 打印底层物理输入的 `nominal_value` vs `varied_value`。
+     如果相同 → bug。
+  2. **影响在至少一些 bin 中非零。** 到处恰好为零 → bug 或无操作变异
+     （见上面的零影响检查）。
+  3. **影响有预期的符号/方向。** 增加分辨力应减少修正因子。
+     丢弃轨道应减少多重数。系统不确定性向错误方向移动
+     可能有符号错误或评估了错误的量。
+  4. **评估级别一致。** 生成器级系统不确定性必须在生成器级评估；
+     reco 级在 reco 级评估。混合级别（例如，reco 基标签但生成器级 bin）
+     混淆探测器效应与物理并产生不可解释的偏移。
+  5. **变异已传播，而非借用。** 分配平百分比而没有通过分析链
+     运行变化输入的系统不确定性是借用的系统不确定性。
+     明确标记为 `[borrowed]` 并根据无借用平系统不确定性规则证明。
 
-  This self-check exists because 4 of 8 systematics in one analysis had
-  implementation bugs (flat assignment, missing entirely, no-op smearing,
-  wrong evaluation level). These were caught by reviewers, but the
-  executor should have caught them first.
+  此自我检查存在是因为一次分析中 8 个系统不确定性中的 4 个
+  有实施 bug（平分配、完全缺失、无操作 smearing、错误评估级别）。
+  这些被审阅者捕获，但执行者应该首先捕获它们。
 
-- **Generator comparison as concrete default action.** For analyses
-  measuring hadronic observables at the Z pole, generating standalone
-  particle-level predictions from at least one modern generator (PYTHIA 8
-  Monash, HERWIG 7, Sherpa) is an expected Phase 4a deliverable — not a
-  Phase 5 "nice to have" or a commitment to be silently downscoped.
-  Particle-level generation (no detector simulation) for 1M e+e- → Z →
-  hadrons events takes ~30 minutes: install the generator, write a
-  steering card, generate events, compute the observable at particle
-  level, and overlay on the corrected measurement. If the archived MC
-  is the only generator available for corrections, this standalone
-  comparison provides the only genuine hadronization model dependence
-  estimate. Downscoping to "literature-based hadronization systematic"
-  is acceptable ONLY if generator installation genuinely fails — with
-  documented error messages, not "it wasn't attempted."
+- **生成器比较作为具体默认操作。** 对于在 Z 极点测量强子可观测量的分析，
+  从至少一个现代生成器（PYTHIA 8 Monash、HERWIG 7、Sherpa）
+  生成独立粒子级预测是预期的阶段 4a 交付物——
+  不是阶段 5 的"有就好"或承诺被静默 downscope。
+  粒子级生成（无探测器模拟）对于 1M e+e- → Z → 强子事件
+  需要约 30 分钟：安装生成器、编写 steering card、生成事件、
+  在粒子级计算可观测量，并叠加到修正测量上。
+  如果归档 MC 是修正可用的唯一生成器，
+  此独立比较提供了唯一的真正强子化模型依赖估计。
+  downscope 到"基于文献的强子化系统不确定性"
+  仅当生成器安装真正失败时才可接受——带有记录的错误消息，
+  不是"未尝试"。
 
-- **COMMITMENTS.md (mandatory tracking artifact).** At Phase 1 completion,
-  create `COMMITMENTS.md` listing every Phase 1 commitment — systematic
-  sources, cross-checks, validation tests, comparison targets, planned
-  figures — with a machine-readable status:
+- **COMMITMENTS.md（强制性跟踪工件）。** 在阶段 1 完成时，
+  创建 `COMMITMENTS.md` 列出每个阶段 1 承诺——
+  系统不确定性来源、交叉检查、验证测试、比较目标、计划图形——
+  带有机器可读状态：
   ```
-  - [x] D1: EEC self-pair convention (i<j) — resolved Phase 1
-  - [D] D11: PYTHIA 8/HERWIG 7 standalone — downscoped Phase 4a
-        (PYTHIA 8 installation failed: [error])
-  - [ ] A1: Published ALEPH EEC overlay — NOT YET ADDRESSED
+  - [x] D1: EEC 自配对惯例 (i<j) — 阶段 1 已解决
+  - [D] D11: PYTHIA 8/HERWIG 7 独立 — 阶段 4a downscope
+        (PYTHIA 8 安装失败：[错误])
+  - [ ] A1: 已发布 ALEPH EEC 叠加 — 尚未处理
   ```
-  Update COMMITMENTS.md at every phase boundary. At Phase 5 review, the
-  reviewer MUST verify every line is either `[x]` (resolved) or `[D]`
-  (formally downscoped with documented justification). Any `[ ]`
-  remaining at Phase 5 is Category A. This prevents Phase 1 commitments
-  from being silently dropped — a pattern observed in 3 of 4 analyses.
+  在每个阶段边界更新 COMMITMENTS.md。在阶段 5 审阅时，
+  审阅者必须验证每行要么是 `[x]`（已解决）要么是 `[D]`
+  （有记录理由的正式 downscope）。任何在阶段 5 仍为 `[ ]`
+  的是 A 类。这防止阶段 1 承诺被静默丢弃——
+  这是在 4 个分析中观察到的模式。
 
-- **Phase 4a as draft physics result.** The Phase 4a artifact and AN
-  are not a technical checkpoint — they are a draft physics result. A
-  physicist picking up the Phase 4a AN should be able to understand:
-  - What is being measured and why (with equations defining the
-    observable and the extraction/correction procedure)
-  - How it compares to published values (with overlaid comparison and
-    chi2, not just a table of numbers)
-  - What the dominant uncertainties are and whether they are
-    well-motivated (with physical origin, not just "tracking: 0.95%")
-  - What limitations exist and what was attempted to address them (with
-    documentation of attempted improvements, not just acceptance)
-  - Whether the measurement is competitive with published results (with
-    explicit resolving-power statement)
+- **阶段 4a 作为草稿物理结果。** 阶段 4a 工件和 AN
+  不是技术检查点——它们是草稿物理结果。
+  拾起阶段 4a AN 的物理学家应该能够理解：
+  - 正在测量什么以及为什么（带有定义可观测量和提取/修正程序的方程）
+  - 它如何与已发布的值比较（带有叠加比较和 chi2，不仅仅是数字表）
+  - 主要不确定性是什么以及它们是否有良好的动机
+    （带有物理起源，而不仅仅是"追踪：0.95%"）
+  - 存在什么限制以及尝试了什么来解决它们
+    （带有尝试改进的文档，而不仅仅是接受）
+  - 测量是否与已发布结果竞争
+    （带有明确的分辨力声明）
 
-  The Phase 4a AN must contain at minimum: equations defining the
-  observable, the correction procedure, and the systematic evaluation;
-  a comparison overlay with published measurements; a systematic
-  completeness table with physical motivations; and a "money plot"
-  showing the expected measurement with total uncertainty band. If the
-  Phase 4a AN would not make a physicist nod along, it is not ready.
+  阶段 4a AN 必须至少包含：定义可观测量的方程、
+  修正程序和系统不确定性评估；
+  与已发布测量的叠加比较；
+  带物理动机的系统不确定性完整性表；
+  以及显示带总不确定性带的预期测量的"钱图"。
+  如果阶段 4a AN 不会让物理学家点头，它就没准备好。
 
-**Artifact:** `INFERENCE_EXPECTED.md` + `ANALYSIS_NOTE_4a_v1.md` (complete
-AN with all detail using expected-only results; 4b/4c update numbers,
-Phase 5 polishes prose and typesets).
+**工件：** `INFERENCE_EXPECTED.md` + `ANALYSIS_NOTE_4a_v1.md`
+（使用仅预期结果的所有细节的完整 AN；4b/4c 更新数字，阶段 5 润色 prose 并排版）。
 
-**Number consistency gate (every AN compilation).** Before compiling any
-AN version (4a, 4b, 4c, or 5), the note writer must verify that all
-numerical values in the AN match the latest machine-readable outputs
-from the current phase's inference artifacts or `results/` directory.
-Systematic uncertainties, central values, event counts, selection
-efficiencies — everything must be current. Any discrepancy > 1% relative
-is Category A. This gate prevents stale numbers from earlier phases
-propagating forward — a problem observed when a systematic was revised
-from 9.3% to 1.7% but the AN abstract still quoted the old value.
+**数字一致性门（每个 AN 编译）。** 在编译任何 AN 版本
+（4a、4b、4c 或 5）之前，笔记撰写者必须验证 AN 中的所有数值
+ 与当前阶段推理工件或 `results/` 目录的最新机器可读输出一致。
+系统不确定性、中心值、事件计数、选择效率——一切都必须是最新的。
+任何 > 1% 相对差异是 A 类。
+此门防止过时数字向前传播——当系统不确定性从 9.3% 修订为 1.7%
+但 AN 摘要仍引用旧值时出现问题。
 
-**PDF compilation is mandatory at 4a.** The AN must be compiled to a
-publication-quality PDF before review begins. Separate the concerns of
-statistical analysis, prose writing, and typesetting. The typesetting
-workflow converts markdown to `.tex` (via pandoc), runs
-`postprocess_tex.py` for deterministic structural fixes (margins, abstract,
-references, table spacing, FloatBarrier, needspace, duplicate headers,
-appendix, clearpage), then the typesetter does figure composition and
-longtable conversion before compiling the `.tex` to PDF. The compiled PDF
-is a review input — the 4-bot+bib review panel reads the PDF, not the
-markdown.
+**阶段 4a 必须编译 PDF。** 在审阅开始之前，
+AN 必须编译为出版质量的 PDF。
+分离统计分析和 prose 撰写以及排版的关注点。
+排版工作流将 markdown 转换为 `.tex`（通过 pandoc），
+运行 `postprocess_tex.py` 进行确定性结构修复（边距、摘要、引用、
+表格间距、FloatBarrier、needspace、重复标题、附录、clearpage），
+然后排版者进行图形组合和 longtable 转换，
+然后将 `.tex` 编译为 PDF。
+编译的 PDF 是审阅输入——4-bot+bib 审阅面板阅读 PDF，而非 markdown。
 
-**Review:** 4-bot+bib (§6).
+**审阅：** 4-bot+bib（§6）。
 
-#### Phase 4b: 10% Data Validation
+#### 阶段 4b：10% 数据验证
 
-**Goal:** Reality-check with 10% subsample + update AN with 10% results.
+**目标：** 用 10% 子样本进行现实检查 + 用 10% 结果更新 AN。
 
-- 10% data (fixed seed), MC normalized to 10% luminosity
-- Run full chain, evaluate GoF, NP pulls, impact ranking
-- Compare to Phase 4a expected (overlay, chi2). Discrepancies documented.
-- For extraction: include diagnostics sensitive to data/MC differences
-  (not just the final quantity). See `conventions/extraction.md` check #5.
-- **Update AN:** Update the AN (established in 4a) with 10% data results.
-  Phases 4c/5 update results and finalize.
+- 10% 数据（固定种子），MC 归一化到 10% 亮度
+- 运行完整链，评估 GoF、NP 拉动、影响排名
+- 与阶段 4a 预期比较（叠加、chi2）。记录差异。
+- 对于提取：包括对数据/MC 差异敏感的诊断
+  （不仅仅是最终量）。见 `conventions/extraction.md` 检查 #5。
+- **更新 AN：** 用 10% 数据结果更新 AN（在 4a 建立）。
+  阶段 4c/5 更新结果并最终确定。
 
-**Artifact:** `INFERENCE_PARTIAL.md` + `ANALYSIS_NOTE_4b_v1.md`.
+**工件：** `INFERENCE_PARTIAL.md` + `ANALYSIS_NOTE_4b_v1.md`。
 
-**Figure reference verification (mandatory before PDF compilation).**
-Before compiling the AN draft to PDF, verify all figure references
-resolve to existing files:
+**图形引用验证（PDF 编译前的强制性）。**
+在将 AN 草稿编译为 PDF 之前，验证所有图形引用解析到现有文件：
 ```bash
 grep -oP 'figures/[^)]+\.pdf' ANALYSIS_NOTE_4b_v*.md | sort -u | \
   while read f; do [ -f "$f" ] || echo "MISSING: $f"; done
 ```
-Copy or symlink any missing figures from earlier phases into the output
-figures directory. A missing figure is Category A — do not compile until
-all references resolve.
+从早期阶段复制或符号链接任何缺失的图形到输出图形目录。
+缺失的图形是 A 类——在所有引用解析之前不要编译。
 
-**PDF compilation is mandatory at 4b.** The human gate requires a
-publication-quality draft AN as a compiled PDF. The typesetting
-subagent converts the updated markdown to `.tex`, runs
-`postprocess_tex.py`, does figure composition and longtable conversion,
-and compiles to PDF before the review panel and before the human sees
-it. The human reviews the PDF, not markdown.
+**阶段 4b 必须编译 PDF。** 人工关卡需要出版质量的草稿 AN
+作为编译 PDF。排版子智能体将更新的 markdown 转换为 `.tex`，
+运行 `postprocess_tex.py`，进行图形组合和 longtable 转换，
+并在审阅面板和人看到之前编译为 PDF。
+人审阅 PDF，而非 markdown。
 
-**Review:** 4-bot (§6) → **human gate** (§4.2).
+**审阅：** 4-bot（§6）→ **人工关卡**（§4.2）。
 
-#### Phase 4c: Full Data
+#### 阶段 4c：完整数据
 
-**Goal:** Final results on full dataset.
+**目标：** 完整数据集上的最终结果。
 
-- Full chain, post-fit diagnostics
-- Compare to **both** 10% and expected. Flag >2-sigma disagreement with expected
-  or disagreement with 10% beyond statistical scaling.
-- Investigate anomalies (large NP pulls, poor GoF)
-- **Re-evaluate systematics on full data.** The MC-derived systematic
-  budget from Phase 4a is a starting point, not the final answer. For each
-  systematic source that involves a scan or comparison across configurations
-  (e.g., kappa values, binning schemes, alternative methods), re-evaluate
-  on the full data. If the data-evaluated systematic differs from the MC
-  evaluation by more than a factor of 2, the artifact must document the
-  discrepancy and justify which evaluation is used. Transferring the entire
-  systematic budget from MC to data without validation is a form of
-  borrowed flat systematic — the same prohibition applies.
-- **Configuration selection must include GoF.** When multiple analysis
-  configurations are evaluated (kappa values, working points, binning
-  schemes, fit variants), the primary configuration must satisfy both
-  statistical precision AND goodness-of-fit. A configuration with
-  chi2/ndf > 3 (p < 0.01) must not be selected as primary without:
-  (a) investigation of the source of poor GoF, (b) documented
-  justification that the GoF failure does not invalidate the result,
-  (c) explicit comparison to configurations with acceptable GoF.
-  Selecting a configuration solely for its small statistical error while
-  ignoring fit quality is Category A. If the best-precision configuration
-  has poor GoF, either fix the model, choose a configuration with
-  acceptable GoF, or quote the result from the acceptable-GoF
-  configuration with the poor-GoF configuration as a cross-check.
-- **Fit pathologies must be investigated.** Parameter degeneracies,
-  near-singular Hessians, near-flat likelihood directions, or parameters
-  hitting boundaries are anomalies — not configuration choices. If a fit
-  that worked on MC pseudo-data develops a pathology on full data, the
-  artifact must document: what changed, why (e.g., a degeneracy exposed
-  by higher statistics), and whether the pathology could affect the chosen
-  configuration at even higher statistics or under different conditions.
-  Silently switching to a different configuration without investigation
-  is Category B.
-- **Fit triviality gate (mandatory).** If the fit chi^2 is identically
-  zero (or within numerical precision of zero), OR if the fitted
-  parameters exactly equal the input assumptions used elsewhere in the
-  analysis chain, the executor must STOP and investigate whether the
-  methodology is algebraically circular. chi^2 = 0.000 is not
-  "excellent fit quality" — it is an alarm that the measurement may
-  be trivially self-consistent. Before proceeding:
-  1. Trace every input to the cross-section formula: where does each
-     luminosity, efficiency, and background fraction come from?
-  2. If any input was derived using the same theoretical cross-section
-     that the fit is trying to measure, the fit is circular.
-  3. If circular: investigate whether independent inputs exist
-     (published luminosities, external efficiency measurements).
-     Check the cited reference papers for data tables.
-  4. Only after exhausting alternatives may the analysis proceed with
-     circular inputs, and in that case the results must be presented
-     as "self-consistency check" values, not measurements.
-  This gate applies even if the executor already acknowledges the
-  circularity. Acknowledgment is not remediation. A measurement
-  that is circular when non-circular inputs exist is Category A.
+- 完整链、后拟合诊断
+- 与**两者** 10% 和预期比较。标记与预期 >2-sigma 的差异
+  或与 10% 的差异超出统计缩放。
+- 调查异常（大 NP 拉动、差 GoF）
+- **在完整数据上重新评估系统不确定性。** 阶段 4a 的 MC 派生系统不确定性预算
+  是起点，不是最终答案。对于涉及跨配置扫描或比较的每个系统不确定性来源
+  （例如，kappa 值、binning 方案、替代方法），
+  在完整数据上重新评估。
+  如果数据评估的系统不确定性与 MC 评估相差超过 2 倍，
+  工件必须记录差异并证明使用哪个评估。
+  在没有验证的情况下将整个系统不确定性预算从 MC 转移到数据
+  是借用平系统不确定性的一种形式——同样的禁止适用。
+- **配置选择必须包括 GoF。** 当评估多个分析配置时
+  （kappa 值、工作点、binning 方案、拟合变体），
+  主要配置必须同时满足统计精度和拟合优度。
+  具有 chi2/ndf > 3（p < 0.01）的配置不能被选为主要除非：
+  (a) 调查了差 GoF 的来源，(b) 记录了 GoF 失败不影响结果的证明，
+  (c) 与具有可接受 GoF 的配置明确比较。
+  仅因统计误差小而忽略拟合质量选择配置是 A 类。
+  如果最佳精度配置有差 GoF，要么修复模型，
+  选择具有可接受 GoF 的配置，
+  或从具有可接受 GoF 的配置引用结果，
+  将差 GoF 配置作为交叉检查。
+- **拟合病理必须调查。** 参数退化、近奇异 Hessian、
+  近平坦似然方向或参数 hitting 边界是异常——不是配置选择。
+  如果在 MC 伪数据上工作的拟合在完整数据上出现病理，
+  工件必须记录：什么改变了、为什么（例如，退化被更高统计量暴露），
+  以及病理是否会影响更高统计量或不同条件下所选配置。
+  不经调查静默切换到不同配置是 B 类。
+- **拟合triviality 门（强制性）。** 如果拟合 chi^2 恰好为零
+  （或在数值精度内为零），或者拟合参数恰好等于
+  分析链中其他地方使用的输入假设，
+  执行者必须停止并调查方法论是否代数循环。
+  chi^2 = 0.000 不是"优秀拟合质量"——这是测量可能是
+  平凡自洽的警报。在继续之前：
+  1. 将每个输入追踪到横截面公式：每个亮度、效率和背景分数来自哪里？
+  2. 如果任何输入使用与拟合正在测量的相同理论横截面派生，
+     拟合是循环的。
+  3. 如果循环：调查是否存在独立输入
+     （已发布的亮度、外部效率测量）。检查引用论文中的数据表。
+  4. 仅在穷尽替代方案后才能用循环输入继续分析，
+     在那种情况下结果必须呈现为"自洽性检查"值，而非测量。
+  此门即使在执行者已经承认循环性时也适用。
+  承认不是补救。当非循环输入存在时循环的分析是 A 类。
 
-- **Poor GoF → investigate calibration (mandatory).** When a fit
-  produces chi2/ndf >> 1 (e.g., > 10) after introducing a correction
-  that was previously absent (switching from derived to published
-  luminosities, adding an efficiency correction, changing the
-  background model), the first hypothesis is a **missing calibration**
-  — an energy-dependent, time-dependent, or sample-dependent detector
-  effect that was previously absorbed by the derived quantity and is
-  now exposed.
+- **差 GoF → 调查校准（强制性）。** 当拟合产生 chi2/ndf >> 1
+  （例如，> 10）在引入之前缺失的修正之后
+  （从派生切换到已发布亮度、添加效率修正、更改背景模型），
+  第一个假设是**缺失校准** —— 之前被派生量吸收的
+  能量的/时间的/样本相关的探测器效应现在暴露了。
 
-  Do NOT conclude "the correction doesn't work" or revert to the
-  uncorrected (possibly circular) approach. Instead:
-  1. Examine the residuals per data point. Which points drive the chi2?
-  2. Check whether the problematic points share a common property
-     (energy region, data-taking year, detector configuration).
-  3. Compute the ratio of observed to expected yields at each point.
-     A smooth, non-flat ratio indicates an unmeasured efficiency
-     that varies with the relevant dimension.
-  4. Calibrate the missing efficiency using published reference values
-     (cross-sections, event counts) at each point. This is a standard
-     detector calibration — using a known candle to measure response.
-  5. Refit with the calibrated corrections. The chi2 should improve
-     dramatically. If it doesn't, the problem is elsewhere.
+  不要得出"修正不起作用"或恢复到（可能是循环的）无修正方法的结论。
+  相反：
+  1. 检查每个数据点的残差。哪些点驱动 chi2？
+  2. 检查问题点是否有共同属性（能量区域、数据采集年份、探测器配置）。
+  3. 计算每个点的观察与预期产量比率。
+     平滑、非平坦的比率表示未测量的效率
+     随相关维度变化。
+  4. 使用已发布的参考值在每个点校准缺失的效率
+     （横截面、事件计数）。这是标准探测器校准——
+     使用已知 candle 测量响应。
+  5. 用校准的修正重新拟合。chi2 应该显著改善。
+     如果没有，问题在其他地方。
 
-  This pattern — "correct result appears only after calibrating an
-  effect that was hidden by a circular derivation" — is common in
-  precision measurements with archived or reprocessed data.
+  此模式——"仅在校准被循环派生隐藏的效应后才出现正确结果"——
+  在具有归档或重新处理数据的精确测量中很常见。
 
-- **Viability check (every reported measurement).** Before quoting
-  any result — primary observable, secondary observable, or derived
-  quantity — verify the extraction is meaningful. This applies to ALL
-  measurements reported in the AN, not just the primary one. If a
-  secondary measurement fails a viability criterion, either: (a)
-  investigate and explain, (b) explicitly label as non-competitive with
-  the failed criterion noted in the results text, or (c) remove from
-  the results if it adds no information. Silently omitting the viability
-  check for a secondary measurement is Category B. Verify:
-  - If the total uncertainty exceeds 50% of the central value, or
-    exceeds 10x the world-average precision, the measurement may lack
-    resolving power. Document whether it can distinguish the SM from
-    alternatives at any meaningful confidence.
-  - If the central value deviates from a well-measured reference by
-    more than 30% in relative terms, this triggers mandatory
-    investigation per §6.8. When MC closure passes but data deviates,
-    the first hypothesis is a calibration mismatch — follow the
-    calibration-first protocol in §6.8.
-  - If intermediate steps produce unphysical values (negative widths,
-    imaginary couplings), the quantity should be documented as "not
-    reliably extractable" rather than quoted with an inflated uncertainty.
-  Quoting a result with a > 3-sigma pull OR > 50% relative deviation from a
-  well-measured value without a quantitative explanation is not
-  acceptable (§6.8).
+- **可行性检查（每个报告的测量）。** 在引用任何结果之前——
+  主要可观测量、次要可观测量或派生量——验证提取是有意义的。
+  这适用于 AN 中报告的所有测量，而不仅仅是主要测量。
+  如果次要测量未能通过可行性标准，则：(a) 调查并解释，
+  (b) 明确标记为与失败标准相比不具竞争力
+  并在结果文本中注明，或 (c) 如果不添加信息则删除。
+  对次要测量静默省略可行性检查是 B 类。验证：
+  - 如果总不确定性超过中心值的 50%，或
+    超过世界平均精度的 10 倍，测量可能缺乏分辨力。
+    记录它是否能以任何有意义的置信度区分 SM 与替代方案。
+  - 如果中心值与良好测量的参考偏差超过 30%，
+    这触发强制性调查按 §6.8。
+    当 MC 闭合通过但数据偏离时，第一个假设是校准不匹配——
+    遵循 §6.8 中的校准优先协议。
+  - 如果中间步骤产生非物理值（负宽度、虚耦合），
+    该量应记录为"无法可靠提取"而非用膨胀的不确定性引用。
+  用 > 3-sigma 拉动 OR > 30% 相对偏差引用
+  与良好测量值的结果而没有定量解释是不可接受的（§6.8）。
 
-- **Competitiveness assessment (multi-observable analyses).** When an
-  analysis extracts multiple quantities, each must be assessed not just
-  for viability but for competitiveness. If total uncertainty (stat ⊕
-  syst) exceeds the published reference precision by > 5×, the
-  measurement is non-competitive. This is not automatically a problem,
-  but it requires a decision:
-  - If the dominant systematic is methodological (not fundamental) and
-    an alternative method is feasible (< 2 hours of implementation),
-    the executor SHOULD attempt the improvement before Phase 4c. A
-    measurement that is non-competitive due to a methodological choice
-    when a better method exists is a missed opportunity.
-  - If the measurement is genuinely limited by the data or detector,
-    label it as "non-competitive" in the AN and state what it would
-    take to make it competitive (more data, better MC, different
-    detector).
-  - Non-competitive measurements may still be reported but must not be
-    presented as if they are competitive. "Consistent with the SM" is
-    vacuous when the error bars span the entire physically interesting
-    range.
-  This assessment exists because one analysis carried a 72% relative
-  uncertainty measurement through to Phase 5 before anyone questioned
-  whether improvement was feasible — and a 30-minute method change
-  produced a 10× improvement.
+- **竞争力评估（多可观测量分析）。** 当分析提取多个量时，
+  每个都必须不仅评估可行性，还要评估竞争力。
+  如果总不确定性（stat ⊕ syst）超过已发布参考精度 > 5×，
+  测量不具竞争力。这不是自动问题，但需要决策：
+  - 如果主要系统不确定性是方法论的（不是基本的）
+    且替代方法是可行的（< 2 小时实施），
+    执行者应该在阶段 4c 之前尝试改进。
+    由于存在更好方法而导致不具竞争力的测量是错失的机会。
+  - 如果测量真正受数据或探测器限制，
+    在 AN 中标记为"不具竞争力"并说明什么会使其具有竞争力
+    （更多数据、更好的 MC、不同探测器）。
+  - 不具竞争力的测量仍可报告，但不能呈现为具有竞争力。
+    当误差棒跨越整个物理感兴趣范围时，"与 SM 一致"是空洞的。
+  此评估存在是因为一次分析将 72% 不确定性测量带到阶段 5
+  才有人质疑改进是否可行——而 30 分钟的方法更改产生了 10× 改进。
 
-**Machine-readable results (mandatory).** The Phase 4c executor must create
-`phase5_documentation/outputs/results/` and populate it with JSON files
-containing all numerical results: fitted parameters with uncertainties,
-derived quantities, systematic shifts per source, covariance matrices, and
-per-energy-point cross-sections. These are the single source of truth for
-numbers in the AN — the note writer reads from these files, not from
-prose artifacts.
+**机器可读结果（强制性）。** 阶段 4c 执行者必须创建
+`phase5_documentation/outputs/results/` 并用包含所有数值结果的 JSON 文件填充：
+带不确定性的拟合参数、派生量、每个来源的系统偏移、
+协方差矩阵和每个能量点的横截面。
+这些是 AN 中数字的唯一真实来源——笔记撰写者从这些文件读取，
+而非从 prose 工件。
 
-**Artifact:** `INFERENCE_OBSERVED.md` + `ANALYSIS_NOTE_4c_v1.md`.
+**工件：** `INFERENCE_OBSERVED.md` + `ANALYSIS_NOTE_4c_v1.md`。
 
-**AN update is mandatory at 4c.** The AN writing subagent updates the
-AN with full data results (replacing 10% numbers from 4b). **PDF
-compilation is mandatory at 4c** — the AN must be compiled to PDF
-before review, matching the pattern at 4a and 4b (pandoc →
-`postprocess_tex.py` → typesetter → tectonic). Every AN-producing
-phase (4a, 4b, 4c, 5) compiles to PDF.
+**阶段 4c 必须更新 AN。** AN 撰写子智能体用完整数据结果更新 AN
+（替换 4b 中的 10% 数字）。**阶段 4c 必须编译 PDF** ——
+AN 必须在审阅之前编译为 PDF，匹配 4a 和 4b 的模式
+（pandoc → `postprocess_tex.py` → 排版者 → tectonic）。
+每个产生 AN 的阶段（4a、4b、4c、5）都编译为 PDF。
 
-**Review:** 1-bot (§6).
+**审阅：** 1-bot（§6）。
 
 ---
 
-### Phase 5: Documentation
+### 阶段 5：文档
 
-**Goal:** Final analysis note — publication-quality, self-contained, 50-100 pages.
+**目标：** 最终分析备忘录——可发布的、自包含的、50-100 页。
 
-Phase 5 requires figure production, AN prose writing, and PDF typesetting.
-These are separate concerns that depend on each other (figures → prose →
-PDF). They may be separate agents or combined as context pressure requires.
+阶段 5 需要图形生产、AN prose 撰写和 PDF 排版。
+这些是相互依赖的独立关注点（图形 → prose → PDF）。
+它们可以是单独的智能体或根据上下文压力组合。
 
-**Figure production.** Produces any remaining AN-specific figures not
-already generated in Phases 2-4 (e.g., per-cut distributions, per-
-systematic impact plots). Reads data files, runs plotting scripts,
-saves to `phase5_documentation/outputs/figures/`. **Flagship figures**
-(defined in Phase 1 strategy) receive extra attention: tighter axis
-limits, careful legend placement, considered color choices. These are
-the figures that would appear in a journal paper. **Methodology
-diagrams** planned in Phase 1 (correction chains, region schematics,
-analysis flow charts) are also produced here — see `appendix-plotting.md`
-for production guidelines.
+**图形生产。** 生成任何尚在阶段 2-4 中未产生的 AN 特定图形
+（例如，每个切割分布、每个系统不确定性影响图）。
+读取数据文件，运行绘图脚本，保存到 `phase5_documentation/outputs/figures/`。
+**旗舰图形**（在阶段 1 战略中定义）给予额外关注：
+更紧密的轴限制、仔细的图例放置、周到的颜色选择。
+这些是将出现在期刊论文中的图形。
+**方法论图**也在此产生（在阶段 1 计划）——
+见 `appendix-plotting.md` 了解生产指南。
 
-**AN writing.** Reads ALL phase artifacts (strategy, exploration,
-selection, inference) and the figures directory. Writes the complete AN
-text to `phase5_documentation/outputs/ANALYSIS_NOTE_5_v1.md`. This concern
-does NOT involve reading data files or writing code — it reads artifacts
-and writes prose. The document must meet the completeness test: a physicist
-unfamiliar with the analysis can reproduce every number from the AN alone.
+**AN 撰写。** 读取所有阶段工件（战略、探索、选择、推理）
+和图形目录。将完整 AN 文本写入
+`phase5_documentation/outputs/ANALYSIS_NOTE_5_v1.md`。
+此关注点不涉及读取数据文件或编写代码——它读取工件并撰写 prose。
+文档必须通过完整性测试：不熟悉分析的物理学家可以仅凭 AN 重现每个数字。
 
-**Interpretive quality.** The note writer must ensure every section passes
-the "nodding physicist" test. Concrete requirements:
-- **Minimum 4 equations:** observable definition, correction procedure,
-  systematic evaluation formula, fit/extraction model. Zero equations
-  is Category A.
-- **Every result has context:** after each results table or key figure,
-  2-3 sentences interpreting what the numbers mean physically. Compare
-  to published values. State whether consistent and why.
-- **Validation summary table:** tabulate every validation test (closure,
-  stress, stability, cross-checks) with chi2/ndf, p-value, and verdict.
-- **Resolving power statement:** after the final result, state what
-  deviations the measurement can detect at 2-sigma.
-- **Published overlay:** at least one figure overlaying measured values
-  with published results and chi2 annotation.
+**解释质量。** 笔记撰写者必须确保每个部分通过"点头物理学家"测试。
+具体要求：
+- **最少 4 个方程：** 可观测量定义、修正程序、
+  系统不确定性评估公式、拟合/提取模型。
+  零方程是 A 类。
+- **每个结果都有上下文：** 每个结果表或关键图形后，
+  2-3 句话解释数字的物理意义。与已发布的值比较。
+  说明是否一致以及为什么。
+- **验证摘要表：** 列出每个验证测试（闭合、压力、稳定性、交叉检查）
+  及其 chi2/ndf、p 值和裁决。
+- **分辨力声明：** 在最终结果之后，说明测量在 2-sigma 下
+  可以检测什么偏差。
+- **已发布叠加：** 至少一个将测量值与已发布结果和 chi2 注解叠加的图形。
 
-**Number consistency gate.** Before PDF compilation, verify all numerical
-values in the AN match the machine-readable JSON outputs in `results/`.
-Systematic uncertainties, central values, event counts — everything must
-be current. Any discrepancy > 1% relative is Category A.
+**数字一致性门。** 在 PDF 编译之前，验证 AN 中的所有数值
+与 `results/` 中的机器可读 JSON 输出匹配。
+系统不确定性、中心值、事件计数——一切都必须是最新的。
+任何 > 1% 相对差异是 A 类。
 
-**Figure composition annotations (mandatory).** The note writer knows
-which figures are related — it is writing the prose around them. When
-referencing a group of related figures (per-variable data/MC comparisons,
-per-systematic impact maps, per-cut distributions, nominal + uncertainty
-pairs), the note writer MUST annotate the grouping in the markdown using
-HTML comments that the typesetter reads:
+**图形组合注解（强制性）。** 笔记撰写者知道哪些图形相关——
+它正在围绕它们撰写 prose。
+当引用一组相关图形时（每个变量数据/MC 比较、
+每个系统不确定性影响图、每个切割分布、nominal + 不确定性对），
+笔记撰写者必须使用 HTML 注释在 markdown 中注解分组以供排版者读取：
 
 ```markdown
 <!-- COMPOSE: 2x3 grid -->
@@ -1089,109 +890,94 @@ Pre-selection data/MC comparisons for the six key kinematic variables.
 Agreement is within 5% across all variables...
 ```
 
-Annotation syntax:
-- `<!-- COMPOSE: NxM grid -->` — merge the next N×M figures into a
-  single multi-panel figure with one shared caption
-- `<!-- COMPOSE: side-by-side -->` — merge the next 2 figures as
-  (a)/(b) panels (e.g., nominal + uncertainty maps)
-- `<!-- COMPOSE: 1xN row -->` — merge into a single-row layout
-- `<!-- FLAGSHIP -->` — this figure gets full-page standalone treatment
+注解语法：
+- `<!-- COMPOSE: NxM grid -->` — 将接下来的 N×M 图形合并为
+  具有共享标题的单个多面板图形
+- `<!-- COMPOSE: side-by-side -->` — 将接下来的 2 个图形合并为
+  (a)/(b) 面板（例如，nominal + 不确定性图）
+- `<!-- COMPOSE: 1xN row -->` — 合并为单行布局
+- `<!-- FLAGSHIP -->` — 此图形获得全页独立处理
 
-The note writer has the physics context to decide what belongs together:
-data/MC for the same selection stage, systematic shifts for related
-sources, year-by-year stability comparisons. This grouping decision is
-a physics judgment, not a typesetting judgment.
+笔记撰写者有物理上下文来决定什么应该放在一起：
+相同选择阶段的数据/MC、相关来源的系统偏移、
+逐年稳定性比较。此分组决策是物理判断，不是排版判断。
 
-These annotations persist across AN versions (4a → 4b → 4c → 5) because
-the note writer updates the existing AN rather than rewriting from
-scratch. When new figures are added in later phases, the note writer
-adds them with appropriate annotations. The typesetter reads the
-annotations and converts them to side-by-side `\includegraphics` layouts
-with `\hspace` gaps — its merge scan becomes a safety net (catching
-ungrouped runs of 3+ sequential figures) rather than the primary grouping
-mechanism.
+这些注解跨 AN 版本（4a → 4b → 4c → 5）持久存在，
+因为笔记撰写者更新现有 AN 而非从头重写。
+当在后续阶段添加新图形时，笔记撰写者用适当的注解添加它们。
+排版者读取注解并将它们转换为带有 `\hspace` 间隙的
+并排 `\includegraphics` 布局——其合并扫描成为安全网
+（捕获未分组的 3+ 顺序图形），而非主要分组机制。
 
-**Typesetting.** Runs AFTER the AN is written. The typesetting concern:
-- Runs `pandoc` to convert the markdown AN to `.tex` (not PDF):
+**排版。** 在 AN 撰写后运行。排版关注点：
+- 运行 `pandoc` 将 markdown AN 转换为 `.tex`（不是 PDF）：
   `pandoc ANALYSIS_NOTE_5_v1.md -o ANALYSIS_NOTE_5_v1.tex --standalone
   --include-in-header=../../conventions/preamble.tex
   --number-sections --toc --filter pandoc-crossref --citeproc`
-- Runs `postprocess_tex.py` which handles all deterministic structural
-  fixes automatically: title math (sqrt(s)→$\sqrt{s}$), escaped
-  standalone math ($\pm$→proper LaTeX), margins, abstract→environment,
-  references unnumbering, table spacing, short longtable→table
-  conversion, FloatBarrier insertion, needspace, duplicate header/label
-  removal, appendix insertion, clearpage placement, and stale phase
-  label warnings.
-- The typesetter then reads the `.tex` and does judgment-requiring work:
-  - **Combine related figures** into `\begin{figure}` environments
-    with side-by-side `\includegraphics` calls separated by
-    `\hspace{0.01-0.02\linewidth}`. Do NOT use `\subfloat` — use
-    unified captions with (a)/(b)/(c) labels instead.
-    **Primary source: note writer annotations.** The note writer marks
-    figure groups with `<!-- COMPOSE: ... -->` comments in the
-    markdown. These annotations survive pandoc conversion as HTML
-    comments in the `.tex` (`%` lines or stripped — the typesetter
-    should search for `COMPOSE` in the markdown source). Convert each
-    annotated group to side-by-side `\includegraphics` layouts with
-    a shared caption.
-    Figures marked `<!-- FLAGSHIP -->` get standalone full-page
-    treatment. The typesetter's merge scan (below) is a safety net
-    for ungrouped figures, not the primary grouping mechanism.
-    **Mandatory merge candidates** (Category A if left standalone):
-    - Per-variable distribution surveys (e.g., data/MC for 8 input
-      variables → one 2x4 or 3x3 grid, not 8 separate figures)
-    - Per-systematic shift/impact maps for similar sources
-    - Per-cut before/after comparisons
-    - Per-subperiod or per-category comparisons
-    - Sequential figures of the same type differing only in one
-      parameter (bin, region, category, angular range)
-    - **Nominal + uncertainty pairs.** When a 2D map (migration
-      matrix, response matrix, correction map, efficiency map) is
-      followed by its associated uncertainty or relative-uncertainty
-      map, these MUST be placed side-by-side as (a)/(b) panels
-      within a single `\begin{figure}`. The nominal map is panel
-      (a), the uncertainty map is panel (b). This applies to any
-      quantity-plus-uncertainty pair sharing the same binning axes —
-      the reader needs them adjacent for interpretation.
-    The rule: if N consecutive figures share the same axes, layout,
-    and differ only in a label or parameter, they MUST be merged
-    into a single multi-panel figure. Scan the figure list for runs
-    of 3+ sequential related figures — these are merge candidates.
-    Additionally, scan for any figure immediately followed by its
-    uncertainty counterpart (look for captions or filenames
-    containing "uncertainty", "error", "sigma", "stat_unc",
-    "rel_unc") — these are mandatory pairs.
-    After merging, write one composite caption that describes the
-    variation across panels.
-  - **Convert longtable to table** — ensure no column overflow, use
-    `\resizebox` or `\small` for wide tables.
-  - **Verify every section has prose** — no bare headings before
-    figures.
-  - **Check caption quality** — flag any caption under 2 sentences.
-- **Compile → read → fix loop.** The typesetter iterates:
-  1. Compile the `.tex` to PDF via `tectonic` (or `pdflatex`). Fix
-     any compilation errors.
-  2. Read the compiled PDF and check for visual issues: broken
-     figures, unresolved cross-references, content overflow,
-     different-height panels in composites, unreadable text at
-     rendered size, cut-off content, awkward page breaks.
-  3. If issues found: fix the `.tex`, recompile, re-read.
-  4. Iterate until the PDF passes all visual checks (max 3
-     iterations before flagging to the orchestrator).
-  A single compile-and-ship pass is not acceptable — the typesetter
-  must visually verify the rendered output.
-- The final PDF is the deliverable, not the pandoc output.
+- 运行 `postprocess_tex.py` 自动处理所有确定性结构修复：
+  标题数学（sqrt(s)→$\sqrt{s}$）、转义的独立数学
+  ($\pm$→proper LaTeX)、边距、abstract→environment、
+  引用无编号、表格间距、short longtable→table 转换、
+  FloatBarrier 插入、needspace、重复 header/label 移除、
+  附录插入、clearpage 放置和陈旧阶段标签警告。
+- 然后排版者读取 `.tex` 并执行需要判断的工作：
+  - **组合相关图形** 到 `\begin{figure}` 环境
+    带有并排 `\includegraphics` 调用用 `\hspace{0.01-0.02\linewidth}` 分隔。
+    不要使用 `\subfloat`——使用带 (a)/(b)/(c) 标签的统一标题。
+    **主要来源：笔记撰写者注解。**
+    笔记撰写者在 markdown 中用 `<!-- COMPOSE: ... -->` 注释标记图形组。
+    这些注解作为 HTML 注释在 `.tex` 中保留
+    （% 行或被剥离——排版者应该在 markdown 源中搜索 `COMPOSE`）。
+    将每个注解组转换为带有共享标题的并排 `\includegraphics` 布局。
+    标记 `<!-- FLAGSHIP -->` 的图形获得独立全页处理。
+    排版者的合并扫描（如下）是未分组图形的安全网，
+    而非主要分组机制。
+    **强制合并候选**（如果独立则为 A 类）：
+    - 每个变量分布调查（例如，8 个输入变量的数据/MC →
+      一个 2x4 或 3x3 网格，而非 8 个独立图形）
+    - 相似来源的每个系统偏移/影响图
+    - 每个切割前后比较
+    - 每个子时期或每个类别比较
+    - 仅在一个参数（bin、区域、类别、角范围）上不同的
+      同类型顺序图形
+    - **Nominal + 不确定性对。** 当 2D 映射（迁移矩阵、
+      响应矩阵、修正映射、效率映射）后跟其相关不确定性
+      或相对不确定性映射时，这些必须并排放置为
+      (a)/(b) 面板在单个 `\begin{figure}` 中。
+      nominal 映射是面板 (a)，不确定性映射是面板 (b)。
+      这适用于任何共享相同 binning 轴的量加不确定性对——
+      读者需要它们相邻以便解释。
+    规则：如果 N 个连续图形共享相同轴、布局，
+    仅在标签或参数上不同，它们必须合并为单个多面板图形。
+    扫描图形列表以查找 3+ 个顺序相关图形的运行——这些是合并候选。
+    此外，扫描任何其后紧跟其不确定性对应物的图形
+    （查找包含"uncertainty"、"error"、"sigma"、"stat_unc"、"rel_unc"
+    的标题或文件名）——这些是强制性配对。
+    合并后，写一个复合标题描述跨面板的变化。
+  - **将 longtable 转换为 table** — 确保无列溢出，
+    对宽表使用 `\resizebox` 或 `\small`。
+  - **验证每个部分都有 prose** — 图形前无裸标题。
+  - **检查标题质量** — 标记任何少于 2 句的标题。
+- **编译 → 读取 → 修复循环。** 排版者迭代：
+  1. 通过 `tectonic`（或 `pdflatex`）将 `.tex` 编译为 PDF。
+     修复任何编译错误。
+  2. 读取编译的 PDF 并检查视觉问题：破损图形、
+     未解析的交叉引用、内容溢出、
+     复合图形中不同高度的面板、在渲染大小时无法阅读的文本、
+     裁剪内容、不当分页。
+  3. 如果发现问题：修复 `.tex`，重新编译，重新读取。
+  4. 迭代直到 PDF 通过所有视觉检查
+     （最多 3 次迭代然后标记给编排器）。
+  单次编译和发送通过是不可接受的——
+  排版者必须目视验证渲染输出。
+- 最终 PDF 是交付物，而非 pandoc 输出。
 
-**Typesetting does NOT modify physics content.** It changes only layout,
-formatting, and figure grouping. It never changes numbers, captions
-(except to fix grammar), or section structure. If it finds a physics
-issue (e.g., missing figure, inconsistent number), it flags it for the
-AN writer rather than fixing it.
+**排版不修改物理内容。** 它仅更改布局、格式和图形分组。
+它从不更改数字、标题（除了修复语法）或部分结构。
+如果发现物理问题（例如，缺失图形、数字不一致），
+它标记给 AN 撰写者而非修复它。
 
-See `analysis-note.md` for full AN specification.
+见 `analysis-note.md` 了解完整 AN 规范。
 
-**Artifact:** `ANALYSIS_NOTE_5_v1.md` + compiled PDF + `results/` directory.
-**Review:** 5-bot (§6).
-
----
+**工件：** `ANALYSIS_NOTE_5_v1.md` + 编译的 PDF + `results/` 目录。
+**审阅：** 5-bot（§6）。

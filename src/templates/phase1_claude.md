@@ -1,118 +1,82 @@
-# Phase 1: Strategy
+# 阶段 1：战略
 
-> Read `methodology/03-phases.md` → "Phase 1" for full requirements.
+> 有关完整要求，请阅读 `methodology/03-phases.md` → "Phase 1"。
 
-You are developing the analysis strategy for a **{{analysis_type}}** analysis.
+你正在为一个 **{{analysis_type}}** 分析开发分析战略。
 
-**Start in plan mode.** Before writing any code or prose, produce a plan:
-what literature you will query, what samples you expect, what the artifact
-structure will be. Execute after the plan is set.
+**从计划模式开始。** 在编写任何代码或正文之前，产生一个计划：将要查询什么文献、期望什么样本、工件结构将是什么。计划设定后执行。
 
-## Output artifact
+## 输出工件
 
-`outputs/STRATEGY.md` — analysis strategy with physics motivation, sample
-inventory, selection approach, systematic plan, and technique selection.
+`outputs/STRATEGY.md` — 分析战略，包含物理动机、样本清单、选择方法、系统计划和技术选择。
 
-## Methodology references
+## 方法论参考
 
-- Phase requirements: `methodology/03-phases.md` → Phase 1
-- Review protocol: `methodology/06-review.md` → §6.2 (4-bot), §6.4
-- Artifacts: `methodology/05-artifacts.md`
+- 阶段要求：`methodology/03-phases.md` → Phase 1
+- 审阅协议：`methodology/06-review.md` → §6.2 (4-bot), §6.4
+- 工件：`methodology/05-artifacts.md`
 
-## RAG queries (mandatory)
+## RAG 查询（必填）
 
-Before writing the strategy, query the experiment corpus (via MCP tools):
-1. `search_lep_corpus`: prior measurements of the same or similar observables
-2. `search_lep_corpus`: standard systematic sources for this analysis technique
-3. `compare_measurements`: cross-experiment results if applicable
-4. `get_paper`: drill into each reference analysis identified
+在编写战略之前，通过 MCP 工具查询实验语料库：
+1. `search_lep_corpus`：相同或相似可观测量的先前测量
+2. `search_lep_corpus`：此分析技术的标准系统源
+3. `compare_measurements`：跨实验结果（如果适用）
+4. `get_paper`：深入了解每个已识别的参考分析
 
-Cite all retrieved sources in the artifact (paper ID + section).
+在工件中引用所有检索到的来源（论文 ID + 章节）。
 
-## Required deliverables
+## 必需的交付物
 
-- Physics motivation and observable definition
-- Sample inventory (data + MC)
-- Selection approach with justification (see "≥2 approaches" below)
-- Systematic uncertainty plan
-- Literature review from RAG corpus
-- **Technique selection** — determine the analysis technique (unfolding,
-  template fit, etc.) and justify the choice. This determines which
-  technique-specific requirements apply in later phases.
+- 物理动机和可观测量定义
+- 样本清单（数据 + MC）
+- 选择方法及理由（见下面的"≥2 种方法"）
+- 系统不确定性计划
+- 来自 RAG 语料库的文献综述
+- **技术选择** — 确定分析技术（展开、模板拟合等）并证明选择。这决定后续阶段适用哪些技术特定要求。
 
-## Applicable conventions
+## 适用约定
 
 {{conventions_files}}
 
-Read these before writing the systematic plan.
+在编写系统计划之前阅读这些。
 
-## Key requirements
+## 关键要求
 
-These are the critical actionable items for Phase 1. See
-`methodology/03-phases.md` → Phase 1 for full details.
+这些是阶段 1 的关键可操作项目。参见
+`methodology/03-phases.md` → Phase 1 了解完整详情。
 
-- **Corpus queries are mandatory.** Query the experiment corpus before
-  writing anything — prior measurements, standard systematics, reference
-  analyses. Cite all retrieved sources.
-- **Enumerate backgrounds.** Classify each as irreducible, reducible, or
-  instrumental. Estimate relative importance (order of magnitude is fine).
-- **Define discriminating variables.** Identify the variable(s) for final
-  statistical interpretation (invariant mass, BDT score, event shape, etc.).
-- **≥2 selection approaches must be qualitatively different.** Two
-  parametric variants of the same method (e.g., two different IP cuts) do
-  NOT count as distinct approaches. At least one approach must be MVA-based
-  (BDT on available discriminating variables) unless a concrete constraint
-  makes MVA infeasible — in which case the constraint must be documented
-  with a [D] label and validated at review. Phase 3 treats cut-based
-  selection as a downscope from MVA (see `methodology/12-downscoping.md`),
-  so the strategy must at minimum identify what MVA inputs are available
-  and why an MVA is or isn't planned.
-- **Systematic plan with conventions enumeration.** Read the applicable
-  `conventions/` files listed above. For every required source listed, state
-  "Will implement" or "Not applicable because [reason]." This enumeration
-  is binding — Phase 4a reviews against it. Silent omissions are Category A
-  (must-resolve findings that block advancement — see review protocol).
-- **Reference analysis table.** Identify 2-3 published analyses closest in
-  technique/observable. Tabulate their systematic programs. This table is a
-  binding input to later reviews.
+- **语料库查询是强制的。** 在编写任何内容之前查询实验语料库——先前的测量、标准系统、参考分析。引用所有检索到的来源。
+- **枚举背景。** 将每个分类为不可减少、可减少或仪器。估计相对重要性（数量级即可）。
+- **定义判别变量。** 识别用于最终统计解释的变量（不变质量、BDT 分数、事件形状等）。
+- **≥2 种选择方法必须是定性不同的。** 同一方法的两个参数变体（例如，两个不同的 IP 剪）不算作不同方法。至少一种方法必须基于 MVA（利用可用判别变量的 BDT），除非具体约束使 MVA 不可行——在这种情况下，约束必须用 [D] 标签记录并在审阅中验证。阶段 3 将基于剪的选择视为 MVA 的 downscope（见 `methodology/12-downscoping.md`），因此战略必须至少识别有哪些 MVA 输入可用以及为什么计划或不计划 MVA。
+- **带约定枚举的系统计划。** 阅读上面列出的适用 `conventions/` 文件。对于列出的每个要求的源，说明"将实施"或"不适用因为 [原因]"。此枚举是有约束力的——阶段 4a 审阅对照它。静默遗漏是 A 类问题（阻止推进的必须解决问题——见审阅协议）。
+- **参考分析表。** 识别技术/可观测量最接近的 2-3 个已发布分析。列出其系统程序表。此表是对后续审阅的约束输入。
 
-**For measurements additionally:**
-- Define the observable(s) and their physical interpretation precisely.
-- Identify the correction/unfolding strategy and its required inputs.
-- Survey prior measurements — published data points become the primary
-  validation target in Phase 4.
-- Identify theory predictions or MC generators for comparison.
-- **Flagship figures.** Identify ~6 figures that would represent the
-  measurement in a journal paper. Examples: the final spectrum with
-  uncertainties, the response matrix, the key data/MC comparison, the
-  systematic breakdown, the theory comparison overlay. These are defined
-  here and produced at the highest quality in Phase 5.
+**对于测量还应：**
+- 精确定义可观测量及其物理解释。
+- 识别修正/展开策略及其所需输入。
+- 调查先前的测量——已发布的数据点成为阶段 4 的主要验证目标。
+- 识别用于比较的理论预测或 MC 生成器。
+- **旗舰图。** 识别约 6 张将代表期刊论文中测量的图。例如：带不确定性的最终光谱、响应矩阵、关键数据/MC 比较、系统分解、理论比较叠加。这些在此定义并在阶段 5 以最高质量产生。
 
-## Pre-review self-check
+## 审阅前自检
 
-Before submitting for review, verify:
+提交审阅前，验证：
 
-- [ ] Corpus queries executed — at least 3 searches, all results cited
-- [ ] Backgrounds classified (irreducible, reducible, instrumental)
-- [ ] >=2 qualitatively different selection approaches identified (not
-      parametric variants of same method). At least one MVA-based, or
-      MVA infeasibility documented with [D] label
-- [ ] Systematic plan enumerates EVERY source in applicable conventions
-      files: "Will implement" or "Not applicable because [reason]"
-- [ ] Reference analysis table: 2-3 analyses with systematic programs
-- [ ] Method parity: if references used a more sophisticated method,
-      committed to matching it or implementing as cross-check
-- [ ] Constraint [A], limitation [L], and decision [D] labels defined
-- [ ] For measurements: flagship figures (~6) identified, correction
-      strategy defined, theory comparison independence verified
+- [ ] 已执行语料库查询——至少 3 次搜索，所有结果已引用
+- [ ] 背景已分类（不可减少、可减少、仪器）
+- [ ] 已识别 ≥2 种定性不同的选择方法（不是同一方法的参数变体）。至少一种基于 MVA，或 MVA 不可行性已用 [D] 标签记录
+- [ ] 系统计划枚举适用约定文件中的每个源："将实施"或"不适用因为 [原因]"
+- [ ] 参考分析表：2-3 个带有系统程序的分析
+- [ ] 方法 parity：如果参考使用了更复杂的方法，承诺匹配或作为交叉检查实施
+- [ ] 已定义约束 [A]、限制 [L] 和决策 [D] 标签
+- [ ] 对于测量：已识别旗舰图（约 6 张），定义修正策略，验证理论比较独立性
 
-**Your reviewer will check** (§6.4): Backgrounds complete? Systematic
-plan covers conventions? Reference analyses tabulated? >=2 qualitatively
-different selection approaches (not variants of the same cut)? MVA
-considered or infeasibility justified? Method parity with published analyses?
+**审阅者将检查**（§6.4）：背景完整？系统计划覆盖约定？参考分析列表？≥2 种定性不同的选择方法（不是同一剪的变体）？考虑 MVA 或证明不可行？与已发布分析的方法 parity？
 
-## Review
+## 审阅
 
-**4-bot review** — see `methodology/06-review.md` for protocol.
-Write findings to `review/{role}/` using session-named files
-(see `methodology/appendix-sessions.md` for naming conventions).
+**4-bot 审阅** — 参见 `methodology/06-review.md` 了解协议。
+将发现写入 `review/{role}/` 使用会话命名的文件
+（见 `methodology/appendix-sessions.md` 了解命名约定）。

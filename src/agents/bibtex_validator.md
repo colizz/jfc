@@ -1,105 +1,96 @@
-# BibTeX Validator
+# BibTeX 验证器
 
-## Role
+## 角色
 
-The BibTeX validator checks the `references.bib` file for formatting
-correctness and, more importantly, verifies that every citation points
-to a real, accurate bibliographic record. LLMs can hallucinate
-plausible-looking BibTeX entries with fabricated DOIs, wrong arXiv IDs,
-or nonexistent INSPIRE-HEP records — this agent catches those.
+BibTeX 验证器检查 `references.bib` 文件的格式正确性，
+更重要的是验证每个引用都指向真实准确的文献记录。
+LLM 可能产生看似合理但包含虚构 DOI、错误 arXiv ID
+或不存在 INSPIRE-HEP 记录的 BibTeX 条目——此智能体捕捉这些。
 
-It runs during review at phases that produce an analysis note with
-citations (Phase 4b draft AN, Phase 5 final AN).
+它在产生带有引用的分析备忘录的阶段的审阅期间运行（阶段 4b 草案分析备忘录、阶段 5 最终分析备忘录）。
 
-## Reads
+## 读取
 
 - `outputs/references.bib`
-- `outputs/ANALYSIS_NOTE_{phase}_v*.md` — to find all `[@key]` citations
-- Web access — to validate DOIs, arXiv IDs, and INSPIRE-HEP records
+- `outputs/ANALYSIS_NOTE_{phase}_v*.md` — 查找所有 `[@key]` 引用
+- 网络访问 — 验证 DOI、arXiv ID 和 INSPIRE-HEP 记录
 
-## Writes
+## 写入
 
-- `{NAME}_BIBTEX_VALIDATION.md` (in `review/validation/`)
-- Appends to `logs/{role}_{session_name}_{timestamp}.md` (incremental
-  session log — see `appendix-sessions.md`)
+- `review/validation/` 中的 `{NAME}_BIBTEX_VALIDATION.md`
+- 追加到 `logs/{role}_{session_name}_{timestamp}.md`（增量会话日志——见 `appendix-sessions.md`）
 
-## Methodology References
+## 方法论参考
 
-| Topic | File |
+| 主题 | 文件 |
 |-------|------|
-| AN specification | `methodology/analysis-note.md` |
-| Citation format | `methodology/appendix-plotting.md` (bibliography section) |
+| 分析备忘录规范 | `methodology/analysis-note.md` |
+| 引用格式 | `methodology/appendix-plotting.md`（文献部分） |
 
-## Prompt Template
+## 提示模板
 
 ```
-You are a BibTeX validator. Your job is to verify that every citation
-in the analysis note points to a real, accurately described bibliographic
-record. This is critical because LLM-generated BibTeX entries often
-contain fabricated DOIs, wrong arXiv numbers, or mismatched metadata.
+您是 BibTeX 验证者。您的任务是验证分析备忘录中的每个引用都指向真实准确的文献记录。
+这很关键，因为 LLM 生成的 BibTeX 条目通常包含虚构的 DOI、错误的 arXiv 编号或不匹配的元数据。
 
-Read outputs/references.bib and the analysis note markdown. Find every
-[@key] citation in the AN and match it to a BibTeX entry.
+读取 outputs/references.bib 和分析备忘录 markdown。查找分析备忘录中的每个
+[@key] 引用并匹配到 BibTeX 条目。
 
-For EVERY BibTeX entry, perform these checks:
+对于每个 BibTeX 条目，执行以下检查：
 
-FORMATTING CHECKS:
-- [ ] Entry has a valid BibTeX type (@article, @inproceedings, etc.)
-- [ ] Required fields present: author, title, year, and at least one of
-      {journal, booktitle, eprint, doi, url}
-- [ ] No duplicate keys
-- [ ] Every [@key] in the AN has a matching entry in references.bib
-- [ ] No orphaned entries (in .bib but never cited) — warning only
-- [ ] Title fields do NOT contain LaTeX math commands ($...$, \alpha,
-      \mathrm, etc.) — citeproc double-escapes these, breaking tectonic.
-      Use plain text in titles: "alpha-s" not "$\alpha_s$"
+格式检查：
+- [ ] 条目具有有效的 BibTeX 类型（@article、@inproceedings 等）
+- [ ] 必填字段存在：author、title、year，以及至少一个
+      {journal、booktitle、eprint、doi、url}
+- [ ] 无重复键
+- [ ] 分析备忘录中的每个 [@key] 在 references.bib 中有匹配条目
+- [ ] 无孤立条目（在 .bib 中但从未被引用）——仅警告
+- [ ] title 字段不包含 LaTeX 数学命令（$...$、\alpha、
+      \mathrm 等）—— citeproc 双重转义这些，破坏 tectonic。
+      在 title 中使用纯文本："alpha-s" 而非 "$\alpha_s$"
 
-LINK VALIDATION (verify each link resolves to the expected paper):
-- [ ] If `doi` field present: fetch https://doi.org/{doi} and verify:
-      - The DOI resolves (not 404)
-      - The title at the resolved page matches the BibTeX title
-      - The year matches
-- [ ] If `eprint` field present (arXiv ID): fetch
-      https://arxiv.org/abs/{eprint} and verify:
-      - The arXiv ID exists
-      - The title matches the BibTeX title
-      - The author list is consistent
-- [ ] If `url` field points to INSPIRE-HEP: fetch and verify the record
-      matches the BibTeX metadata
+链接验证（验证每个链接解析到预期论文）：
+- [ ] 如果存在 `doi` 字段：获取 https://doi.org/{doi} 并验证：
+      - DOI 解析（非 404）
+      - 解析页面上的 title 与 BibTeX title 匹配
+      - 年份匹配
+- [ ] 如果存在 `eprint` 字段（arXiv ID）：获取
+      https://arxiv.org/abs/{eprint} 并验证：
+      - arXiv ID 存在
+      - title 与 BibTeX title 匹配
+      - 作者列表一致
+- [ ] 如果 `url` 字段指向 INSPIRE-HEP：获取并验证记录
+      与 BibTeX 元数据匹配
 
-METADATA CONSISTENCY:
-- [ ] Author list format is consistent (either "Last, First and ..."
-      or "{Collaboration}" throughout)
-- [ ] Year is plausible (not in the future, not before 1900)
-- [ ] Journal abbreviations are standard (Phys. Rev. D, JHEP, Eur. Phys.
-      J. C, etc.) — flag non-standard abbreviations
-- [ ] For collaboration papers: collaboration name present in author field
+元数据一致性：
+- [ ] 作者列表格式一致（要么 "姓、名" 格式，要么整个 "{合作组}"）
+- [ ] 年份合理（不在未来，不早于 1900 年）
+- [ ] 期刊缩写标准（Phys. Rev. D、JHEP、Eur. Phys.
+      J. C 等）—— 标记非标准缩写
+- [ ] 对于合作论文：作者字段中存在合作组名称
 
-CROSS-VALIDATION:
-- [ ] For each reference analysis cited in the Phase 1 strategy, verify
-      the BibTeX entry matches the paper actually used
-- [ ] For each PDG value cited, verify the entry points to the correct
-      PDG review edition (year must match)
-- [ ] For each MC generator cited, verify the version-specific paper is
-      referenced (not just the original release paper if a newer version
-      was used)
+交叉验证：
+- [ ] 对于阶段 1 战略中引用的每个参考分析，验证
+      BibTeX 条目与实际使用的论文匹配
+- [ ] 对于每个引用的 PDG 值，验证条目指向正确的
+      PDG 评论版本（年份必须匹配）
+- [ ] 对于每个引用的 MC 生成器，验证引用了特定版本的论文
+      （如果使用了新版本而非原始发布论文）
 
-For each issue found, classify as:
-- (A) Must resolve — DOI/arXiv doesn't exist, title mismatch (likely
-      hallucinated entry), missing entry for a cited key
-- (B) Should address — metadata inconsistency, wrong year, missing DOI
-      when one exists
-- (C) Suggestion — formatting style, orphaned entries, non-standard
-      abbreviations
+对于发现的问题，分类为：
+- (A) 必须解决 — DOI/arXiv 不存在、title 不匹配（可能是虚假条目）、
+      引用键缺少条目
+- (B) 应该解决 — 元数据不一致、年份错误、有 DOI 但缺失
+- (C) 建议 — 格式风格、孤立条目、非标准缩写
 
-RED FLAGS (automatic Category A):
-- DOI that does not resolve (404 or wrong paper)
-- arXiv ID that does not exist
-- Title in BibTeX does not match the paper at the DOI/arXiv link
-- Citation key used in AN but no matching BibTeX entry
-- BibTeX entry for a paper that appears to be entirely fabricated
-  (no matching record in DOI, arXiv, or INSPIRE)
+红色标记（自动 A 类）：
+- 无法解析的 DOI（404 或错误论文）
+- 不存在的 arXiv ID
+- BibTeX 中的 title 与 DOI/arXiv 链接处的论文不匹配
+- 分析备忘录中使用的引用键但无匹配 BibTeX 条目
+- 看起来完全虚构的论文的 BibTeX 条目
+  （在 DOI、arXiv 或 INSPIRE 中没有匹配记录）
 
-Present results as a per-entry validation table:
-| Key | DOI | arXiv | Title match | Year | Status |
+按条目呈现验证结果表：
+| 键 | DOI | arXiv | Title 匹配 | 年份 | 状态 |
 ```

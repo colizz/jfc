@@ -1,157 +1,132 @@
-# Unfolding Measurements
+# 展开测量
 
-Conventions for analyses that correct a measured distribution for detector
-effects to produce a particle-level result.
+用于修正测量分布以产生粒子级结果的分析的惯例。
 
-## When this applies
+## 何时适用
 
-Any analysis that corrects a detector-level distribution to a
-particle-level result — regardless of the correction method used
-(matrix inversion, iterative, bin-by-bin, machine-learning, or other).
+将探测器级分布修正为粒子级结果的任何分析——
+无论使用的修正方法如何（矩阵求逆、迭代、逐 bin、机器学习或其他）。
 
 ---
 
-## What the measurement must deliver
+## 测量必须提供的内容
 
-1. **A precise particle-level definition.** What particles are included,
-   what phase space, ISR/FSR treatment, lifetime threshold. This
-   definition determines what the measurement *means*. It must be stated
-   in the strategy phase and held fixed throughout.
+1. **精确的粒子级定义。** 包含哪些粒子、什么相空间、ISR/FSR 处理、寿命阈值。
+   此定义决定测量*意味着*什么。必须在战略阶段陈述并在整个过程中保持固定。
 
-2. **A correction procedure that passes validation.** The method is the
-   analyst's choice — but it must pass the quality gates below.
+2. **通过验证的修正程序。** 方法是分析师的选择——但它必须通过以下质量门。
 
-3. **A covariance matrix.** Statistical + systematic components + total.
-   Must be positive semi-definite. Must be provided in machine-readable
-   format.
+3. **协方差矩阵。** 统计 + 系统分量 + 总计。
+   必须半正定。必须以机器可读格式提供。
 
-4. **An alternative method cross-check.** At least one independent
-   correction procedure applied to the same data. Agreement validates
-   the primary method; disagreement requires investigation.
+4. **替代方法交叉检查。** 至少一种独立修正程序应用于相同数据。
+   一致性验证主要方法；不一致需要调查。
 
 ---
 
-## Literature requirement
+## 文献要求
 
-**Before choosing a correction method, read how >=2 published analyses
-of the same or a similar observable handled the correction.** Query the
-RAG corpus for published measurements. For each reference analysis,
-document:
+**在选择修正方法之前，阅读相同或类似可观测量的 >=2 篇已发布分析
+如何处理修正。** 查询 RAG 语料库中已发布的测量。
+对于每个参考分析，记录：
 
-- What correction method was used
-- How the response matrix was constructed (what was matched to what)
-- What validation tests were performed
-- What the dominant systematic sources were
+- 使用了什么修正方法
+- 响应矩阵是如何构建的（什么匹配到什么）
+- 进行了哪些验证测试
+- 主要系统不确定性来源是什么
 
-The strategy must cite these references and justify any deviation from
-established practice. If published analyses successfully unfold an
-observable that the current analysis claims is unfoldable, the burden of
-proof is on the current analysis to explain the discrepancy.
+战略必须引用这些参考并为偏离既定实践提供理由。
+如果已发布的分析成功展开了当前分析声称可以展开的可观测量，
+当前分析有责任解释差异。
 
 ---
 
-## Quality gates
+## 质量门
 
-These are pass/fail requirements. The specific method that satisfies
-them is the analyst's choice.
+这些是通过/失败要求。满足这些的具体方法是分析师的选择。
 
-1. **Closure test.** The correction procedure applied to MC must recover
-   the MC truth within statistical precision (chi2 p-value > 0.05).
-   For bin-by-bin correction, a split-sample closure is required (derive
-   factors from one half, apply to the other).
+1. **闭合测试。** 修正程序应用于 MC 必须在前统计精度内
+   恢复 MC 真实值（chi2 p 值 > 0.05）。
+   对于逐 bin 修正，需要拆分样本闭合（从一半派生因子，应用于另一半）。
 
-2. **Stress test.** The correction applied to a reweighted MC truth
-   (different shape from nominal) must recover the reweighted truth.
-   Use graded magnitudes (5%, 10%, 20%, 50%) to characterize the
-   method's resolving power.
+2. **压力测试。** 应用于重新加权的 MC 真实值（与标称不同形状）的修正
+   必须恢复重新加权的真实值。使用分级幅度（5%、10%、20%、50%）
+   来表征方法的分辨力。
 
-3. **Prior/model dependence.** Quantify how much the result depends on
-   the MC model used to derive the correction. This is typically the
-   dominant systematic for shape measurements.
+3. **先验/模型依赖。** 量化结果对用于派生修正的 MC 模型的依赖程度。
+   这通常是形状测量的主要系统不确定性。
 
-4. **Covariance validation.** Positive semi-definite (all eigenvalues
-   >= 0). Condition number < 10^10. Visualize the correlation matrix.
+4. **协方差验证。** 半正定（所有特征值 >= 0）。
+   条件数 < 10^10。可视化相关矩阵。
 
-   **Covariance construction.** The construction method must match the
-   correction method. Before choosing, consult how published analyses
-   of the same observable constructed their covariance — the literature
-   (arXiv, INSPIRE) is the best guide for method-specific pitfalls.
-   Common approaches:
+   **协方差构建。** 构建方法必须与修正方法匹配。
+   在选择之前，咨询相同可观测量的已发布分析如何构建其协方差——
+   文献（arXiv、INSPIRE）是方法特定陷阱的最佳指南。
+   常见方法：
 
-   - **Bootstrap** (preferred for bin-by-bin): resample events N times
-     (N ≥ 500), recompute the full correction chain for each replica,
-     compute sample covariance of corrected distributions. Must resample
-     at event level, not bin level.
-   - **Toy MC** (preferred for iterative unfolding): fluctuate the input
-     distribution according to Poisson statistics N times, unfold each,
-     compute sample covariance.
-   - **Analytical propagation** (acceptable for simple bin-by-bin):
-     propagate Poisson uncertainties through the correction formula.
-     Simpler but misses correlations from shared correction denominators.
+   - **Bootstrap**（逐 bin 首选）：重采样事件 N 次（N ≥ 500），
+     为每个副本重新计算完整修正链，计算修正分布的样本协方差。
+     必须在事件级重采样，而非 bin 级。
+   - **Toy MC**（迭代展开首选）：根据泊松统计波动输入分布 N 次，
+     展开每个，计算样本协方差。
+   - **解析传播**（简单逐 bin 可接受）：通过修正公式传播泊松不确定性。
+     更简单但错过共享修正分母的相关性。
 
-   The covariance must be computed on the full dataset. Scaling a
-   covariance from a subset by N/n is approximate — it assumes the
-   correlation structure is sample-size independent, which is often
-   false for unfolded distributions. If computational cost prevents
-   full-dataset bootstrap, document the approximation.
+   协方差必须在完整数据集上计算。
+   从子集按 N/n 缩放协方差是近似的——
+   它假设相关性结构是样本大小无关的，
+   这对于展开分布通常是错误的。
+   如果计算成本阻止完整数据集 bootstrap，记录近似。
 
-   **Chi2 computation.** When a covariance matrix is available, chi2
-   must be computed using the full covariance (not diagonal only).
-   Diagonal chi2 ignores bin-to-bin correlations and underestimates
-   the true chi2 when bins are positively correlated. Report both
-   chi2/ndf (covariance) and chi2/ndf (diagonal) for transparency.
-   If the condition number exceeds 10^8, note that the covariance-based
-   chi2 may be unreliable due to ill-conditioning.
+   **Chi2 计算。** 当协方差矩阵可用时，chi2 必须使用完整协方差计算
+   （不仅仅是，对角的）。对角 chi2 忽略 bin 间相关性，
+   当 bin 正相关时低估真实 chi2。
+   为透明度报告两个 chi2/ndf（协方差）和 chi2/ndf（对角）。
+   如果条件数超过 10^8，注明由于病态条件，
+   基于协方差的 chi2 可能不可靠。
 
-5. **Data/MC input validation.** Before building any correction, produce
-   data/MC comparisons for all kinematic variables entering the
-   observable. Document discrepancies and their expected impact.
+5. **数据/MC 输入验证。** 在构建任何修正之前，
+   为进入可观测量的所有运动学变量产生数据/MC 比较。
+   记录差异及其预期影响。
 
-**If any gate fails:** investigate and attempt remediation before
-accepting as a limitation. Document what was tried.
+**如果任何门失败：** 在作为限制接受之前调查并尝试补救。记录尝试了什么。
 
 ---
 
-## Known pitfalls
+## 已知陷阱
 
-These are things that have gone wrong in past analyses. They are
-warnings, not a checklist.
+这些是过去分析中出错的事情。它们是警告，不是检查清单。
 
-- **Normalizing before correcting.** Normalize after correction +
-  efficiency, not before. Pre-normalization introduces bin correlations
-  the correction doesn't model.
-- **Confusing closure with validation.** Applying correction factors to
-  the same MC that derived them is an algebraic identity, not a test.
-- **Flat systematic estimates.** A perfectly flat relative shift across
-  all bins of a shape measurement likely means the systematic was
-  assigned, not propagated. Propagate through the analysis chain.
-- **Double-counting model dependence.** If two "independent" systematic
-  sources use the same variation mechanism (e.g., both use a 50% tilt
-  of the MC truth), they are not independent. Merge or orthogonalize.
-- **Wrong matching strategy for the response matrix.** For observables
-  with variable multiplicity per event (jet substructure, fragmentation
-  functions, Lund declusterings), matching individual sub-objects
-  (1st reco ↔ 1st gen) can produce artificially terrible response
-  matrices. Read how published analyses construct theirs.
-- **Observable redefinition is not a systematic.** Removing an entire
-  particle category (e.g., dropping all neutrals from energy-flow
-  thrust to get charged-only thrust) changes WHAT is measured, not
-  the uncertainty on the measurement. The resulting distribution is a
-  different observable with a different particle-level definition,
-  different correction factors, and potentially different theory
-  sensitivity. Treating the difference as a detector systematic
-  inflates the uncertainty with a physically meaningless number.
-  Instead: (a) keep the redefined observable as a cross-check that
-  validates the analysis chain with different detector inputs,
-  (b) evaluate detector-response uncertainties by varying the response
-  parameters (energy scale, efficiency) while keeping the particle-level
-  definition fixed, (c) run the full unfolding chain for both
-  definitions if both are physics-relevant, with separate covariance
-  matrices.
+- **修正前归一化。** 在修正 + 效率后归一化，而非之前。
+  预归一化引入修正未建模的 bin 相关性。
+- **混淆闭合与验证。** 将修正因子应用于派生它们的相同 MC
+  是代数恒等式，不是测试。
+- **平坦系统估计。** 形状测量所有 bin 上完全平坦的相对偏移
+  可能意味着系统不确定性被分配而非传播。通过分析链传播。
+- **重复计数模型依赖。** 如果两个"独立"系统不确定性来源
+  使用相同的变异机制（例如，都使用 MC 真实的 50% 倾斜），
+  它们不是独立的。合并或正交化。
+- **响应矩阵的错误匹配策略。** 对于每个事件可变多重的可观测量
+  （喷注重子结构、碎裂函数、Lund 去聚簇），
+  匹配单个子对象（第一个 reco ↔ 第一个 gen）
+  可能产生人为糟糕的响应矩阵。
+  阅读已发布分析如何构建其响应矩阵。
+- **可观测量重新定义不是系统不确定性。** 移除整个粒子类别
+  （例如，从能量流推力中删除所有中性粒子以获得仅带电推力）
+  改变测量的*内容*，而非测量的不确定性。
+  结果分布是具有不同粒子级定义、不同修正因子
+  和可能不同理论灵敏度的不同可观测量。
+  将差异视为探测器系统不确定性会膨胀具有物理无意义数字的不确定性。
+  相反：(a) 将重新定义的可观测量保持为交叉检查，
+  用不同的探测器输入验证分析链，
+  (b) 通过变化响应参数（能量标度、效率）同时保持粒子级定义固定
+  来评估探测器响应不确定性，
+  (c) 如果两者都与物理相关，为两个定义运行完整展开链，
+  并带有独立的协方差矩阵。
 
 ---
 
-## References
+## 参考文献
 
 - Cowan, G., "Statistical Data Analysis" (Oxford University Press, 1998).
-  General reference for unfolding and covariance propagation in HEP.
+  HEP 中展开和协方差传播的通用参考。

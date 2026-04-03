@@ -1,106 +1,101 @@
-# Agent Definitions
+# 智能体定义
 
-Self-contained definitions for every agent role in the analysis pipeline.
-Each file is a complete, auditable specification: role, inputs, outputs,
-methodology references, and prompt template.
+分析管道中每个智能体角色的独立完整定义。
+每个文件都是完整的、可审计的规范：角色、输入、输出、
+方法论参考和提示模板。
 
-The orchestrator uses these definitions when spawning subagents.
+编排器在生成子智能体时使用这些定义。
 
-## Executor agents
+## 执行器智能体
 
-| Agent | File | Role |
+| 智能体 | 文件 | 角色 |
 |-------|------|------|
-| Executor | `executor.md` | Phase execution — plan, code, figures, artifacts |
-| Note writer | `note_writer.md` | AN prose — reads artifacts, writes the analysis note |
-| Fixer | `fixer.md` | Targeted fixes for review findings and regression tickets |
+| 执行器 | `executor.md` | 阶段执行——规划、代码、图形、工件 |
+| 笔记撰写者 | `note_writer.md` | 分析备忘录 prose——读取工件、撰写分析笔记 |
+| 修复者 | `fixer.md` | 针对审阅发现和回归工单的定向修复 |
 
-## Reviewer agents
+## 审阅者智能体
 
-| Agent | File | Role |
+| 智能体 | 文件 | 角色 |
 |-------|------|------|
-| Physics reviewer | `physics_reviewer.md` | Senior collaboration member review ("would I approve?") |
-| Critical reviewer | `critical_reviewer.md` | Find all flaws in correctness and completeness |
-| Constructive reviewer | `constructive_reviewer.md` | Strengthen the analysis — clarity, validation, presentation |
-| Plot validator | `plot_validator.md` | Code linting + visual inspection of rendered figures |
-| BibTeX validator | `bibtex_validator.md` | Verify citations resolve to real, accurate bibliographic records |
-| Rendering reviewer | `rendering_reviewer.md` | PDF compilation and rendering inspection |
+| 物理审阅者 | `physics_reviewer.md` | 资深合作成员审阅（"我会批准吗？"） |
+| 批判审阅者 | `critical_reviewer.md` | 找出正确性和完整性中的所有缺陷 |
+| 建设性审阅者 | `constructive_reviewer.md` | 加强分析——清晰度、验证、呈现 |
+| 绘图验证器 | `plot_validator.md` | 代码检查 + 目视检查渲染图形 |
+| BibTeX 验证器 | `bibtex_validator.md` | 验证引用解析到真实准确的文献记录 |
+| 渲染审阅者 | `rendering_reviewer.md` | PDF 编译和渲染检查 |
 
-## Adjudication agents
+## 裁决智能体
 
-| Agent | File | Role |
+| 智能体 | 文件 | 角色 |
 |-------|------|------|
-| Arbiter | `arbiter.md` | Adjudicate reviews — PASS / ITERATE / ESCALATE |
-| Investigator | `investigator.md` | Regression investigation and scoped fix tickets |
+| 裁决者 | `arbiter.md` | 裁决审阅——通过 / 迭代 / 上报 |
+| 调查者 | `investigator.md` | 回归调查和限定修复工单 |
 
-## Specialist agents
+## 专家智能体
 
-| Agent | File | Role |
+| 智能体 | 文件 | 角色 |
 |-------|------|------|
-| Typesetter | `typesetter.md` | LaTeX expert for PDF production |
+| 排版者 | `typesetter.md` | PDF 生产的 LaTeX 专家 |
 
-## Phase activation
+## 阶段激活
 
-### Execution pipeline
+### 执行管道
 
-Each phase runs execution agents in sequence. Later agents depend on
-earlier outputs.
+每个阶段按顺序运行执行器智能体。后续智能体依赖早期输出。
 
-| Phase | Step 1 | Step 2 | Step 3 |
+| 阶段 | 步骤 1 | 步骤 2 | 步骤 3 |
 |-------|--------|--------|--------|
-| Ph1 | executor (strategy) | | |
-| Ph2 | executor (explore) | | |
-| Ph3 | executor (selection) | | |
-| Ph4a | executor (stats) | note writer (AN v1) | typesetter (compile) |
-| Ph4b | executor (10% stats) | note writer (update AN) | typesetter (compile) |
-| Ph4c | executor (full stats) | note writer (update AN) | |
-| Ph5 | executor (figures) | note writer (final AN) | typesetter (final PDF) |
+| Ph1 | 执行器（战略） | | |
+| Ph2 | 执行器（探索） | | |
+| Ph3 | 执行器（选择） | | |
+| Ph4a | 执行器（统计） | 笔记撰写者（分析备忘录 v1） | 排版者（编译） |
+| Ph4b | 执行器（10% 统计） | 笔记撰写者（更新分析备忘录） | 排版者（编译） |
+| Ph4c | 执行器（全数据） | 笔记撰写者（更新分析备忘录） | |
+| Ph5 | 执行器（图形） | 笔记撰写者（最终分析备忘录） | 排版者（最终 PDF） |
 
-The fixer replaces the executor during ITERATE cycles at any phase.
+修复者在任何阶段的迭代循环中替代执行器。
 
-### Review panel by phase
+### 各阶段审阅面板
 
-"x" = agent is active at that phase's review gate.
+"x" = 该智能体在该阶段审阅门槛处于活跃状态。
 
-| Agent | Ph1 | Ph2 | Ph3 | Ph4a | Ph4b | Ph4c | Ph5 |
+| 智能体 | Ph1 | Ph2 | Ph3 | Ph4a | Ph4b | Ph4c | Ph5 |
 |-------|-----|-----|-----|------|------|------|-----|
-| Physics reviewer | x | | | x | x | | x |
-| Critical reviewer | x | | x | x | x | x | x |
-| Constructive reviewer | x | | | x | x | | x |
-| Plot validator | | x | x | x | x | x | x |
-| BibTeX validator | | | | x | x | | x |
-| Rendering reviewer | | | | | | | x |
-| Arbiter | x | | | x | x | | x |
+| 物理审阅者 | x | | | x | x | | x |
+| 批判审阅者 | x | | x | x | x | x | x |
+| 建设性审阅者 | x | | | x | x | | x |
+| 绘图验证器 | | x | x | x | x | x | x |
+| BibTeX 验证器 | | | | x | x | | x |
+| 渲染审阅者 | | | | | | | x |
+| 裁决者 | x | | | x | x | | x |
 
-**Plot validator** runs at every phase that produces figures (Phases 2-5).
-At Phase 2 (self-review), it runs alongside the executor's self-check.
-At Phase 1, it is skipped (strategy phase typically has no figures).
-The plot validator has two modes: (1) code linting — greps scripts for
-mechanical violations, and (2) visual validation — reads rendered PNGs
-and checks readability, overlap, label quality, and layout. Both modes
-run every time. The visual validator must enumerate every figure by name.
+**绘图验证器** 在每个产生图形的阶段（阶段 2-5）运行。
+在阶段 2（自审），它与执行器的自检并行运行。
+在阶段 1，跳过（战略阶段通常没有图形）。
+绘图验证器有两种模式：（1）代码检查——在脚本中搜索机械性违规，
+和（2）目视验证——读取渲染的 PNG 并检查可读性、重叠、
+标签质量和布局。两种模式每次都运行。目视验证者必须按名称枚举每个图形。
 
-**BibTeX validator** runs at phases where the AN exists and has citations
-(4a, 4b, 5). It verifies DOIs, arXiv IDs, and INSPIRE records actually
-resolve to the expected papers — catching hallucinated entries.
+**BibTeX 验证器** 在分析备忘录存在且有引用的阶段运行（4a、4b、5）。
+它验证 DOI、arXiv ID 和 INSPIRE 记录是否确实解析到预期论文——捕捉虚假条目。
 
-**Rendering reviewer** runs only at Phase 5 where the final PDF is the
-deliverable. At Phase 4a/4b, the typesetter's compilation serves as the
-rendering check.
+**渲染审阅者** 仅在最终 PDF 作为交付物的阶段 5 运行。
+在阶段 4a/4b，排版者的编译作为渲染检查。
 
-## Review panel composition
+## 审阅面板组成
 
-| Review tier | Phases | Parallel agents | Then |
-|-------------|--------|----------------|------|
-| 4-bot | 1 | physics + critical + constructive | arbiter |
-| 4-bot+bib | 4a, 4b | physics + critical + constructive + plot validator + bibtex | arbiter |
-| 5-bot | 5 | physics + critical + constructive + plot validator + rendering + bibtex | arbiter |
-| 1-bot | 3, 4c | critical + plot validator | (no arbiter) |
-| Self | 2 | executor self-check + plot validator | — |
+| 审阅层级 | 阶段 | 并行智能体 | 然后 |
+|-------------|--------|----------------|------------|
+| 4-bot | 1 | 物理 + 批判 + 建设性 | 裁决者 |
+| 4-bot+bib | 4a, 4b | 物理 + 批判 + 建设性 + 绘图验证器 + bibtex | 裁决者 |
+| 5-bot | 5 | 物理 + 批判 + 建设性 + 绘图验证器 + 渲染 + bibtex | 裁决者 |
+| 1-bot | 3, 4c | 批判 + 绘图验证器 | （无裁决者） |
+| 自审 | 2 | 执行器自检 + 绘图验证器 | — |
 
-## Context assembly
+## 上下文组装
 
-Context assembly follows §3a.4 (three layers: bird's-eye framing,
-relevant methodology sections, upstream artifacts). The phase CLAUDE.md
-files (from `templates/`) are what agents read at runtime; these
-definitions specify how the *orchestrator* launches agents that will
-read those files.
+上下文组装遵循 §3a.4（三层：鸟瞰框架、
+相关方法论部分、上游工件）。阶段 CLAUDE.md
+文件（来自 `templates/`）是智能体在运行时读取的内容；
+这些定义指定编排器如何启动将读取这些文件的智能体。

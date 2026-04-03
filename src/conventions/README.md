@@ -1,60 +1,54 @@
-# Physics Conventions
+# 物理惯例
 
-This directory contains accumulated domain knowledge for specific analysis
-techniques. These are **not** part of the methodology specification — the spec
-describes process (phases, reviews, gates), while conventions encode what
-experienced analysts know about how to do specific things correctly.
+此目录包含特定分析技术的累积领域知识。这些不是方法论规范的组成部分——
+规范描述过程（阶段、审阅、关卡），而惯例编码了有经验的分析师
+关于如何正确做特定事情的知识。
 
-## Relationship to the spec
+## 与规范的关系
 
-The spec principle "no encoded physics" remains intact. The spec tells the
-agent *that* it must evaluate systematic uncertainties; a conventions document
-tells it *which* systematic sources are standard for a given technique. The
-spec is stable across analysis types; conventions grow as the collaboration
-gains experience.
+规范原则"无编码物理"保持不变。规范告诉智能体*必须*评估系统不确定性；
+惯例文档告诉它*哪些*系统不确定性来源对于给定技术是标准的。
+规范在不同分析类型中是稳定的；惯例随着合作经验增长而发展。
 
-Conventions are consulted, not blindly followed. If a convention doesn't
-apply to a specific analysis, the agent documents why and proceeds. If a
-convention is missing, the agent uses literature and RAG to fill the gap,
-then adds what it learned here for future analyses.
+惯例是被咨询的，不是盲目遵循的。如果惯例不适用于特定分析，
+智能体记录原因并继续。如果惯例缺失，智能体使用文献和 RAG 填补空白，
+然后在此添加所学内容供未来分析使用。
 
-## Structure
+## 结构
 
-One file per analysis technique or method. Each file covers:
+每个分析技术或方法一个文件。每个文件涵盖：
 
-- When to use this technique
-- Standard configuration and parameters
-- Required validation checks
-- Required systematic sources with rationale
-- Known pitfalls
+- 何时使用此技术
+- 标准配置和参数
+- 必需的验证检查
+- 带理由的必需系统不确定性来源
+- 已知陷阱
 
-## Maintenance
+## 维护
 
-- **Living documents.** Updated after each analysis that uses the technique.
-- **Empirically grounded.** Entries come from actual analysis experience and
-  published reference analyses, not from speculation.
-- **Agent-maintained.** Agents update conventions when they encounter new
-  knowledge. Human review before merging.
-- **Consulted at Phase 1 (Strategy) and Phase 4a (Systematics).** The
-  strategy phase uses conventions to plan the systematic program. The
-  Phase 4a review checks completeness against conventions.
+- **活文档。** 在使用该技术的每个分析之后更新。
+- **以经验为基础。** 条目来自实际分析经验和已发布的参考分析，
+  不是来自推测。
+- **智能体维护。** 智能体在遇到新知识时更新惯例。合并前人工审阅。
+- **在第 1 阶段（战略）和第 4a 阶段（系统不确定性）咨询。**
+  战略阶段使用惯例来规划系统不确定性计划。
+  第 4a 阶段审阅根据惯例检查完整性。
 
-## LaTeX Preamble Governance
+## LaTeX 序言治理
 
-`preamble.tex` is the standard LaTeX preamble shared across all analyses.
-It is **not modified during an analysis.**
+`preamble.tex` 是所有分析共享的标准 LaTeX 序言。
+它在分析期间**不修改。**
 
-If an analysis needs additional LaTeX packages (e.g., `tikz` for diagrams,
-`siunitx` for units):
+如果分析需要额外的 LaTeX 包（例如，用于图的 `tikz`、用于单位的 `siunitx`）：
 
-1. Create `phase5_documentation/outputs/analysis_preamble.tex` with the
-   additional `\usepackage` commands
-2. Document the additions and rationale in the experiment log
-3. Include both preambles in the pandoc command:
+1. 创建 `phase5_documentation/outputs/analysis_preamble.tex`，包含
+   额外的 `\usepackage` 命令
+2. 在实验日志中记录添加内容和理由
+3. 在 pandoc 命令中包含两个序言：
    `--include-in-header=../../conventions/preamble.tex --include-in-header=outputs/analysis_preamble.tex`
-4. Reviewer checks at Phase 4a (first PDF compilation) that custom packages
-   do not conflict with the standard preamble
-5. Document custom packages in the AN appendix
+4. 审阅者在第 4a 阶段（第一次 PDF 编译）检查自定义包
+   是否与标准序言冲突
+5. 在 AN 附录中记录自定义包
 
-Post-analysis: if a custom package proved generally useful, propose its
-addition to the standard `preamble.tex` as a conventions update.
+分析后：如果自定义包被证明普遍有用，建议将其添加到
+标准 `preamble.tex` 作为惯例更新。

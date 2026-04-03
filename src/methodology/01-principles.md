@@ -1,35 +1,82 @@
-# LLM-Driven HEP Analysis: Methodology Specification
+## 2. 输入
 
-## 1. Scope and Principles
+### 2.1 物理提示
 
-This spec defines *what* each phase must produce, not *how*. The agent
-selects tools, writes code, and makes physics judgments within these
-constraints.
+物理目标的简要自然语言描述。说明目标和约束（数据集、最终状态、能量范围）。
+不需要指定方法论。
 
-**Quality bar: publication-ready.** Every phase must meet the standard:
-would a senior physicist on a review committee approve this? Not "good
-enough to move on" — good enough to publish.
+### 2.2 实验上下文（当可用时）
 
-**Default posture: strongest achievable result.** The goal of each phase
-is not the first acceptable result but the strongest defensible one. When
-multiple approaches exist, try the most powerful first. When a method is
-difficult, attempt it before falling back. When the spec is silent on a
-judgment call, prefer the choice that makes the analysis harder to
-criticize. Downscoping (§12) exists for genuine constraints — missing
-data, infeasible methods, impossible requirements — not for avoiding
-difficulty.
+智能体**可能**可以访问 RAG 语料库（通过协作出版物的 SciTreeRAG）作为 MCP 工具。
+当可用时，查询：探测器规格、对象定义、MC 样本、性能数字、先前分析。
+引用所有检索到的信息。
 
-**Design principles:**
-- **Artifacts over memory.** Each phase produces a self-contained report.
-  Subsequent phases read reports, not conversation history.
-- **Review at every level.** Plans, code, results, and writeup all reviewed.
-- **The agent adapts.** Omitting an unnecessary step is correct; performing
-  it without justification is not.
-- **Conventions over encoded physics.** Operational knowledge in
-  `conventions/`; agent consults at Phases 1, 4a, 5.
-- **Downscope as last resort, don't block.** When the full-strength
-  approach is genuinely infeasible — not merely difficult — fall back
-  rather than stall. But downscoping without first attempting the
-  stronger method (or documenting why it is infeasible) is a process
-  failure, not pragmatism. See §12.
+**当 RAG 不可用时：** 使用训练知识和 `docs/` 目录中的任何文档继续。
+将未经证实的声明标记为"未验证——基于训练知识"并标记供人工审阅。
 
+**先检索，然后验证。** 数据是ground truth；语料库提供起点。
+差异 → 信任数据，记录不一致。
+
+**当检索失败时：** 在 `retrieval_log.md` 中记录失败的查询。
+尝试重新措辞的查询。如果仍然没有帮助，使用训练知识继续并标记差距。
+
+### 2.3 数值常量和参考值
+
+**永远不要从训练数据中引用数值常量。** 进入分析的每个数字——
+PDG 质量、宽度、分支比、耦合常数、横截面、世界平均值测量——
+必须来自可检索、可引用的来源。可接受的来源：
+
+1. **RAG 语料库** — 搜索该值，引用论文 ID 和表/方程
+2. **网页获取** — 从 PDG 实时表、HEPData 或官方来源获取
+3. **已发布的论文** — 引用完整参考
+
+LLM 训练数据不是来源。训练截止日期可能是几年前，
+值可能被记错，无法验证或引用。使用 $M_Z = 91.1876$ GeV 的分析
+必须引用该数字的来源——不是从记忆中断言。
+
+**这适用于：** 粒子质量、宽度、耦合常数、SM 预测、
+已发布的横截面、亮度值、束流能量、QCD 系数、
+辐射修正公式、任何用作分析输入或验证目标的数字。
+
+**在审阅时：** 任何没有引用的数值常量是 A 类。
+审阅者必须验证验证目标（PDG 值、参考测量）是从来源获取的，
+不是从训练数据回忆的。
+
+### 2.4 派生常量的自一致性检查
+
+对于提取中使用的每个派生常量（例如 $R_l^{\mathrm{EW}}$、
+QCD 修正系数、辐射修正参数），在使用前验证自洽性：
+将 PDG 世界平均值代入公式并确认其在引用精度内重现已知的 PDG 结果。
+超过约 1% 的差异表示错误的输入、惯例不匹配
+或与分析精度不匹配的近似水平。
+此检查捕获诸如在使用高阶修正重要的近似地方使用 Born 级参数化之类的错误。
+
+### 2.5 外部输入验证
+
+当分析使用外部测量作为输入时（例如，已发布的轻子宽度、
+理论横截面、借用的效率），
+执行者必须尝试对相同量进行数据驱动的估计作为交叉检查——
+即使是大致的估计。
+
+**协议：**
+1. **识别** 每个外部输入：列出量、其来源及其在提取链中的作用。
+2. **从数据估计** 在可行的地方。即使是数量级或低精度估计也是有价值的。
+   示例：如果使用已发布的 $\Gamma_l$，尝试从数据估计轻子率
+   （即使效率很差）；如果使用理论横截面，
+   与简单计数估计比较；如果使用 MC 派生的效率，
+   用数据驱动的标签-探测进行交叉检查。
+3. **比较。** 如果数据驱动的估计与外部输入大体一致
+   （在其自身不确定性的约 2-sigma 内），使用外部输入作为主要值
+   并记录交叉检查。如果估计不一致，在继续之前调查——
+   差异可能表示校准问题或外部输入适用性的问题。
+4. **报告两者。** 当外部输入主导不确定性（贡献 > 30% 总计）时，
+   用外部输入和用数据驱动估计（如果可行）报告结果。
+   这向读者展示使用完整内部信息 vs. 借用精度的测量会是什么样子。
+5. **记录不可行性。** 如果无法进行数据驱动估计
+   （例如，仅强子数据集中没有轻子事件），记录原因
+   以及什么会使其可行。
+
+这不是用更差的估计替换外部输入。这是关于在信任之前验证外部输入
+与数据兼容，并向读者展示分析能独立确定什么。
+
+---

@@ -1,176 +1,164 @@
-# Search / Limit-Setting Analyses
+# 搜索 / 限值设定分析
 
-Conventions for analyses that test for the presence of a signal process
-against a background-only hypothesis, producing either an exclusion limit
-or a significance measurement.
+用于检验信号过程相对于背景-只有假设的分析的惯例，
+产生信号横截面、耦合或分支比的排除限值或显著性测量。
 
-## When this applies
+## 何时适用
 
-Any analysis where the primary result is an observed (expected) upper limit
-on a signal cross-section, coupling, or branching ratio, or a significance
-(p-value) for rejecting the background-only hypothesis. This includes
-bump hunts, cut-and-count searches, and shape-based searches using a
-discriminant distribution.
+主要结果是信号横截面、耦合或分支比的观察（预期）上限，
+或拒绝背景-只有假设的显著性（p 值）的任何分析。
+这包括凸起搜索、切割计数搜索和使用判别量分布的
+基于形状的搜索。
 
-If the primary result is a corrected spectrum or extracted physical
-parameter, use `unfolding.md` or `extraction.md` instead.
+如果主要结果是修正光谱或提取的物理参数，
+请改用 `unfolding.md` 或 `extraction.md`。
 
 ---
 
-## Standard configuration
+## 标准配置
 
-- **CLs method.** Use the modified frequentist CLs method (CLs = CL_s+b /
-  CL_b, not the simple CL_s+b) for upper limit calculations. CLs avoids
-  excluding signal hypotheses to which the analysis has no sensitivity — a
-  problem that arises with CL_s+b when the expected background is small.
-- **Asymptotic approximation.** Acceptable for expected limits and initial
-  observed limits when the expected event counts in each bin are > ~5. For
-  final results with low statistics, validate against toy-based limits (or
-  use toys directly).
-- **Test statistic.** Use the profile likelihood ratio with the constraint
-  mu >= 0 (one-sided) for upper limits. For discovery significance, use
-  the test statistic q_0 with q_0 = 0 when the best-fit signal strength
-  mu-hat < 0 (one-sided). Only upward fluctuations of the data count as
-  evidence for discovery. See Cowan et al. (2010) §3.
-- **Signal injection.** Inject signal at 0x, 1x, 2x, and 5x the expected
-  cross-section. See Required validation check #2 for pass/fail criteria.
-- **Blinding.** The signal region discriminant distribution in data is not
-  examined until Phase 4b (10% subsample) or 4c (full data). See
-  `methodology/04-blinding.md` for the full protocol.
+- **CLs 方法。** 使用改进的频率论 CLs 方法（CLs = CL_s+b /
+  CL_b，而非简单的 CL_s+b）计算上限。CLs 避免排除
+  分析没有灵敏度的信号假设——当预期背景很小时，
+  CL_s+b 会出现这个问题。
+- **渐近近似。** 对于预期限值和初始观察限值可接受，
+  当每个 bin 中的预期事件计数 > ~5 时。
+  对于低统计量的最终结果，根据 toy 限值验证
+  （或直接使用 toys）。
+- **检验统计量。** 对于上限，使用带约束 mu >= 0（单边）
+  的轮廓似然比。对于发现显著性，使用 q_0 检验统计量，
+  当最佳拟合信号强度 mu-hat < 0 时 q_0 = 0（单边）。
+  只有数据的向上波动计为发现证据。见 Cowan et al. (2010) §3。
+- **信号注入。** 以 0x、1x、2x 和 5x 预期横截面注入信号。
+  见必需的验证检查 #2 了解通过/失败标准。
+- **盲化。** 在第 4b 阶段（10% 子样本）或 4c 阶段（完整数据）
+  之前，不检查数据中的信号区域判别量分布。
+  见 `methodology/04-blinding.md` 了解完整协议。
 
 ---
 
-## Required systematic sources
+## 必需的系統不确定性来源
 
-The sources below are organized for e+e- collider searches. For pp collider
-searches, replace beam-related sources (ISR, beam energy) with the
-pp-specific equivalents (PDF, pileup) and add luminosity as a normalization
-source.
+以下来源针对 e+e- 对撞机搜索组织。
+对于 pp 对撞机搜索，将束流相关来源（ISR、束流能量）
+替换为 pp 特定对应物（PDF、pileup）并添加亮度作为归一化来源。
 
-**LEP1 vs LEP2 context.** The tables below are most directly applicable to
-LEP2 searches (above the WW threshold, sqrt(s) > 161 GeV). At LEP2,
-4-fermion processes (WW, ZZ, Weν) are the dominant irreducible backgrounds
-and ISR is the dominant beam-related systematic. At LEP1 (Z-pole,
-sqrt(s) ~ 91 GeV), the background landscape is different: hadronic Z
-decays and two-photon processes dominate, and 4-fermion backgrounds are
-negligible. The 4-fermion row and the ISR "dominant" designation are
-LEP2-specific. For Z-pole searches, consult the RAG corpus for
-energy-appropriate background sources and systematics.
+**LEP1 vs LEP2 上下文。** 以下表格最直接适用于
+LEP2 搜索（在 WW 阈值以上，sqrt(s) > 161 GeV）。
+在 LEP2，4-费米子过程（WW、ZZ、Weν）是主要不可约背景，
+ISR 是主要束流相关系统不确定性。
+在 LEP1（Z 极点，sqrt(s) ~ 91 GeV），背景情况不同：
+强子 Z 衰变和双光子过程占主导，4-费米子背景可忽略。
+4-费米子行和 ISR"主要"指定是 LEP2 特定的。
+对于 Z 极点搜索，向 RAG 语料库查询能量适当的背景来源和系统不确定性。
 
-### Signal modeling
+### 信号建模
 
-| Source | What to vary | Rationale |
+| 来源 | 变化内容 | 理由 |
 |--------|-------------|-----------|
-| Signal cross-section theory uncertainty | Scale variations (muR, muF), higher-order corrections | Affects the interpretation of the limit in terms of a physical parameter |
-| Signal acceptance | Generator comparison, ISR variations | Different generators predict different acceptance at the same sqrt(s) |
-| Signal shape | Alternative signal MC or parameter variations (mass, width, coupling) | The discriminant shape determines how the signal distributes across bins |
-| ISR modeling | Vary ISR treatment or compare generators with different ISR implementations | ISR shifts effective sqrt(s), affecting signal kinematics and acceptance — dominant beam-related systematic at LEP2 |
+| 信号横截面理论不确定性 | 标度变化（muR、muF）、高阶修正 | 影响限值在物理参数方面的解释 |
+| 信号接受度 | 生成器比较、ISR 变化 | 不同生成器在同一 sqrt(s) 预测不同接受度 |
+| 信号形状 | 替代信号 MC 或参数变化（质量、宽度、耦合） | 判别量形状决定信号如何分布在 bin 中 |
+| ISR 建模 | 变化 ISR 处理或比较具有不同 ISR 实现的生成器 | ISR 移动有效 sqrt(s)，影响信号运动学和接受度——在 LEP2 是主要束流相关系统不确定性 |
 
-### Background estimation
+### 背景估计
 
-| Source | What to vary | Rationale |
+| 来源 | 变化内容 | 理由 |
 |--------|-------------|-----------|
-| 4-fermion backgrounds | Compare generators (e.g., KORALW, grc4f, EXCALIBUR) for WW/ZZ/We+nu | Irreducible 4-fermion processes are the dominant background for many LEP2 searches; generator differences are significant |
-| Background normalization | Vary normalization within CR-constrained or theory uncertainty | Transfer factor or theory cross-section uncertainty propagates to the SR prediction |
-| Background shape | Alternative functional forms or MC generators | Mismodeled shape in the discriminant biases the limit |
-| qqbar(gamma) modeling | Compare generators (Pythia, Herwig, KK2f) for 2-fermion backgrounds | Fragmentation and hadronization differences affect jet multiplicity and event shapes |
-| MC statistics | Barlow-Beeston (one NP per bin to absorb MC statistical uncertainty) or equivalent bin-by-bin MC stat terms | Finite MC sample size adds uncertainty to template shapes |
+| 4-费米子背景 | 比较 WW/ZZ/We+nu 的生成器（例如 KORALW、grc4f、EXCALIBUR） | 不可约 4-费米子过程是许多 LEP2 搜索的主要背景；生成器差异显著 |
+| 背景归一化 | 在 CR 约束或理论不确定性内变化归一化 | 传递因子或理论横截面不确定性传播到 SR 预测 |
+| 背景形状 | 替代函数形式或 MC 生成器 | 判别量中建模不佳的形状使限值偏置 |
+| qqbar(gamma) 建模 | 比较 2-费米子背景的生成器（Pythia、Herwig、KK2f） | 碎裂和强子化差异影响喷注多重数和事件形状 |
+| MC 统计量 | Barlow-Beeston（每个 bin 一个 NP 吸收 MC 统计不确定性）
+  或等效的逐 bin MC stat 项 | 有限 MC 样本量为模板形状添加不确定性 |
 
-### Detector and reconstruction
+### 探测器和重建
 
-| Source | What to vary | Rationale |
+| 来源 | 变化内容 | 理由 |
 |--------|-------------|-----------|
-| Detector simulation model | Compare data and MC for key observables; propagate data/MC differences | Detector response modeling (tracking efficiency, calorimeter resolution) directly affects acceptance and shape |
-| Object calibration | Energy scale, resolution, efficiency scale factors for each object type | Affect both signal acceptance and background shape |
-| Beam energy | Vary within the LEP energy calibration uncertainty | Affects reconstructed mass, cross-section normalization, and kinematic endpoint positions |
-| Luminosity | Vary within the small-angle Bhabha counting uncertainty | Normalizes all simulation-based predictions |
+| 探测器模拟模型 | 比较关键可观测量的数据和 MC；传播 data/MC 差异 | 探测器响应建模（追踪效率、量热仪分辨力）直接影响接受度和形状 |
+| 对象校准 | 每种对象类型的能量标度、分辨力、效率比例因子 | 影响信号接受度和背景形状 |
+| 束流能量 | 在 LEP 能量校准不确定性内变化 | 影响重建质量、横截面归一化和运动学端点位置 |
+| 亮度 | 在小角 Bhabha 计数不确定性内变化 | 归一化所有基于模拟的预测 |
 
-### Theory inputs
+### 理论输入
 
-| Source | What to vary | Rationale |
+| 来源 | 变化内容 | 理由 |
 |--------|-------------|-----------|
-| QCD scale variations | Independent muR, muF variation | Probes missing higher-order terms in signal and background cross-sections |
-| Fragmentation model | Alternative generators (string vs. cluster hadronization) | Affects jet properties, b-tagging performance, and event shape distributions |
-| Heavy flavour treatment | Vary b-quark mass, fragmentation function | Relevant when the search involves b-tagged final states |
+| QCD 标度变化 | 独立的 muR、muF 变化 | 探测信号和背景横截面中缺失的高阶项 |
+| 碎裂模型 | 替代生成器（string vs. cluster 强子化） | 影响喷注性质、b 标签性能和事件形状分布 |
+| 重味处理 | 变化 b 夸克质量、碎裂函数 | 当搜索涉及 b 标签最终状态时相关 |
 
 ---
 
-## Required validation checks
+## 必需的验证检查
 
-1. **Closure tests in validation regions.** Predict VR yields from CR
-   extrapolation and compare to data. A closure test passes at p > 0.05
-   (chi2-based). Failure is Category A — fix the background model before
-   proceeding.
+1. **验证区域中的闭合测试。** 从 CR 外推预测 VR 产量并与数据比较。
+   闭合测试在 p > 0.05（基于 chi2）时通过。
+   失败是 A 类——在继续之前修复背景模型。
 
-2. **Signal injection and recovery.** Inject signal at known strengths into
-   pseudo-data and verify the fit recovers them. Report the injected vs.
-   fitted signal strength for each injection point. Bias > 20% at any
-   injection point requires investigation.
+2. **信号注入和恢复。** 将已知强度的信号注入伪数据并验证
+   拟合恢复它们。报告每个注入点的注入 vs. 拟合信号强度。
+   任何注入点的偏置 > 20% 需要调查。
 
-3. **Nuisance parameter pulls and constraints.** Post-fit nuisance parameter
-   values should be within +/-1 sigma of their pre-fit values. Any pull
-   > 2 sigma indicates the data is constraining a nuisance beyond its
-   prior — investigate whether the prior is too loose or the model is
-   absorbing a real effect.
+3. **杂散参数拉动和约束。** 后拟合杂散参数值应在其
+   前拟合值的 ±1 sigma 内。任何 > 2 sigma 的拉动表示
+   数据正在约束超出其先验的杂散——调查先验是否太松
+   或模型是否在吸收真实效应。
 
-4. **Impact ranking.** Rank nuisance parameters by their impact on the
-   signal strength (or limit). The top-ranked parameters should correspond
-   to physically expected dominant uncertainties. If a minor systematic
-   ranks unexpectedly high, investigate.
+4. **影响排名。** 按对信号强度（或限值）的影响对杂散参数排名。
+   排名最高的参数应对应于物理上预期的主要不确定性。
+   如果次要系统不确定性意外排名很高，调查。
 
-5. **Goodness-of-fit.** Report chi2/ndf in each region (SR, CRs, VRs) and
-   a toy-based p-value for the combined fit. Acceptable: p > 0.05.
+5. **拟合优度。** 在每个区域（SR、CR、VR）中报告 chi2/ndf
+   以及组合拟合的基于 toy 的 p 值。可接受：p > 0.05。
 
-6. **Look-elsewhere effect (for bump hunts).** If the signal mass or
-   location is not fixed a priori, report both the local and global
-   significance. The global significance accounts for the trials factor
-   from scanning over the mass range.
+6. **别处查找效应（对于凸起搜索）。** 如果信号质量或位置不是
+   先验固定的，报告局部和全局显著性。
+   全局显著性 accounted for 在质量范围内扫描的试验因子。
+   对于固定质量搜索（质量由理论预测），局部显著性是相关的——
+   明确说明这一点。
 
 ---
 
-## Pitfalls
+## 陷阱
 
-- **Ignoring the look-elsewhere effect.** A 3-sigma local excess in a scan
-  over a wide mass range may be < 2 sigma globally. Always report both.
-  For fixed-mass searches (mass predicted by theory), the local significance
-  is the relevant one — state this explicitly.
+- **忽视别处查找效应。** 在宽质量范围内扫描时，3-sigma 局部 excess
+  可能全局 < 2 sigma。始终报告两者。
+  对于固定质量搜索（质量由理论预测），局部显著性是相关的——
+  明确说明。
 
-- **Optimizing cuts on observed data.** Selection optimization must use
-  expected sensitivity (MC-based S/sqrt(B) or equivalent), never observed
-  data in the signal region. Optimizing on data biases the result.
+- **在观察数据上优化切割。** 选择优化必须使用预期灵敏度
+  （基于 MC 的 S/sqrt(B) 或等效），而不是信号区域中的观察数据。
+  在数据上优化会使结果偏置。
 
-- **Blind spot in VR coverage.** Validation regions must cover the
-  kinematic interpolation between CRs and SR. If the VRs are kinematically
-  distant from the SR, closure there does not validate the extrapolation.
-  Document the VR placement relative to both CR and SR.
+- **VR 覆盖中的盲点。** 验证区域必须覆盖 CR 和 SR 之间的
+  运动学插值。如果 VR 在运动学上远离 SR，
+  那里的闭合不能验证外推。记录 VR 相对于 CR 和 SR 的放置。
 
-- **Transfer factor instability.** If the background transfer factor
-  (CR→SR extrapolation ratio) varies steeply as a function of a kinematic
-  variable, small mismodeling produces large SR prediction errors. Check
-  the transfer factor as a function of key variables and flag regions of
-  instability.
+- **传递因子不稳定性。** 如果背景传递因子（CR→SR 外推比率）
+  随运动学变量剧烈变化，轻微的建模错误会产生大的 SR 预测误差。
+  检查关键变量的传递因子并标记不稳定区域。
 
-- **Pruning too aggressively.** Removing systematic sources that are "small"
-  individually can collectively bias the limit. When pruning, verify that
-  the total pruned impact (summed in quadrature) is < 5% of the dominant
-  systematic.
+- **过度修剪。** 移除"个别较小"的系统不确定性来源
+  可能集体使限值偏置。修剪时，验证修剪的总影响（二次求和）
+  是否 < 主要系统不确定性的 5%。
 
-- **Asymptotic approximation with low statistics.** If any SR bin has
-  fewer than ~5 expected events, the asymptotic approximation for the
-  test statistic distribution may not hold. Validate against toy-based
-  limits or use toys directly.
+- **低统计量的渐近近似。** 如果任何 SR bin 的预期事件少于约 5 个，
+  检验统计量分布的渐近近似可能不成立。
+  根据基于 toy 的限值验证或直接使用 toys。
 
 ---
 
-## References
+## 参考文献
 
-- The CLs method: Read, A.L., "Presentation of search results: the CLs
-  technique" (J. Phys. G: Nucl. Part. Phys. 28, 2693, 2002).
-- Asymptotic formulas: Cowan, Cranmer, Gross, Vitells, "Asymptotic
-  formulae for likelihood-based tests of new physics" (Eur. Phys. J. C71,
-  1554, 2011; erratum 2013). INSPIRE: Cowan:2010js.
-- pyhf: Heinrich, Feickert, Schreiner, "pyhf: pure-Python implementation
+- CLs 方法：Read, A.L., "Presentation of search results: the CLs technique"
+  (J. Phys. G: Nucl. Part. Phys. 28, 2693, 2002).
+- 渐近公式：Cowan, Cranmer, Gross, Vitells, "Asymptotic formulae for
+  likelihood-based tests of new physics" (Eur. Phys. J. C71, 1554, 2011;
+  erratum 2013). INSPIRE: Cowan:2010js.
+- pyhf：Heinrich, Feickert, Schreiner, "pyhf: pure-Python implementation
   of HistFactory statistical models" (JOSS 6, 2823, 2021).
-- Look-elsewhere effect: Gross, Vitells, "Trial factors for the look
-  elsewhere effect in high energy physics" (Eur. Phys. J. C70, 525, 2010).
+- 别处查找效应：Gross, Vitells, "Trial factors for the look elsewhere effect
+  in high energy physics" (Eur. Phys. J. C70, 525, 2010).
   INSPIRE: Gross:2010qma.

@@ -1,40 +1,28 @@
-## Appendix C: Tool Heuristics (Agent-Maintained)
+## 附录 C：工具启发法（智能体维护）
 
-This appendix is a living document. On first encounter with a tool, the agent
-queries the tool's current documentation, extracts best practices and common
-pitfalls, and records a concise summary here. Subsequent agents (or sessions)
-consult this appendix first and only re-query upstream docs if something is
-out of date or missing.
+本附录是活文档。智能体首次遇到工具时，查询工具的当前文档，提取最佳实践和常见陷阱，并在此记录简明摘要。后续智能体（或会话）首先查阅此附录，仅在内容过时或缺失时重新查询上游文档。
 
-**Purpose:** Avoid repeated full-doc lookups. Each entry captures what the agent
-learned so the next session starts with working knowledge rather than reading
-the full API surface from scratch. This is analogous to the blessed snippets
-library but for tool-level idioms and gotchas.
+**目的：** 避免重复的完整文档查找。每个条目都捕获智能体学到的内容，使下一个会话从工作知识开始，而不是从头阅读完整 API 表面。这类似于受祝福的代码片段库，但用于工具级惯用语和陷阱。
 
-**Format:** One subsection per tool. Each entry should include:
-- Version tested against
-- Key idioms and recommended patterns
-- Common pitfalls and how to avoid them
-- Performance notes if relevant
+**格式：** 每个工具一个子章节。每个条目应包括：
+- 测试过的版本
+- 关键惯用语和推荐模式
+- 常见陷阱及如何避免
+- 相关性能说明
 
-**Maintenance rules:**
-- The agent **must** check this appendix before querying external docs for any
-  tool listed in Section 7.1.
-- If an entry exists and is sufficient, use it — do not re-query.
-- If an entry is missing or incomplete, query the current docs and use the
-  result. **Do not modify this file during analysis execution** — it lives
-  in the spec directory. Instead, note the missing/outdated entry in the
-  experiment log. Updates to this appendix happen after the analysis completes,
-  following the same process as `conventions/` updates.
-- Keep entries concise — heuristics and gotchas, not full API references.
+**维护规则：**
+- 智能体在查询任何第 7.1 节中列出工具的外部文档之前**必须**检查此附录。
+- 如果条目存在且足够，使用它——不要重新查询。
+- 如果条目缺失或不完整，查询当前文档并使用结果。**在分析执行期间不要修改此文件**——它存在于 spec 目录中。相反，在实验日志中注明缺失/过时的条目。此附录的更新在分析完成后进行，遵循与 `conventions/` 更新相同的过程。
+- 保持条目简洁——启发法和陷阱，不是完整的 API 参考。
 
 <!-- Agent: populate entries below as you encounter each tool. -->
 
 ### mplhep
 
-**Version:** 1.1.0+
+**版本：** 1.1.0+
 
-**Key idioms:**
+**关键惯用语：**
 - Use `mplhep.style.use("CMS")` for the default style sheet. This sets fonts,
   tick sizes, and figure aesthetics. It does NOT add experiment labels.
 - Experiment labels are added via `mplhep.label.exp_label(...)` — the generic
@@ -48,7 +36,7 @@ library but for tool-level idioms and gotchas.
   `mplhep.label.exp_label(exp='ALEPH', data=True, rlabel=r'$\sqrt{s} = 91.2$ GeV')`
   to get clean labeling without CMS branding.
 
-**Common pitfalls:**
+**常见陷阱：**
 - Using experiment-specific functions (e.g., `mplhep.cms.label`) instead of
   the generic `mplhep.label.exp_label`. The generic function works for any
   experiment; experiment-specific functions add unwanted branding.
@@ -58,4 +46,4 @@ library but for tool-level idioms and gotchas.
   on top of this causes stacking. Either use `data=False` alone, or set
   `data=True, llabel="MC Simulation"` to fully control the left side.
 
-**Performance:** No concerns — plotting is never the bottleneck.
+**性能：** 无需关注——绘图从来不是瓶颈。

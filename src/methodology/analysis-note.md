@@ -1,92 +1,38 @@
-## Analysis Note Specification
+## 分析备忘录规范
 
-The AN is a versioned document across Phases 4a–5. Phase 4a writes the
-complete AN v1 with ALL detail — every diagnostic plot, every systematic
-subsection, every cross-check, every comparison — using expected (Asimov/MC)
-results only. Phase 4b starts from the latest 4a version and updates numbers
-to 10% data. Phase 4c updates to full data. Phase 5 polishes prose and
-typesets. Each phase produces a phase-stamped version
-(`ANALYSIS_NOTE_{phase}_v{N}.md`); no version is ever overwritten.
-Review/fix cycles increment the version within a phase (v1, v2, ...).
-All versions are preserved on disk for audit and comparison.
+AN 是跨阶段 4a–5 的版本化文档。阶段 4a 编写完整的 AN v1，包含所有细节——每个诊断图、每个系统论题、每个交叉检查、每个比较——仅使用预期（Asimov/MC）结果。阶段 4b 从最新的 4a 版本开始，将数字更新为 10% 数据。阶段 4c 更新为完整数据。阶段 5 润色正文并排版。每个阶段产生一个带阶段时间戳的版本
+（`ANALYSIS_NOTE_{phase}_v{N}.md`）；没有版本被覆盖。审阅/修复周期在阶段内递增版本（v1、v2、...）。所有版本保存在磁盘上用于审计和比较。
 
-**The gold standard: a physicist who has never seen the analysis should be
-able to reproduce every number from the AN alone.** This is the completeness
-test. If a reader needs to look at the code to understand a choice, the AN
-has a gap. If a reader can't tell how a systematic was evaluated without
-reading the script, the AN has a gap. If a reader can't reconstruct the
-event selection from the AN text and figures, the AN has a gap.
+**黄金标准：一个从未见过该分析的物理学家应该能够仅从 AN 本身重现每个数字。** 这是完整性测试。如果读者需要查看代码来理解某个选择，则 AN 有缺口。如果读者不阅读脚本就无法理解某个系统是如何评估的，则 AN 有缺口。如果读者无法从 AN 文本和图中重建事件选择，则 AN 有缺口。
 
-**Notation consistency.** Every physical quantity must use a single,
-consistent symbol throughout the AN. The same variable appearing under
-different names in different sections (e.g., $f_s$ in the formalism but
-$f_t$ in results tables) is Category A. Define symbols at first use and
-maintain a consistent convention. When adopting notation from a reference
-paper, note it explicitly if it differs from notation used earlier in the AN.
+**符号一致性。** 每个物理量必须在整个 AN 中使用单一、一致的符号。同一变量在不同部分以不同名称出现（例如，正文中是 $f_s$ 但结果表中是 $f_t$）属于 A 类问题。在首次使用时定义符号，并保持一致的约定。当从参考论文采用符号时，如果与 AN 中前面使用的符号不同，明确注明。
 
-The AN is the complete record — not a journal paper, not an executive
-summary, not a set of results with a brief methods section. ~50-100
-rendered pages for a typical measurement. **Under 30 pages means detail
-is missing** — this is Category A at Phase 5 review unless the reviewer
-can confirm that the analysis is genuinely simple (single observable,
-fewer than 5 systematic sources, no MVA, no unfolding) AND the
-completeness test still passes. A simple, fully documented 35-page AN
-is acceptable; a complex analysis crammed into 40 pages is not.
+AN 是完整记录——不是期刊论文，不是执行摘要，不是带有简要方法部分的结果集。对于典型测量，~50-100 渲染页面。**少于 30 页意味着缺少细节**——这在阶段 5 审阅中属于 A 类问题，除非审阅者确认分析确实简单（单可观测量、少于 5 个系统源、无 MVA、无展开）且完整性测试仍然通过。简单的、完整记录的 35 页 AN 是可以接受的；复杂的分析塞进 40 页是不可接受的。
 
-Common causes of thin ANs:
-- Missing per-cut distribution plots (before and after each cut)
-- Missing per-systematic impact figures (how does each source shift
-  the result?)
-- Missing cross-check result plots (just saying "PASS" is not enough —
-  show the comparison)
-- Missing MVA diagnostics when a classifier is used (ROC, score
-  distributions, feature importance — these are produced in Phase 3
-  and must appear in the AN)
-- Summary tables without supporting figures
-- Methods described in one sentence instead of full paragraphs with
-  equations
+薄 AN 的常见原因：
+- 缺少逐剪分布图（每次剪前后）
+- 缺少逐系统影响图（每个源如何移动结果？）
+- 缺少交叉检查结果图（只说"通过"是不够的——必须展示比较）
+- 使用分类器时缺少 MVA 诊断（MVA 使用时需要 ROC、分数分布、特征重要性——这些在阶段 3 中产生，必须出现在 AN 中）
+- 仅有汇总表没有支撑图
+- 方法用一句话描述而不是带有方程的完整段落
 
-**No empty sections.** Every section heading must be followed by at least
-one paragraph of prose before any figures. A section that contains only
-a figure with no introductory text is **Category A** — the reader cannot
-understand what the figure shows or why it matters without context. Even
-a Results subsection showing a well-captioned figure needs prose
-explaining: what is being shown, what the key features are, and how it
-relates to the analysis goals. A bare heading followed immediately by a
-`![caption](figure.pdf)` line produces an empty-looking section in the
-rendered PDF. The AN writing subagent must verify that every `##` and
-`###` heading is followed by at least 2-3 sentences of prose before any
-figure or table.
+**没有空章节。** 每个章节标题后必须至少有一段正文才可接任何图。一个只包含图的章节是**A 类问题**——读者没有上下文无法理解该图显示的内容或为什么重要。即使是显示一张标注良好图片的结果子章节，也需要正文解释：要显示什么、关键特征是什么、以及它与分析目标的关系。一个裸标题后直接跟 `![caption](figure.pdf)` 在渲染的 PDF 中会产生一个看起来很空的章节。AN 写作子智能体必须验证每个 `##` 和 `###` 标题在任何图或表之前至少有 2-3 句正文。
 
-The rule of thumb: every selection cut needs a before/after distribution
-plot, every systematic needs an impact figure, every cross-check needs a
-comparison plot. A 5-energy-point lineshape fit should have ~30+ figures
-minimum (data/MC for each variable, cutflow, efficiency, backgrounds,
-lineshape, residuals, profiles, correlations, systematics, comparisons).
+经验法则：每个选择剪需要一个前后分布图、每个系统需要一个影响图、每个交叉检查需要一个比较图。5 个能量点的线形拟合至少应有~30+ 张图（每个变量的数据/MC、剪流、效率、背景、线形、残差、profile、相关性、系统、比较）。
 
 ---
 
-### Change log
+### 变更日志
 
-The AN must include a **Change Log** section as the first content after the
-table of contents, before the Introduction. It is unnumbered
-(`# Change Log {-}`) and does not appear in section numbering. The change
-log is maintained incrementally — each phase that modifies the AN appends
-entries at the top (reverse chronological order). Entries are grouped by
-phase/version and use bulleted summaries describing what changed and why.
+AN 必须包含变更日志部分，作为目录后、正文前的第一个内容。它是不编号的
+（`# Change Log {-}`），不出现在章节编号中。变更日志是增量维护的——修改 AN 的每个阶段在顶部追加条目（逆时间顺序）。条目按阶段/版本分组，使用项目符号摘要描述更改内容和原因。
 
-The first AN version (Phase 4a) initializes the change log with a single
-entry: "Initial AN version (Phase 4a)." Subsequent phases (4b, 4c, 5) and
-review-fix cycles each add a dated group summarizing the changes made.
+第一个 AN 版本（阶段 4a）用单个条目初始化变更日志："Initial AN version (Phase 4a)"。后续阶段（4b、4c、5）和审阅修复周期各自添加一个带日期的分组，总结所做的更改。
 
-**Change log length.** The change log must not exceed 1 rendered page.
-For multi-iteration analyses, condense earlier phases to one-line summaries
-and keep full detail only for the last 2 versions. Move the full change
-history to an appendix if needed. The change log is a navigation aid for
-what changed between versions, not a process diary — internal phase
-labels, Finding numbers, and agent debug details do not belong here.
+**变更日志长度。** 变更日志不得超过 1 页。对于多迭代分析，将早期阶段压缩为一行摘要，仅在最后 2 个版本保留完整细节。如有需要，将完整变更历史移到附录。变更日志是版本间变更的导航辅助，不是过程日记——内部阶段标签、发现问题编号和智能体调试细节不属于此处。
 
-Example format:
+示例格式：
 ```
 # Change Log {-}
 
@@ -107,504 +53,186 @@ Example format:
 
 ---
 
-### Required sections
+### 必需章节
 
-1. **Introduction** — motivation, observable definition, prior measurements
-2. **Data samples** — experiment, sqrt(s), luminosity, MC generators, event
-   counts. This section must include **structured sample tables** (not
-   free-form prose or file listings):
+1. **引言** — 动机、可观测量定义、先前测量
+2. **数据样本** — 实验、√s、亮度、MC 生成器、事件计数。本节必须包含**结构化样本表**（不是自由格式正文或文件列表）：
 
-   **Data summary table** — one row per data-taking era/period.
-   **Integrated luminosity is mandatory.** Every data-taking period must
-   have a luminosity column. If the integrated luminosity is not published
-   for archived/open data, estimate it from the hadronic cross-section and
-   event count: $\mathcal{L} = N_\text{had} / \sigma_\text{had}$. State
-   the method used. An analysis note without luminosity figures is
-   **Category B**.
+   **数据汇总表** — 每个数据采集时代/时期一行。
+   **积分亮度是必填项。** 每个数据采集时期必须有亮度列。如果已归档/开放数据的积分亮度未发布，根据强子截面和事件计数估算：$\mathcal{L} = N_\text{had} / \sigma_\text{had}$。说明使用的方法。没有亮度数据的分析备忘录是**B 类问题**。
 
    | Period | $\sqrt{s}$ [GeV] | Events (pre-sel) | $\mathcal{L}$ [pb$^{-1}$] |
    |--------|-------------------|------------------|---------------------------|
    | 1992   | 91.2              | 450k             | 10.0                      |
    | ...    | ...               | ...              | ...                       |
 
-   **MC sample table** — one row per physics process:
+   **MC 样本表** — 每个物理过程一行：
 
    | Process | Generator | $\sigma$ [nb] | $N_\text{gen}$ | $k$-factor | Notes |
    |---------|-----------|---------------|----------------|------------|-------|
    | $q\bar{q}$ | PYTHIA 6.1 | 30.5 | 4.0M | 1.0 | hadronic Z |
    | ...     | ...       | ...           | ...            | ...        | ...   |
 
-   These are **summary-level tables** — one row per era or per physics
-   process, not per-file inventories. For open/archived data, document
-   what is known and mark unknowns explicitly (e.g., "cross-section not
-   published — estimated from generator-level counting").
-3. **Event selection** — every cut with motivation, distribution plot
-   (N-1 preferred), efficiency (per-cut and cumulative), sensitivity to
-   cut variation
-4. **Corrections / unfolding** (measurements) — full procedure, closure/stress
-   tests, response matrix, regularization. **Key equations must be displayed**
-   as `$$...$$` — the correction/unfolding formula, the likelihood or chi2
-   used for fitting, and the systematic propagation formula. A reader should
-   be able to implement the method from the equations in the AN without
-   reading the code. "The correction is applied bin-by-bin" without showing
-   $C(\chi) = N_\text{gen}(\chi) / N_\text{reco}(\chi)$ is incomplete.
+   这些是**汇总级表**——每个时代或每个物理过程一行，不是逐文件清单。对于开放/归档数据，记录已知内容并明确标记未知项（例如，"截面未发布——从生成器级计数估算"）。
+3. **事件选择** — 每个剪及动机、分布图（N-1 优先）、效率（逐剪和累积）、对剪变化的敏感性
+4. **修正/展开**（测量）— 完整程序、闭包/压力测试、响应矩阵、正则化。**关键方程必须显示**为 `$$...$$`——修正/展开公式、用于拟合的似然函数或 χ²、以及系统传播公式。读者应该能够仅从 AN 中的方程实现该方法，而无需阅读代码。"逐 bin 应用修正"而不显示 $C(\chi) = N_\text{gen}(\chi) / N_\text{reco}(\chi)$ 是不完整的。
 
-   **Validation documentation standard.** Each validation test (closure,
-   stress, flat-prior, alternative method) must include ALL of:
-   (a) what was tested and why, (b) what the expected result is,
-   (c) what was observed (chi2/ndf, p-value, max deviation), (d) figure
-   showing the test result (not just a number), (e) interpretation —
-   does the test pass? If not, what was tried to fix it (3+ attempts
-   required)? What does this mean for the result's reliability?
-   "Closure test passes" without (a-e) is Category B.
+   **验证文档标准。** 每个验证测试（闭包、压力、平坦先验、替代方法）必须包含全部：
+   (a) 测试了什么及为什么，(b) 预期结果是什么，
+   (c) 观察到什么（χ²/ndf、p 值、最大偏差），(d) 显示测试结果的图（不仅仅是数字），(e) 解释——
+   测试通过了吗？如果没有，尝试了什么来修复（需要 3+ 次尝试）？这对结果的可靠性意味着什么？
+   没有 (a-e) 的"闭包测试通过"属于 B 类问题。
 
-   **Stress test formula.** The AN must state the stress test reweighting
-   formula (e.g., $w = 1 + \alpha(T - \langle T \rangle)/\sigma_T$),
-   the variable used, the magnitudes tested (5%, 10%, 20%), and the
-   recovery accuracy at each level. A table showing magnitude vs max
-   bin deviation is the minimum. This tells the reader the method's
-   resolving power — "robust for expected data/MC differences of a
-   few percent" is useful; "stress test passes" is not.
+   **压力测试公式。** AN 必须说明压力测试重加权公式（例如，$w = 1 + \alpha(T - \langle T \rangle)/\sigma_T$）、
+   使用的变量、测试的幅度（5%、10%、20%）、以及每个级别的恢复精度。显示幅度与最大 bin 偏差的表是最少要求。这告诉读者该方法的分辨率——"对预期数据/MC 差异的几个百分比稳健"是有用的；"压力测试通过"不是。
 
-   **Statistical methodology standards (Category A if violated).**
+   **统计方法标准（A 类问题，如果违反）。**
 
-   - **Full covariance is mandatory.** When a covariance matrix exists
-     (statistical, systematic, or total), ALL chi-squared tests MUST use
-     the full covariance matrix: $\chi^2 = (\mathbf{d} - \mathbf{m})^T
-     C^{-1} (\mathbf{d} - \mathbf{m})$. Diagonal-only chi-squared may
-     be reported alongside for reference but MUST NOT be the primary
-     metric. Diagonal chi-squared systematically underestimates the true
-     chi-squared when bins are positively correlated (the common case for
-     systematic-dominated measurements), producing artificially good
-     p-values. If the covariance matrix is ill-conditioned (condition
-     number > $10^8$), note this and report both metrics with caveats.
-   - **Pull distribution diagnostics.** When reporting pull distributions:
-     state the expected number of bins with |pull| > 2σ (= 4.6%) and
-     > 3σ (= 0.27%). If actual >> expected: uncertainties are
-     underestimated or there is a genuine data-MC difference — state
-     which. If actual << expected (or pull RMS < 0.7): uncertainties are
-     overestimated — see overcoverage protocol in §3. Pull RMS must be
-     quoted: 1.0 ± 0.1 is healthy; < 0.7 is overcoverage; > 1.3 is
-     undercoverage. Both extremes require discussion.
-   - **Goodness-of-fit for the primary result.** The primary extraction
-     must have $\chi^2/\text{ndf} < 3$ ($p > 0.01$). A primary result
-     with $p < 0.01$ is Category A unless: (a) the source of poor GoF is
-     identified, (b) it is demonstrated not to bias the extracted
-     parameter, and (c) a configuration with acceptable GoF is shown as a
-     cross-check. Selecting the best-precision configuration while
-     ignoring fit quality is forbidden.
-   - **Closure test criteria.** Closure tests pass when chi-squared
-     $p > 0.05$. Ad hoc thresholds (e.g., "$\chi^2/\text{ndf} < 5$ is
-     acceptable") are not valid — they are ndf-dependent and can mask
-     genuine failures. When $p < 0.01$, the closure has failed and 3+
-     remediation attempts are required before the failure can be accepted
-     as a limitation.
+   - **完整协方差是必填项。** 当协方差矩阵存在时（统计、系统或总），所有卡方检验必须使用完整协方差矩阵：$\chi^2 = (\mathbf{d} - \mathbf{m})^T
+     C^{-1} (\mathbf{d} - \mathbf{m})$。仅对角线卡方可以并排报告作为参考，但不得作为主要指标。当 bin 正相关时（系统主导测量的常见情况），仅对角线卡方会系统性地低估真实卡方，产生人为良好的 p 值。如果协方差矩阵病态（条件数 > $10^8$），注明并同时报告两个指标及注意事项。
+   - **Pull 分布诊断。** 报告 pull 分布时：说明预期 |pull| > 2σ（= 4.6%）和 > 3σ（= 0.27%）的 bin 数量。如果实际 >> 预期：不确定性被低估或存在真正的数据-MC 差异——说明是哪种。如果实际 << 预期（或 pull RMS < 0.7）：不确定性被高估——见 §3 的过度覆盖协议。必须引用 pull RMS：1.0 ± 0.1 是健康的；< 0.7 是过度覆盖；> 1.3 是欠覆盖。两种极端都需要讨论。
+   - **主要结果的拟合优度。** 主要提取必须有 $\chi^2/\text{ndf} < 3$（$p > 0.01$）。如果 $p < 0.01$ 属于 A 类问题，除非：(a) 识别出不良 GoF 的来源，(b) 证明它不会偏倚提取的参数，(c) 展示具有可接受 GoF 的配置作为交叉检查。在忽略拟合质量的情况下选择最佳精度配置是禁止的。
+   - **闭包测试标准。** 闭包测试在 chi-squared $p > 0.05$ 时通过。临时阈值（例如，"$\chi^2/\text{ndf} < 5$ 是可接受的"）是无效的——它们依赖于 ndf 并可能掩盖真正的失败。当 $p < 0.01$ 时，闭包失败且需要 3+ 次补救尝试才能将失败接受为限制。
+5. **系统不确定性** — 每个源一个子章节，使用此模板（z_lineshape 分析是模型）：
+   - **物理起源**（1-2 句：什么物理效应导致这个）
+   - **评估方法**（如何定义变化、变化什么、它通过什么链传播——引用公式或参考）。说明变化幅度并用测量或已发布不确定性证明。"±50% on the background" 属于 A 类问题，除非 50% 就是测量的不确定性。
+   - **数值影响**（表行 + 显示结果如何逐 bin 移动的影响图）。对形状测量的平坦移动是 A 类问题——见执行者自检。
+   - **解释**（这是主要的吗？次要的吗？与其他源相关吗？什么能减少它？）
+   一个只陈述数字而不解释传播链的子章节是不完整的——读者必须理解不确定性是如何推导的，而不仅仅是它的值。记录失败的评估尝试。
 
-5. **Systematic uncertainties** — one subsection per source following
-   this template (the z_lineshape analysis is the model):
-   - **Physical origin** (1-2 sentences: what physical effect causes this)
-   - **Evaluation method** (how the variation is defined, what is varied,
-     through what chain it propagates — cite the formula or reference).
-     State the variation size and justify it with a measurement or
-     published uncertainty. "±50% on the background" is Category A
-     unless 50% IS the measured uncertainty.
-   - **Numerical impact** (table row + impact figure showing how the
-     result shifts bin-by-bin). Flat shifts on shape measurements are
-     Category A — see executor self-check.
-   - **Interpretation** (is this dominant? subdominant? correlated with
-     other sources? what would reduce it?)
-   A subsection that only states a number without explaining the
-   propagation chain is incomplete — the reader must understand HOW
-   the uncertainty was derived, not just its value. Document failed
-   evaluation attempts.
+   **误差预算叙述（必填）。** 在逐源子章节和汇总预算表之后，包含一个叙述段落讨论：(a) 哪些源占主导地位及为什么，(b) 测量是统计限制还是系统限制，(c) 哪些具体改进可以减少主要源（更好的 MC、数据驱动校准、额外的控制区），以及 (d) 测量的**分辨率**——它能在 2σ 下区分 SM 和 ±20% 偏差吗？如果 chi2/ndf << 1（所有 pull < 0.5σ），AN 必须明确讨论系统不确定性是否被保守地高估以及这对测量分辨率意味着什么。过度覆盖的测量是诚实的，但应该承认其代价。
+6. **交叉检查** — 每个作为其验证章节的子章节（不是独立章节）。比较图（叠加、比值或 pull——不仅仅是 pass/fail）、chi2/p 值、解释。示例：运行期稳定性、子探测器比较、替代选择、替代修正方法、运动学子样本、生成器比较。大型交叉检查 → 带前向引用的附录。
+7. **统计方法** — 似然、拟合验证、GoF
+8. **结果** — 完整不确定性、逐 bin 表、汇总图
+9. **与先前结果和理论的比较** — 定量（使用完整协方差的 chi2）。"定性一致性"在有数据时不够。每个比较必须陈述一个数字：chi2/ndf、sigma 中的 pull 或带不确定性的比值。"与已发布值一致"没有 chi2 或 pull 属于 B 类问题。当先前测量存在于相同运动学点时，将它们叠加在结果图上或提供逐 bin 比较表。比较章节应该解决：(a) 这个结果如何与最佳已发布测量比较？(b) 精度是否有竞争力、可比还是探索性？(c) 比较告诉我们方法的有效性什么？
+10. **结论** — 结果、精度、主要限制
+11. **未来方向** — 具体路线图（§12）
+12. **已知限制和开放问题** — 对仍然不完美的内容进行简洁、诚实的评估。对于 3-5 个最重要的限制：
+    - 限制是什么（一句话）
+    - 是否尝试解决（尝试了什么、什么失败了——根据 §3 中"解决问题，不要接受限制"的哲学）
+    - 它对结果的影响是什么（定量："中心值移动 < X%"或"总不确定性膨胀 Y%"）
+    - 什么能修复它（具体的下一步行动，不是"未来工作"）
 
-   **Error budget narrative (required).** After the per-source
-   subsections and summary budget table, include a narrative paragraph
-   discussing: (a) which sources dominate and why, (b) whether the
-   measurement is statistically or systematically limited, (c) what
-   concrete improvements could reduce the dominant sources (better MC,
-   data-driven calibration, additional control regions), and (d) the
-   measurement's **resolving power** — can it distinguish the SM from
-   a ±20% deviation at 2σ? If chi2/ndf << 1 (all pulls < 0.5σ), the
-   AN must explicitly discuss whether the systematic uncertainties are
-   conservatively overestimated and what this means for the measurement's
-   discriminating power. An overcovered measurement is honest but should
-   acknowledge the cost.
-6. **Cross-checks** — each as a subsection within the section it validates
-   (not a standalone section). Comparison plots (overlay, ratio, or pull —
-   not just pass/fail), chi2/p-value, interpretation. Examples: run-period
-   stability, subdetector comparisons, alternative selections, alternative
-   correction methods, kinematic subsamples, generator comparisons. Large
-   cross-checks → appendix with forward reference.
-7. **Statistical method** — likelihood, fit validation, GoF
-8. **Results** — full uncertainties, per-bin tables, summary figures
-9. **Comparison to prior results and theory** — quantitative (chi2 with full
-   covariance). "Qualitative consistency" insufficient when data exist.
-   Every comparison must state a number: chi2/ndf, pull in sigma, or
-   ratio with uncertainty. "Consistent with published values" without
-   a chi2 or pull is Category B. When prior measurements exist at the
-   same kinematic points, overlay them on the result figure or provide
-   a table with bin-by-bin comparison. The comparison section should
-   address: (a) how does this result compare to the best published
-   measurement? (b) is the precision competitive, comparable, or
-   exploratory? (c) what does the comparison tell us about the method's
-   validity?
-10. **Conclusions** — result, precision, dominant limitations
-11. **Future directions** — concrete roadmap (§12)
-12. **Known limitations and open questions** — a concise, honest
-    assessment of what remains imperfect. For each of the 3-5 most
-    significant limitations:
-    - What the limitation is (one sentence)
-    - Whether it was attempted to be solved (what was tried, what
-      failed — per the "solve problems, don't accept limitations"
-      philosophy in §3)
-    - What its impact is on the result (quantitative: "shifts the
-      central value by < X%" or "inflates the total uncertainty by Y%")
-    - What would fix it (concrete next action, not "future work")
+    本节与限制索引（附录）不同。限制索引是所有约束 [A1]、限制 [L1] 和设计决策 [D1] 的完整注册表，从阶段 1 开始并在分析中传播。每个条目有：标签、一行描述、引入位置、对结果的影响、缓解措施。这使审阅者能够在一处看到所有已知问题的完整范围并验证每个都得到了适当处理。
+13. **附录** — 逐 bin 系统表、协方差矩阵、扩展剪流、辅助图、**限制索引**、**再现合同**。附录是大部分细节所在的地方。
 
-    This section is distinct from the Limitation Index (appendix).
-    The Limitation Index is a complete registry of ALL constraints,
-    limitations, and decisions with labels [A1], [L1], [D1] for audit.
-    Known Limitations is a physicist-facing narrative that highlights
-    the most significant open issues and their implications for
-    interpreting the result. It answers: "what should I keep in mind
-    when using these numbers?" An AN that hides all limitations in an
-    appendix but has no honest assessment in the main body is
-    Category B.
-13. **Appendices** — per-bin systematic tables, covariance matrices,
-    extended cutflow, auxiliary plots, **limitation index**,
-    **reproduction contract**. Appendices are where the bulk of detail
-    lives.
+**限制索引**（在附录中）收集所有在阶段 1 引入并贯穿分析的约束 [A1]、限制 [L1] 和设计决策 [D1]。每个条目有：标签、一行描述、引入位置、对结果的影响、缓解措施。这使审阅者能够在一处看到所有已知问题的完整范围并验证每个都得到了适当处理。
 
-The **limitation index** (in appendices) collects all constraints [A1],
-limitations [L1], and design decisions [D1] introduced in Phase 1 and
-propagated through the analysis. Each entry has: label, one-line
-description, where introduced, impact on result, mitigation. This enables
-a reviewer to see the full scope of known issues in one place and verify
-each was properly addressed.
+**再现合同**（必需的附录）记录从原始数据到最终结果重现完整分析的确切命令序列。这超出"pixi run all 存在"的范围——它是一个自包含的配方，包含：
+- 环境设置（`pixi install`、任何需要的数据路径）
+- 精确的 pixi 任务序列（按执行顺序），每步有预期输出
+- 显示执行 DAG 的工作流图：输入 → 处理步骤 → 输出，系统变化分支显示
+- 任何无法自动化的手动步骤或配置
+- 每步的预期运行时间估算
 
-The **reproduction contract** (required appendix) documents the exact
-command sequence to reproduce the full analysis from raw data to final
-result. This goes beyond "pixi run all exists" — it is a self-contained
-recipe with:
-- Environment setup (`pixi install`, any required data paths)
-- The exact pixi task sequence in execution order, with expected
-  outputs at each step
-- A workflow diagram showing the execution DAG: inputs → processing
-  steps → outputs, with systematic variation branches shown
-- Any manual steps or configuration that cannot be automated
-- Expected runtime estimates per step
+再现合同必须足以让从未见过该分析的物理学家通过严格遵循命令重现每个数字。
 
-The reproduction contract must be sufficient for a physicist who has
-never seen the analysis to reproduce every number by following the
-commands verbatim.
+**协方差矩阵呈现。** 附录中的协方差矩阵必须包括：
+- **逐源相关矩阵** — 每个不确定性分量一个面板（统计、正则化、实验、理论/模型、以及任何分析特定的修正），全部使用相同颜色标度以便直接比较。从物理上解释每个矩阵的结构：每个源产生什么样的相关模式，为什么？
+- **总协方差和相关性矩阵。** 说明最大 off 对角线相关性 $|\rho_{ij}|$ 并识别哪个分量主导 off 对角线结构。
+- **下游使用建议。** 如果某些 bin 或区域具有不可靠的协方差（边缘 bin、低统计尾部），建议下游提取的拟合窗口。
 
-**Covariance matrix presentation.** Covariance matrices in the appendix
-must include:
-- **Per-source correlation matrices** — one panel per uncertainty
-  component (statistical, regularization, experimental, theory/model,
-  and any analysis-specific corrections), all on the same color scale
-  for direct comparison. Interpret each matrix's structure physically:
-  what pattern of correlations does each source produce, and why?
-- **Total covariance and correlation matrices.** State the maximum
-  off-diagonal correlation $|\rho_{ij}|$ and identify which component
-  dominates the off-diagonal structure.
-- **Recommendation for downstream use.** If certain bins or regions
-  have unreliable covariance (edge bins, low-statistics tails),
-  recommend a fit window for downstream extractions.
+### 跨阶段数字和配置一致性
 
-### Number and configuration consistency across phases
+当主要操作点、配置或方法在阶段 4a（预期）和阶段 4c（观测）之间发生变化时，AN 必须：
 
-When a primary operating point, configuration, or method changes between
-Phase 4a (expected) and Phase 4c (observed), the AN must:
+1. **在相关结果章节中明确说明变更**（不仅仅是变更日志）。示例："主要工作点从 κ = 0.5（阶段 4a 预期）更改为 κ = 0.3（完整数据），基于观测数据上多工作点拟合的性能。"
+2. **在新操作点重新评估所有系统**，或定量记录为什么原始评估可以转移（例如，"追踪系统在不同 κ 值间变化 < 5%，因此使用 κ = 0.5 的评估"）。
+3. **确保标签一致性**：如果第 10 节说"主要 κ = 0.5"但第 13 节说"主要 κ = 0.3"，必须更新较早的章节或清楚地标记为"阶段 4a 操作点（κ = 0.5）的预期结果"。阶段 5 笔记撰写者必须在 AN 正文中搜索旧的操作点标签并更新或注释每个出现位置。遇到冲突"主要"标签的读者会失去对该分析的信任。
+4. **永远不要在不同操作点的结果之间计算 pull**而不标记比较是近似的。κ = 0.5（预期）和 κ = 0.3（观测）之间的 0.04σ pull 不是有意义的相干性检查——这是苹果和橙子的比较。
 
-1. **State the change explicitly** in the relevant results section (not
-   only in the Change Log). Example: "The primary working point was
-   changed from κ = 0.5 (Phase 4a expected) to κ = 0.3 (full data)
-   based on the multi-WP fit performance on observed data."
-2. **Re-evaluate ALL systematics at the new operating point**, or
-   document quantitatively why the original evaluation transfers (e.g.,
-   "the tracking systematic varies by < 5% across κ values, so the
-   κ = 0.5 evaluation is used").
-3. **Ensure label consistency**: if Section 10 says "primary κ = 0.5"
-   but Section 13 says "primary κ = 0.3", the earlier section must be
-   updated or clearly labeled as "expected results at the Phase 4a
-   operating point (κ = 0.5)". The Phase 5 note writer must search the
-   AN body for the old operating-point label and update or annotate
-   every occurrence. A reader who encounters conflicting "primary"
-   labels will lose trust in the analysis.
-4. **Never compute pulls between results at different operating points**
-   without flagging the comparison as approximate. A pull of 0.04σ
-   between κ = 0.5 (expected) and κ = 0.3 (observed) is not a
-   meaningful consistency check — it compares apples to oranges.
+**事件计数一致性。** 单个数据集必须有一个单一的选择后事件计数，在剪流表、正文和汇总表中一致使用。如果出现不同的计数（例如，表中的 2,889,000 与正文中的 2,889,543），必须解释差异（舍入、子集、额外质量剪）。无法解释的事件计数不匹配是**B 类问题**。
 
-**Event count consistency.** A single dataset must have a single
-post-selection event count used consistently in the cutflow table, body
-text, and summary tables. If different counts appear (e.g., 2,889,000
-in a table vs 2,889,543 in text), the discrepancy must be explained
-(rounding, subset, additional quality cut). Unexplained event count
-mismatches are **Category B**.
+**舍入一致性。** 不确定性必须一致地舍入：如果摘要说"±0.01"但表说"±0.011"，选择一种精度并到处使用。当显示分量不确定性和总数时，验证 $\sqrt{\sigma_1^2 + \sigma_2^2}$ 与显示的总数在显示精度下匹配——读者会检查这个。
 
-**Rounding consistency.** Uncertainties must be rounded consistently:
-if the abstract says "±0.01" and a table says "±0.011", choose one
-precision and use it everywhere. When displaying component uncertainties
-and a total, verify that $\sqrt{\sigma_1^2 + \sigma_2^2}$ matches the
-displayed total to the displayed precision — a reader will check this.
+### 标准诊断图
 
-### Standard diagnostic figures
+当适用时，AN 中需要以下诊断图。大多数在阶段 2–4 中产生并保存为图形工件；阶段 5 聚合。缺失诊断图在审阅中属于 A 类问题。
 
-The following diagnostic figures are required in the AN when applicable.
-Most are produced during Phases 2–4 and saved as figure artifacts; Phase 5
-aggregates them. Missing diagnostics are Category A at review.
+- **逐变量数据/MC 比较。** 每个选择变量和每个 MVA 训练特征。数量多时在附录中分组为网格。
+- **逐类别验证网格。** 当可观测量结合多种重建对象类型时（能量流类别、带电 vs 中性、不同粒子种类），为每个类别分别生成完整的运动学验证网格（角度接受度、动量、质量变量、数据/MC 比值）。单个汇总数据/MC 比较可能掩盖类别特定的错误建模并传播到探测器响应。类别特定的验证缺失对于进入可观测量的类别属于 B 类问题。
+- **逐剪分布。** 优选 N-1 分布（应用除正在显示的以外的所有剪）。包含对剪变化的敏感性（例如，剪值 ±10% 移动）。
+- **MVA 诊断**（使用分类器时）：带 AUC 的 ROC 曲线、训练/测试分数分布（过训练检查）、特征重要性排名、数据/MC 在分类器输出上的比较、替代架构比较。
+- **逐系统影响图。** 每个源如何移动结果（已经要求；为完整起见重述）。
+- **交叉检查结果图。** 叠加、比值或 pull 图显示比较——不仅仅是 pass/fail 陈述。
+- **拟合诊断。**  nuisance 参数 pull（拟合前和拟合后）、拟合优度（chi2/ndf、p 值）、拟合后数据/模型比较、校正结果 vs 理论或先验期望。
+- **概念和方法论图。** 当分析方法的非平凡多步程序（修正链、样本合并策略、区定义、标签逻辑）时，在相关章节嵌入原理图——不是独立章节。修正链图属于修正章节；区定义图属于事件选择。这些图是叙述流的组成部分，不是附录材料。
 
-- **Per-variable data/MC comparisons.** Every selection variable and every
-  MVA training feature. Group into grids in appendix when numerous.
-- **Per-category validation grids.** When the observable combines multiple
-  reconstructed object types (energy-flow categories, charged vs neutral,
-  different particle species), produce a complete kinematic validation
-  grid (angular acceptance, momentum, quality variables, data/MC ratio)
-  FOR EACH CATEGORY separately. A single aggregate data/MC comparison
-  can hide category-specific mismodeling that propagates into the
-  detector response. Missing per-category validation for a category
-  that enters the observable is Category B.
-- **Per-cut distributions.** N-1 distributions preferred (apply all cuts
-  except the one being shown). Include sensitivity to cut variation
-  (e.g., ±10% shift in cut value).
-- **MVA diagnostics** (when a classifier is used): ROC curve with AUC,
-  train/test score distributions (overtraining check), feature importance
-  ranking, data/MC comparison on classifier output, alternative
-  architecture comparison.
-- **Per-systematic impact figures.** How each source shifts the result
-  (already required; restated for completeness).
-- **Cross-check result figures.** Overlay, ratio, or pull plots showing
-  the comparison — not just a pass/fail statement.
-- **Fit diagnostics.** Nuisance parameter pulls (pre-fit and post-fit),
-  goodness-of-fit (chi2/ndf, p-value), post-fit data/model comparisons,
-  corrected result vs theory or prior expectation.
-- **Conceptual and methodology diagrams.** Where the analysis methodology
-  involves non-trivial multi-step procedures (correction chains, sample
-  merging strategies, region definitions, tagging logic), embed a
-  schematic diagram in the relevant section — not in a standalone chapter.
-  A correction-chain diagram belongs in the Corrections section; a
-  region-definition diagram belongs in Event Selection. These diagrams are
-  part of the narrative flow, not appendix material.
+  指导原则是**图形滚动测试**：整个物理故事应该能够通过仅滚动图形来理解，即使细节不如文本详细。如果读者滚动图形时遇到没有视觉解释的非平凡方法，则缺少图表。概念图填补了数据图 alone 无法传达方法论的地方。
 
-  The guiding principle is the **figure-scrolling test**: the entire
-  physics story should be understandable by scrolling through the figures
-  alone, even if not in the same detail as the text. If a reader scrolling
-  through figures encounters a non-trivial method with no visual
-  explanation, a diagram is missing. Conceptual diagrams fill the gaps
-  where data plots alone don't convey the methodology.
+  鼓励图表，不强制——但图形滚动测试给审阅者一个具体标准。见 `appendix-plotting.md` §D 了解生产指南。
 
-  Diagrams are encouraged, not mandatory — but the figure-scrolling test
-  gives reviewers a concrete criterion. See `appendix-plotting.md` §D for
-  production guidelines.
-
-- **Mandatory comparison overlay.** The Results section must contain at
-  least one figure that overlays the measurement with published values
-  from reference analyses on the SAME axes (not separate panels, not a
-  table). This overlay IS the core physics deliverable — it shows what
-  the measurement adds to existing knowledge. Requirements: published
-  data points with their uncertainties, this measurement with its total
-  uncertainty band, a ratio or pull panel showing the quantitative
-  comparison, and a chi2/ndf annotation (using full covariance if
-  available). If no published measurement exists at the exact kinematic
-  points, use the closest available and explain the differences in the
-  caption. A results section without a comparison overlay is Category B.
-  A results section that says "consistent with published values" without
-  showing the comparison is Category A.
-
-- **Systematic breakdown figure.** The systematic uncertainties section
-  must contain a figure showing the relative contribution of each source
-  to the total. Acceptable formats: waterfall chart (cumulative quadrature
-  addition), horizontal bar chart (per-source fractional contribution),
-  or stacked bar chart (per-bin breakdown). This figure makes the error
-  budget visually assessable — a reader should see at a glance which
-  source dominates and by how much. A summary table alone is insufficient
-  because tables do not convey relative magnitudes as effectively as
-  visualizations.
+- **强制比较叠加。** 结果章节必须包含至少一张在同一轴上叠加测量值与已发布参考分析值的图（不是单独面板，不是表）。这个叠加是核心物理交付物——它显示测量增加了什么现有知识。要求：带不确定性的已发布数据点、此测量及其总不确定性带、显示定量比较的比值或 pull 面板、以及 chi2/ndf 注释（如果可用则使用完整协方差）。如果没有精确运动学点的已发布测量，使用最接近的并解释caption中的差异。没有比较叠加的结果章节是 B 类问题。说"与已发布值一致"而不显示比较是 A 类问题。
+- **系统分解图。** 系统不确定性章节必须包含一张显示每个源对总量贡献相对大小的图。可接受格式：瀑布图（累积求和）、水平条形图（逐源分数贡献）或堆叠条形图（逐 bin 分解）。此图使误差预算可直观评估——读者应该一眼看出哪个源占主导地位及其程度。单独的汇总表是不够的，因为表不能像可视化那样有效地传达相对幅度。
 
 ---
 
-### Requirements
+### 要求
 
-- Self-contained: all results inline, publication-quality figures
-- **Machine-readable results** in `results/` (CSV/JSON for spectra,
-  covariance matrices)
-- **Completeness test:** a physicist unfamiliar with the analysis should
-  reproduce every number from the AN alone
-- **BibTeX:** `[@key]` with `references.bib`. Entries must include `doi`,
-  `url`, `eprint`. Use `unsrt`-style. Use `get_paper` for RAG papers.
-  **Never generate BibTeX entries from training data.** Every BibTeX
-  entry must be obtained from a verifiable source: `get_paper` MCP tool,
-  DOI lookup, INSPIRE search, or the actual paper PDF. An agent that
-  writes `@article{ALEPH:2005foo, ...}` from memory is almost certainly
-  hallucinating — the INSPIRE key, author list, journal metadata, and
-  even the existence of the paper may be fabricated. When you need a
-  citation: (1) search for the paper by title, author, or topic,
-  (2) obtain its INSPIRE record or DOI, (3) construct the BibTeX from
-  verified metadata. A BibTeX entry that cannot be traced to a real
-  source is Category A.
+- 自包含：所有结果内联、出版质量图
+- **机器可读结果**在 `results/`（光谱、协方差矩阵的 CSV/JSON）
+- **完整性测试：** 不熟悉该分析的物理学家应该能够仅从 AN 重现每个数字
+- **BibTeX：** `[@key]` 带 `references.bib`。条目必须包含 `doi`、`url`、`eprint`。使用 `unsrt` 风格。使用 `get_paper` 获取 RAG 论文。**永远不要从训练数据生成 BibTeX 条目。** 每个 BibTeX 条目必须从可验证来源获得：`get_paper` MCP 工具、DOI 查询、INSPIRE 搜索或实际论文 PDF。智能体从记忆中写入 `@article{ALEPH:2005foo, ...}` 几乎肯定是幻觉——INSPIRE 键、作者列表、期刊元数据甚至论文的存在都可能是捏造的。当需要引用时：(1) 按标题、作者或主题搜索论文，(2) 获取其 INSPIRE 记录或 DOI，(3) 从经验证的元数据构建 BibTeX。无法追溯到真实来源的 BibTeX 条目是 A 类问题。
 
-### Literature requirements
+### 文献要求
 
-- **Foundational citations (Category A if missing).** The AN must cite the
-  original theoretical papers that defined the observable being measured
-  (e.g., Basham, Brown, Ellis, Love 1978 for EEC; Ellis, Georgi, Machacek
-  et al. for event shapes). "Mentioned by name but not cited" is Category A.
-- **Published data overlay.** When prior measurements of the same observable
-  exist at the same or similar energy, the Results section must include a
-  quantitative comparison figure: overlay the published data points on the
-  corrected result, or show a ratio/pull plot. Stating "consistent with
-  published values" without showing the comparison is Category B. If
-  published data points are not available in machine-readable form, state
-  this explicitly and provide a table comparing values at representative
-  bins/points.
-- **Cross-experiment context.** The Introduction must cite at least 2
-  measurements of the same or closely related observable from other
-  experiments (LEP, Tevatron, LHC) where they exist. For a first
-  measurement, cite the closest precursor measurements and explain
-  what is new.
-- **Reference citation count diagnostic.** A 50+ page AN with fewer than
-  25 references almost certainly has citation gaps — missing foundational
-  theory, missing prior measurements, missing methodology references, or
-  missing detector papers. **Fewer than 15 references in a 50+ page AN is
-  Category A** — all four pilot analyses had 6-11 references, which is
-  unacceptable. Fewer than 20 is Category B. A thorough AN cites
-  foundational theory (~3-5), reference analyses (~3-5), detector papers
-  (~2-3), methodology references (~3-5), and PDG/world-average sources
-  (~3-5) — 15-25 is typical. The note writer must verify the reference
-  count exceeds 15 before submitting for typesetting.
-- **Phase 1 data extraction (binding).** When reference analyses are
-  identified in Phase 1, the executor must extract not just the systematic
-  list but also the **published numerical results** (central values and
-  uncertainties at specific kinematic points) for use as quantitative
-  comparison targets in Phase 4. These become binding comparison points
-  at Phase 4c review (per the validation target rule §6.8). Ad-hoc
-  literature lookup at Phase 5 is too late — the comparison data must
-  be on disk before Phase 4a.
+- **基本引用（A 类问题，如果缺失）。** AN 必须引用定义被测量可观测量的原始理论论文（例如，EEC 的 Basham、Brown、Ellis、Love 1978；事件形状的 Ellis、Georgi、Machacek 等）。"提及但未引用"是 A 类问题。
+- **已发布数据叠加。** 当相同可观测量的先前测量存在于相同或相似能量时，结果章节必须包含定量比较图：将已发布数据点叠加在校正结果上，或显示比值/pull 图。只说"与已发布值一致"而不显示比较是 B 类问题。如果已发布数据点不是机器可读形式，明确说明并提供代表性 bin/点的值表比较。
+- **跨实验背景。** 引言必须引用至少 2 个来自其他实验（LEP、Tevatron、LHC）的相同或密切相关可观测量的测量（如果存在）。对于首次测量，引用最接近的先驱测量并解释什么是新的。
+- **参考引用计数诊断。** 50+ 页 AN 引用少于 25 篇几乎肯定有引用缺口——缺少基本理论、缺少先前测量、缺少方法论引用或缺少探测器论文。**50+ 页 AN 引用少于 15 篇是 A 类问题**——所有四个试点分析有 6-11 篇引用，这是不可接受的。少于 20 篇是 B 类问题。详尽的 AN 引用基本理论（~3-5）、参考分析（~3-5）、探测器论文（~2-3）、方法论参考（~3-5）和 PDG/世界平均值来源（~3-5）——典型为 15-25 篇。笔记撰写者必须在提交排版前验证引用计数超过 15。
+- **阶段 1 数据提取（约束性）。** 当在阶段 1 识别参考分析时，执行者必须不仅提取系统列表，还必须提取**已发布的数值结果**（特定运动学点的中心值和不确定性），用作阶段 4 的定量比较目标。这些成为阶段 4c 审阅的约束性比较点（根据验证目标规则 §6.8）。在阶段 5 临时查找文献太晚了——比较数据必须在阶段 4a 之前在磁盘上。
 
 ---
 
-### LaTeX compilation
+### LaTeX 编译
 
-Markdown → PDF via a three-step pipeline: **pandoc** (>=3.0) produces a
-`.tex` file, **`postprocess_tex.py`** applies deterministic structural
-fixes (title math, escaped standalone math, margins, abstract→environment,
-references unnumbering, table spacing, short longtable→table conversion,
-FloatBarrier, needspace, duplicate headers/labels, appendix, clearpage,
-stale phase label warnings), then **tectonic** (or xelatex) compiles to
-PDF. The
-`build-pdf` pixi task runs this full pipeline. The preamble
-(`conventions/preamble.tex`, symlinked from `src/conventions/`) sets:
-default figure **height** `0.45\linewidth` (height-based, not width-based,
-so figures with colorbars render at the same plot-area size as plain
-plots), narrowed caption width (75%), relaxed float placement (90% max
-per page), and widow/orphan penalties.
-**Do not modify the preamble per-analysis** unless you have a specific
-documented reason. Do not use an LLM for LaTeX conversion.
+Markdown → PDF 通过三步管道：**pandoc** (>=3.0) 生成 `.tex` 文件、**`postprocess_tex.py`** 应用确定性结构修正（标题数学、逸出独立数学、边距、摘要→环境、引用取消编号、表格间距、短 longtable→table 转换、FloatBarrier、needspace、重复标题/标签、附录、clearpage、陈旧阶段标签警告），然后 **tectonic**（或 xelatex）编译为 PDF。`build-pdf` pixi 任务运行这个完整管道。preamble
+（`conventions/preamble.tex`，从 `src/conventions/` 符号链接）设置：
+默认图形 **高度** `0.45\linewidth`（基于高度而非宽度，所以带色条的颜色图渲染大小与普通
+图相同）、缩小的 caption 宽度（75%）、放宽的浮动放置（每页最多 90%）和寡妇/孤儿惩罚。
+**不要为每个分析修改 preamble** 除非你有具体的
+记录在案的原因。不要使用 LLM 进行 LaTeX 转换。
 
-### Pandoc pitfalls (mandatory rules)
+### Pandoc 陷阱（强制规则）
 
-These patterns cause mangled output and must be avoided:
+这些模式会导致输出混乱，必须避免：
 
-- **Never use `$\pm$`, `$<$`, `$>$`, `$-$`, `$\sim$` as standalone math.**
-  Use Unicode instead: `±`, `<`, `>`, `−`, `~`. Bare single-symbol math
-  delimiters confuse pandoc-crossref and produce garbled output. In
-  particular, `$-$0.0939` in a table cell renders as literal `$-$0.0939`
-  with visible dollar signs in the PDF. Use the Unicode minus sign `−`
-  (U+2212) for negative numbers outside math mode: `−0.0939`.
-  Only use `$...$` for actual mathematical expressions (`$M_Z$`,
-  `$\chi^2/ndf = 1.5$`).
-- **YAML title field does not render LaTeX math.** Pandoc's `title:`
-  field in the YAML frontmatter is treated as plain text — `$\sqrt{s}$`
-  renders literally as `$\sqrt{s}$`. For mathematical symbols in titles,
-  use Unicode: `√s = 91.2 GeV` or handle in `postprocess_tex.py` by
-  replacing the literal string in the `.tex` output.
-- **Never use `\mathrm{}` in figure captions or section headers.**
-  Pandoc converts captions to both LaTeX and alt-text; `\mathrm` in
-  alt-text produces `\mathrm allowed only in math mode` errors. Use
-  plain subscripts (`$\sigma^0_{had}$`) or text in captions.
-- **Never put `@ref` cross-references inside `$...$` math.**
-  `$\Gamma_Z$ (@eq:width)` is fine; `$\Gamma_Z (@eq:width)$` mangles
-  the reference into math-mode italic.
-- **Section headers must not contain complex LaTeX.** Use plain text
-  for headers: "Gamma-Z interference" not
-  `$\gamma$-Z interference ($j_{had} = 0.14$)"`.
-- **The abstract must not be a numbered section.** Pandoc converts
-  `# Abstract` to `\section{Abstract}`, producing "1 Abstract" in the
-  PDF. Auto-fixed by `postprocess_tex.py` (converts to
-  `\begin{abstract}...\end{abstract}` and moves before
-  `\tableofcontents`).
-- **References must be unnumbered.** Pandoc produces
-  `\section{References}`. Auto-fixed by `postprocess_tex.py` (converts
-  to `\section*{References}\addcontentsline{toc}{section}{References}`).
-- **Tables need spacing from preceding text.** Pandoc places
-  `\begin{longtable}` directly after the preceding paragraph with no
-  visual break, causing table captions to collide with paragraph text.
-  Auto-fixed by `postprocess_tex.py` (inserts `\vspace{1em}` before
-  each `\begin{longtable}`).
+- **永远不要将 `$\pm$`、`$<$`、`$>$`、`$-$`、`$\sim$` 用作独立数学符号。**
+  使用 Unicode 代替：`±`、`<`、`>`、`−`、`~`。单独的单个符号数学分隔符会混淆 pandoc-crossref 并产生乱码输出。特别是在表格单元格中，`$-$0.0939` 渲染为字面的 `$-$0.0939` 在 PDF 中显示美元符号。使用 Unicode 减号 `−` (U+2212) 用于数学模式外的负数：`−0.0939`。
+  仅对实际数学表达式使用 `$...$`（`$M_Z$`、`$\chi^2/ndf = 1.5$`）。
+- **YAML 标题字段不渲染 LaTeX 数学。** Pandoc 的 YAML `title:` 字段被视为纯文本——`$\sqrt{s}$` 渲染为字面的 `$\sqrt{s}$`。对于标题中的数学符号，使用 Unicode：`√s = 91.2 GeV` 或在 `postprocess_tex.py` 中处理，替换 `.tex` 输出中的字面字符串。
+- **永远不要在图形 caption 或章节标题中使用 `\mathrm{}`。**
+  Pandoc 将 caption 转换为 LaTeX 和 alt-text；alt-text 中的 `\mathrm` 产生 `\mathrm allowed only in math mode` 错误。在 caption 中使用普通下标（`$\sigma^0_{had}$`）或文本。
+- **永远不要在 `$...$` 数学内放置 `@ref` 交叉引用。**
+  `$\Gamma_Z$ (@eq:width)` 是可以的；`$\Gamma_Z (@eq:width)$` 会把引用混进数学模式斜体。
+- **章节标题不得包含复杂 LaTeX。** 标题使用纯文本："Gamma-Z interference" 而不是
+  `$\gamma$-Z interference ($j_{had} = 0.14$)"`。
+- **摘要不能是编号章节。** Pandoc 将 `# Abstract` 转换为 `\section{Abstract}`，在 PDF 中产生"1 Abstract"。由 `postprocess_tex.py` 自动修正（转换为 `\begin{abstract}...\end{abstract}` 并移到 `\tableofcontents` 之前）。
+- **引用必须不编号。** Pandoc 产生 `\section{References}`。由 `postprocess_tex.py` 自动修正（转换为 `\section*{References}\addcontentsline{toc}{section}{References}`）。
+- **表格需要与前面文本的间距。** Pandoc 将 `\begin{longtable}` 直接放在前一段落之后，没有视觉分隔，导致表格 caption 与段落文本碰撞。由 `postprocess_tex.py` 自动修正（在每个 `\begin{longtable}` 前插入 `\vspace{1em}`）。
 
-### Table formatting
+### 表格格式
 
-Pipe tables in markdown become `longtable` in LaTeX. To avoid overflow:
+Markdown 中的管道表在 LaTeX 中变为 `longtable`。为避免溢出：
 
-- **Keep columns narrow.** Use abbreviations, symbols, and short headers.
-  Move long descriptions to footnotes or prose.
-- **Avoid monospace text in tables.** File paths, code identifiers, and
-  other long monospace strings will overflow. Use short labels and
-  reference a lookup table in an appendix if needed.
-- **Split wide tables.** If a table exceeds 6 columns, split into two
-  tables or rotate content (rows ↔ columns).
-- **Numeric precision.** Use consistent significant figures: 2-3 digits
-  for uncertainties, match precision for central values. Don't typeset
-  `91.17930000` when `91.179` suffices.
-- **Test with `build-pdf`.** Overfull hbox warnings in the TeX log indicate
-  table overflow. Fix before submitting for review.
+- **保持列窄。** 使用缩写、符号和短标题。将长描述移到脚注或正文中。
+- **避免表格中的等宽文本。** 文件路径、代码标识符和其他长等宽字符串会溢出。使用短标签并在附录中引用查找表。
+- **拆分宽表。** 如果表超过 6 列，拆分为两个表或旋转内容（行 ↔ 列）。
+- **数值精度。** 使用一致的有效数字：不确定性 2-3 位，中心值精度匹配。不要排版 `91.17930000` 当 `91.179` 足够时。
+- **用 `build-pdf` 测试。** TeX 日志中的 overfull hbox 警告表示表格溢出。提交前修复。
 
-### Rendering quality checklist
+### 渲染质量检查清单
 
-The rendering reviewer (Phase 5) and the AN writing subagent must check
-for these common rendering defects. All are Category A findings:
+渲染审阅者（阶段 5）和 AN 写作子智能体必须检查这些常见渲染缺陷。全部是 A 类审阅发现：
 
-- **Orphaned section headings.** A section heading must not be the last
-  line on a page. Add `\needspace{4\baselineskip}` before major sections
-  in the pandoc preamble, or restructure text to avoid orphans. The
-  `build-pdf` preamble should include `\widowpenalty=10000` and
-  `\clubpenalty=10000`.
-- **Figures off-page.** Any figure that extends beyond the page margins
-  (clipped in the PDF) must be resized. Check that `width=` attributes
-  are set correctly. 2D plots with colorbars are especially prone to
-  this — verify with `make_square_add_cbar`.
-- **Table splitting.** Short tables (< 15 rows) should not be split
-  across pages. Use `\FloatBarrier` or position tables immediately
-  after their first reference. The `longtable` environment splits by
-  default — for small tables, consider using the `table` float instead.
-- **Caption width.** Figure and table captions must span the full text
-  width, not be limited to the figure width. This is the default pandoc
-  behavior; do not override it.
-- **Consistent cross-references.** All `@fig:`, `@tbl:`, `@eq:`
-  references must resolve. Hardcoded section numbers (e.g., "Section 5.6")
-  are fragile — use pandoc-crossref `@sec:` labels instead, or verify
-  hardcoded numbers match the rendered PDF.
-- **Overfull hbox warnings.** These indicate content (usually tables)
-  extending past margins. Every overfull hbox warning must be
-  investigated and resolved.
-- **Abstract formatting.** The abstract must appear before the table of
-  contents as an unnumbered block, not as "Section 1: Abstract." This
-  is a pandoc structural issue that the typesetter must fix in the
-  `.tex` before compilation.
-- **Table-caption collision.** Table captions must be visually separated
-  from preceding paragraph text. If a table caption reads as a
-  continuation of the preceding paragraph (no vertical gap), add
-  `\vspace{1em}` before the table environment.
-- **Figure overflow (mandatory post-compilation check).** After PDF
-  compilation, run `grep "Overfull.*hbox" *.log` on the TeX log. Any
-  overfull hbox involving a figure or table environment is Category A.
-  The typesetter must verify that 2D plots with colorbars and multi-panel
-  figures fit within `\linewidth`. Figures taller than `0.7\textheight`
-  will push captions to the next page — add explicit `height=` attributes
-  to oversized figures. The `build-pdf` task should be run and the log
-  checked before submitting for review.
+- **孤立章节标题。** 章节标题不能是页面上的最后一行。在主要章节前添加 `\needspace{4\baselineskip}`，或重构文本以避免孤立。`build-pdf` preamble 应包含 `\widowpenalty=10000` 和 `\clubpenalty=10000`。
+- **图形出页。** 任何超出页边距的图形（在 PDF 中被裁剪）必须调整大小。检查 `width=` 属性是否正确设置。带色条的 2D 图特别容易出现这个问题——用 `make_square_add_cbar` 验证。
+- **表格拆分。** 短表（< 15 行）不应跨页拆分。使用 `\FloatBarrier` 或将表立即放在首次引用之后。`longtable` 环境默认拆分——对于小表，考虑使用 `table` 浮动而非。
+- **Caption 宽度。** 图形和表格 caption 必须跨越完整文本宽度，而不是限于图形宽度。这是默认的 pandoc 行为；不要覆盖它。
+- **一致的交叉引用。** 所有 `@fig:`、`@tbl:`、`@eq:` 引用必须解析。硬编码章节编号（例如，"Section 5.6"）是脆弱的——使用 pandoc-crossref `@sec:` 标签代替，或验证硬编码编号与渲染 PDF 匹配。
+- **Overfull hbox 警告。** 这些表示内容（通常是表格）超出边距。每个 overfull hbox 警告必须调查并解决。
+- **摘要格式。** 摘要必须作为不编号块出现在目录之前，而不是"第 1 节：摘要"。这是 pandoc 结构问题，排版者必须在编译前在 `.tex` 中修复。
+- **表格 caption 碰撞。** 表格 caption 必须与前一段文本视觉分离。如果表格 caption 读作前一段的延续（没有垂直间隙），在表格环境前添加 `\vspace{1em}`。
+- **图形溢出（提交后编译检查）。** PDF 编译后，在 TeX 日志上运行 `grep "Overfull.*hbox" *.log`。任何涉及图形或表格环境的 overfull hbox 是 A 类问题。排版者必须验证带色条的 2D 图和多面板图形适合 `\linewidth`。高于 `0.7\textheight` 的图形会将 caption 推到下一页——为过大的图形添加显式 `height=` 属性。`build-pdf` 任务应该运行并在提交审阅前检查日志。
 
 ---

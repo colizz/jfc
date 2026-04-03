@@ -1,285 +1,242 @@
-# Extraction Measurements (Double-Tag / Hemisphere Counting)
+# 提取测量（双标签 / 半球星计数）
 
-Conventions for analyses that extract a physical parameter using double-tag
-or hemisphere-counting methods — where the result comes from a closed-form
-formula applied to observed yields and MC-derived efficiencies, exploiting
-the self-calibrating properties of multi-tag counting.
+用于使用双标签或半球星计数方法提取物理参数的分析的惯例——
+其中结果来自应用于观察产量和 MC 派生效率的闭式公式，
+利用多标签计数的自校准特性。
 
-## When this applies
+## 何时适用
 
-Any analysis where the primary result is computed from a closed-form
-expression of tagged and untagged yields in hemisphere pairs — not from a
-template fit or unfolding procedure. The canonical example is R_b extraction
-from N_tt / N_had using hemisphere tagging efficiencies.
+任何主要结果从半球星对中标签和无标签产量的闭式表达式计算的
+分析——而非模板拟合或展开程序。
+典型例子是从 N_tt / N_had 使用半球星标签效率提取 R_b。
 
-Other extraction techniques (tag-and-probe efficiency measurements,
-branching fraction ratios, cross-section ratios) share some conventions
-with this file but have distinct requirements. They should use dedicated
-conventions files when available.
+其他提取技术（标签-探测效率测量、分支比比率、横截面比率）
+与本文件共享一些惯例但有不同要求。当有专门惯例文件时应使用。
 
-If the analysis uses a binned likelihood fit to a discriminant shape, the
-`unfolding.md` or search conventions apply instead.
+如果分析使用对判别形状的 binned 似然拟合，则应用
+`unfolding.md` 或搜索惯例。
 
 ---
 
-## Standard configuration
+## 标准配置
 
-- **MC pseudo-data for Phase 4a.** The expected result must be computed on
-  MC-generated pseudo-data counts, not on real data. Generate counts from
-  MC truth parameters using the extraction formula (e.g., for R_b:
-  N_t = 2 * N_had * [eps_b * R_b + eps_nonb * (1 - R_b)]). Optionally
-  Poisson-fluctuate to assess statistical reach.
-- **Fixed random seed.** All pseudo-data generation and 10% subsample
-  selection use documented fixed seeds for reproducibility.
-- **Per-subperiod granularity.** When multiple data-taking periods exist,
-  track the result per period as a standard cross-check.
-- **Counting vs. likelihood extraction.** Pure counting (closed-form
-  formula applied to yields) is appropriate when the extraction formula is
-  simple and the systematic treatment is transparent. Likelihood extraction
-  (fitting a model to binned or unbinned data) is preferred when: multiple
-  parameters are extracted simultaneously, nuisance parameters need profiling,
-  or correlations between inputs are complex. Document the choice and justify.
-- **Uncertainty propagation.** For counting extractions with few inputs,
-  analytical error propagation (partial derivatives) is standard. For
-  extractions with many correlated inputs or non-linear formulas, toy-based
-  propagation (Poisson-fluctuate inputs, repeat extraction, take RMS) is
-  more robust. Report which method is used and, if analytical, verify
-  against toys for at least the dominant sources.
-- **Efficiency binning.** Efficiency corrections must be derived in bins
-  fine enough to capture kinematic dependence but coarse enough for adequate
-  statistics per bin. As a rule of thumb, each efficiency bin should contain
-  at least ~100 MC events; below this, statistical noise in the correction
-  dominates. Document the binning choice and its motivation.
-- **Data-derived calibration (scale factors).** When the extraction depends
-  on MC-derived efficiencies (e.g., tagging efficiency), derive data/MC
-  scale factors from a control sample using tag-and-probe or similar
-  methods. Apply these scale factors to the MC before extraction. If
-  data-derived calibration is not feasible, assign the full data/MC
-  difference as a systematic — but document why calibration was not done.
-  Relying on uncalibrated MC efficiencies without justification is
-  Category A.
+- **第 4a 阶段的 MC 伪数据。** 预期结果必须在 MC 生成的伪数据计数上计算，
+  而非真实数据。从 MC 真实参数使用提取公式生成计数
+  （例如，对于 R_b：N_t = 2 * N_had * [eps_b * R_b + eps_nonb * (1 - R_b)]）。
+  可选地 Poisson 波动以评估统计灵敏度。
+- **固定随机种子。** 所有伪数据生成和 10% 子样本选择使用
+  记录的可重现固定种子。
+- **每个子周期粒度。** 当存在多个数据采集期时，
+  将结果按每个周期跟踪作为标准交叉检查。
+- **计数 vs. 似然提取。** 纯计数（应用于产量的闭式公式）
+  适用于提取公式简单且系统处理透明的情况。
+  似然提取（对 binned 或 unbinned 数据拟合模型）在以下情况更优：
+  同时提取多个参数、需要 profiling 杂散参数、或输入之间的相关性复杂。
+  记录选择并给出理由。
+- **不确定性传播。** 对于输入较少的计数提取，
+  解析误差传播（偏导数）是标准方法。
+  对于输入较多或公式非线性的提取，
+  基于 toy 的传播（Poisson 波动输入、重复提取、取 RMS）更稳健。
+  报告使用的方法，如果是解析方法，至少对主导来源用 toy 验证。
+- **效率 binning。** 效率修正必须在足够精细以捕获运动学依赖
+  但足够粗糙以在每个 bin 有足够统计量的 bin 中派生。
+  作为一个经验法则，每个效率 bin 应包含至少约 100 个 MC 事件；
+  低于此，修正中的统计噪声占主导。记录 binning 选择及其动机。
+- **数据派生校准（比例因子）。** 当提取依赖于 MC 派生的效率时
+  （例如标签效率），使用标签-探测或类似方法从控制样本
+  派生数据/MC 比例因子。在提取之前将这些比例因子应用于 MC。
+  如果数据派生校准不可行，将完整的 data/MC 差异分配为系统不确定性——
+  但记录为什么没有进行校准。
+  没有理由地依赖未校准的 MC 效率是 A 类。
 
-  **Calibration independence is mandatory.** Each calibration must come
-  from an observable that is independent of the primary result. For
-  example, tagging efficiency can be calibrated from the d0 resolution
-  (measured in a lifetime-independent way), or from a tag-and-probe
-  method on a known sample. Deriving the correction by assuming the
-  primary result equals a reference value (back-substitution) is a
-  diagnostic, not a calibration — see `methodology/06-review.md` §6.8
-  Tier 2 for the full independence classification. When a parameter
-  cannot be independently calibrated, use the MC value with an inflated
-  systematic covering the data-implied range.
+  **校准独立性是强制性的。** 每个校准必须来自独立于主要结果的可观测。
+  例如，标签效率可以从 d0 分辨率（以不依赖寿命的方式测量）
+  或从已知样本的标签-探测方法校准。
+  通过假设主要结果等于参考值来派生修正（回代）是一个诊断，
+  不是校准——见 `methodology/06-review.md` §6.8 第二层了解完整的独立性分类。
+  当参数无法独立校准时，使用 MC 值并膨胀覆盖数据暗示范围的系统不确定性。
 
 ---
 
-## Required systematic sources
+## 必需的系統不确定性来源
 
-### Efficiency modeling
+### 效率建模
 
-| Source | What to vary | Rationale |
+| 来源 | 变化内容 | 理由 |
 |--------|-------------|-----------|
-| Tag/selection efficiency | Vary efficiency corrections within their uncertainties | The extracted quantity depends directly on efficiency estimates |
-| Efficiency correlation | Evaluate hemisphere or object correlation effects | Double-tag methods assume independence; violations bias the result |
-| MC efficiency model | Compare efficiencies from alternative MC generators | Generator-dependent fragmentation affects tagging efficiency |
+| 标签/选择效率 | 在其不确定性内变化效率修正 | 提取的量直接依赖于效率估计 |
+| 效率相关性 | 评估半球星或对象相关性效应 | 双标签方法假设独立性；违反会使结果偏置 |
+| MC 效率模型 | 比较来自替代 MC 生成器的效率 | 生成器依赖的强子化影响标签效率 |
 
-### Background contamination
+### 背景污染
 
-| Source | What to vary | Rationale |
+| 来源 | 变化内容 | 理由 |
 |--------|-------------|-----------|
-| Non-signal contamination | Vary background fractions within estimated uncertainties | Residual backgrounds in the tagged sample bias the yield |
-| Background composition | Use alternative models for background mixture | The relative contribution of different backgrounds affects the correction |
+| 非信号污染 | 在估计的不确定性内变化背景分数 | 标签样本中的残余背景使产量偏置 |
+| 背景组成 | 使用替代模型处理背景混合物 | 不同背景的相对贡献影响修正 |
 
-### MC model dependence
+### MC 模型依赖
 
-| Source | What to vary | Rationale |
+| 来源 | 变化内容 | 理由 |
 |--------|-------------|-----------|
-| Hadronization model | Compare generators with different fragmentation (string vs. cluster) | Fragmentation model affects both efficiencies and acceptance |
-| Physics parameters | Vary heavy-quark mass, fragmentation function parameters | Input physics parameters propagate to the extracted quantity |
+| 强子化模型 | 比较具有不同碎裂的生成器（string vs. cluster） | 强子化模型影响效率和接受度 |
+| 物理参数 | 变化重夸克质量、碎裂函数参数 | 输入物理参数传播到提取的量 |
 
-### Sample composition
+### 样本组成
 
-| Source | What to vary | Rationale |
+| 来源 | 变化内容 | 理由 |
 |--------|-------------|-----------|
-| Flavour composition | Vary assumed non-signal flavour fractions | Extraction formulas depend on the composition of the inclusive sample |
-| Production fractions | Vary assumed production ratios if used as inputs | Any external input contributes its uncertainty |
+| 味道组成 | 变化假设的非信号味道分数 | 提取公式依赖于包容样本的组成 |
+| 生产分数 | 如果用作输入则变化假设的生产比率 | 任何外部输入贡献其不确定性 |
 
 ---
 
-## Required validation checks
+## 必需的验证检查
 
-1. **Independent closure test (Category A if fails).** Apply the full
-   extraction procedure to a statistically independent MC sample (not the
-   sample used to derive efficiencies or corrections). Extract the quantity
-   and compare to MC truth. The pull (extracted value minus truth, divided
-   by the method's uncertainty) must be < 2 sigma. Failure indicates a bias
-   in the method.
+1. **独立闭合测试（失败为 A 类）。** 将完整提取程序应用于
+   统计独立的 MC 样本（不是用于派生效率或修正的样本）。
+   提取量并与 MC 真实值比较。
+   拉动（提取值减真实值，除以方法的不确定性）必须 < 2 sigma。
+   失败表示方法存在偏置。
 
-2. **Parameter sensitivity table.** For each MC-derived input parameter,
-   compute |dResult/dParam| * sigma_param. Flag any parameter contributing
-   more than 5x the data statistical uncertainty — these are the dominant
-   systematics and require careful evaluation.
+2. **参数灵敏度表。** 对于每个 MC 派生的输入参数，
+   计算 |dResult/dParam| * sigma_param。
+   标记任何贡献超过数据统计不确定性 5 倍的参数——
+   这些是主要系统不确定性，需要仔细评估。
 
-3. **Operating point stability (Category A if fails).** Scan the extracted
-   result vs. the primary selection variable (e.g., the classifier working
-   point or the cut threshold) over a range spanning at least 2x the
-   optimized region. The result must be flat within uncertainties — a
-   dramatic variation indicates the measurement is not robust and the
-   operating point is not in a stable plateau. This is a physics red flag,
-   not just a systematic: it means the result depends critically on an
-   arbitrary choice. Investigate before proceeding.
+3. **工作点稳定性（失败为 A 类）。** 在至少 2 倍优化区域
+   的范围内，扫描提取结果 vs. 主选择变量（例如分类器工作点
+   或切割阈值）。结果必须在不确定性内平坦——
+   剧烈变化表示测量不稳定且工作点不在稳定平台上。
+   这是物理红旗，不仅仅是系统不确定性：这意味着结果关键性地依赖于
+   一个任意选择。在继续之前调查。
 
-   **The stability scan must include fit quality.** Report chi2/ndf (or
-   equivalent GoF metric) at each scan point alongside the extracted
-   value. A configuration that produces a small statistical uncertainty
-   but poor GoF (chi2/ndf > 3) is not a stable operating point — it
-   indicates the model does not describe the data at that configuration.
-   When selecting among multiple configurations (e.g., kappa values,
-   binning choices), the selection criterion must balance precision and
-   GoF. If the minimum-variance configuration has poor GoF while other
-   configurations have acceptable GoF, the latter should be preferred
-   unless the GoF failure is understood and demonstrated not to bias the
-   result.
+   **稳定性扫描必须包括拟合质量。** 在每个扫描点报告 chi2/ndf
+   （或等效拟合优度指标）以及提取值。
+   产生小统计不确定性但拟合优度差（chi2/ndf > 3）的配置
+   不是稳定的工作点——表示模型在该配置下不能描述数据。
+   在选择多个配置时（例如 kappa 值、binning 选择），
+   选择标准必须平衡精度和拟合优度。
+   如果最小方差配置拟合优度差而其他配置拟合优度可接受，
+   应优先选择后者——除非拟合优度失败被理解且证明不会偏置结果。
 
-4. **Per-subperiod consistency.** Extract the result independently for each
-   data-taking period. Compute chi2/ndof across periods. A chi2/ndof >> 1
-   indicates time-dependent effects (detector aging, calibration drift) not
-   captured by the MC model.
+4. **每个子周期一致性。** 独立地为每个数据采集期提取结果。
+   计算跨期的 chi2/ndof。chi2/ndof >> 1 表示
+   MC 模型未捕获的与时间相关的效应（探测器老化、校准漂移）。
 
-5. **10% diagnostic sensitivity (Phase 4b).** The 10% data validation must
-   include at least one diagnostic genuinely sensitive to data/MC
-   differences — not just a comparison of the extracted quantity (which is
-   dominated by correlated systematics and insensitive to subsample size).
-   Required: data-derived tag rates or double-tag fractions compared to MC,
-   and self-calibrated parameter comparison between 10% data and MC.
+5. **10% 诊断灵敏度（第 4b 阶段）。** 10% 数据验证必须包括
+   至少一个真正对 data/MC 差异敏感的诊断——
+   不仅仅是提取量的比较（这由相关系统不确定性主导且对子样本大小不敏感）。
+   要求：数据派生的标签率或双标签分数与 MC 比较，
+   以及 10% 数据和 MC 之间的自校准参数比较。
 
 ---
 
-## Pitfalls
+## 陷阱
 
-- **Running on real data in Phase 4a.** The entire point of the 4a → 4b →
-  4c staged validation is that 4a uses MC-only pseudo-data. Computing the
-  extraction on real data counts in 4a makes 4a and 4c identical and
-  defeats the staged validation protocol.
+- **在第 4a 阶段运行真实数据。** 4a → 4b → 4c 分阶段验证的整个重点是
+  4a 使用 MC -only 伪数据。在 4a 中对真实数据计数计算提取
+  使 4a 和 4c 相同并破坏了分阶段验证协议。
 
-- **Insensitive 10% test.** Comparing only the final extracted quantity on
-  10% data vs. MC tells you almost nothing — the statistical uncertainty
-  dominates and hides real data/MC differences. The 10% test must include
-  intermediate diagnostics (tag rates, efficiency comparisons, per-period
-  results) that are sensitive at the 10% statistics level.
+- **不敏感的 10% 测试。** 仅比较 10% 数据与 MC 的最终提取量
+  几乎不告诉你任何事情——统计不确定性占主导并隐藏真实的 data/MC 差异。
+  10% 测试必须包括在 10% 统计水平上敏感的中间诊断
+  （标签率、效率比较、每期结果）。
 
-- **Missing independent MC for closure.** The closure test must use an MC
-  sample statistically independent from the one used to derive corrections
-  and efficiencies. Using the same sample tests self-consistency, not the
-  method's validity. If only one MC sample is available, split it (using a
-  documented fixed seed) into derivation and validation halves. **A
-  self-consistent extraction (deriving efficiencies and counting yields
-  from the same sample) always recovers the correct answer by
-  construction — this is an algebra check, not a closure test.** If a
-  closure test produces pull = 0.00 at every operating point, this is
-  a red flag that it is self-consistent rather than independent.
-  Investigate before proceeding.
+- **缺少用于闭合的独立 MC。** 闭合测试必须使用与用于派生修正和效率
+  的样本统计独立的 MC 样本。
+  使用相同样本测试自洽性，而非方法的有效性。
+  如果只有一个 MC 样本可用，将其拆分（使用记录的固定种子）
+  为派生和验证两半。
+  **自洽提取（从相同样本派生效率和计数产量）总是按结构正确恢复答案——
+  这是代数检查，不是闭合测试。**
+  如果闭合测试在每个工作点产生拉动 = 0.00，这是它是自洽的
+  而非独立的红旗。在继续之前调查。
 
-- **Assuming hemisphere independence.** Double-tag methods often assume that
-  tagging in one hemisphere is independent of the other. QCD correlations
-  (gluon splitting, color reconnection) violate this. Evaluate the
-  correlation coefficient from MC and propagate its uncertainty.
+- **假设半球星独立性。** 双标签方法通常假设一个半球星中的标签
+  与另一个无关。QCD 相关性（胶子分裂、颜色重连）违反这一点。
+  从 MC 评估相关系数并传播其不确定性。
 
-- **MVA-induced hemisphere correlations.** When using an MVA (BDT, NN)
-  for hemisphere tagging in a double-tag analysis, classifier inputs
-  that are correlated with event-level properties (total multiplicity,
-  event shapes, or hemisphere quantities like mass that are coupled
-  across hemispheres) inflate the hemisphere correlation factors C_q.
-  Check C_q at the working point: values far from 1.0 (C_b < 0.8 or
-  C_b > 1.3) indicate the classifier introduces correlations beyond
-  the QCD effects. Identify which inputs cause the correlation and
-  consider removing them — the loss in AUC may be small while the
-  gain in C_b stability is large. The self-calibrating advantage of
-  the double-tag method relies on C_b ~ 1; large corrections amplify
-  the systematic uncertainty on C_b.
+- **MVA 引起的半球星相关性。** 当在双标签分析中使用 MVA（BDT、NN）
+  进行半球星标签时，与事件级属性相关的分类器输入
+  （总多重数、事件形状、或像质量这样跨半球星耦合的半球星量）
+  会膨胀半球星相关系数 C_q。
+  在工作点检查 C_q：远离 1.0 的值（C_b < 0.8 或 C_b > 1.3）
+  表示分类器引入了超出 QCD 效应的相关性。
+   识别哪些输入导致相关性并考虑移除它们——
+  AUC 损失可能很小而 C_b 稳定性增益很大。
+  双标签方法的自校准优势依赖于 C_b ~ 1；
+  大修正放大 C_b 上的系统不确定性。
 
-- **MVA inputs correlated with the discriminant.** Every MVA input is
-  correlated with the classifier output (the discriminant) — that is
-  why it is an input. If the input is poorly modelled in MC (data/MC
-  chi^2/ndf > 5), the discriminant distribution will differ between data
-  and MC, and the efficiency at a given cut will not transfer. This
-  failure mode is invisible to MC closure tests (which use only MC).
-  The input variable quality gate (§3, Phase 3) exists to catch this
-  before training. Inputs that are strong discriminators but poorly
-  modelled should be calibrated (reweighted) or discarded — see §7.5
-  for the required before/after verification.
+- **与判别量相关的 MVA 输入。** 每个 MVA 输入都与分类器输出（判别量）相关
+  （这就是为什么它是输入）。如果输入在 MC 中建模不佳
+  （data/MC chi^2/ndf > 5），判别量分布在数据和 MC 之间将会不同，
+  给定切割下的效率将不会传递。此失败模式对 MC 闭合测试不可见
+  （仅使用 MC）。输入变量质量门（§3，第 3 阶段）存在
+  以在训练前捕获此问题。强判别力但建模不佳的输入应被校准（重加权）或丢弃——
+  见 §7.5 了解所需的前后验证。
 
-- **Neglecting non-primary flavours.** Extraction formulas typically include
-  terms for non-signal flavours (e.g., charm and light quark contributions
-  in an R_b measurement). Setting these to nominal MC values without
-  uncertainty propagation underestimates the systematic error.
+- **忽视非主要味道。** 提取公式通常包括非信号味道的项
+  （例如，R_b 测量中的粲夸克和轻夸克贡献）。
+  将这些设置为标称 MC 值而不传播不确定性会低估系统误差。
 
-- **Circular luminosity derivation is Category A when published
-  luminosities exist.** When the analysis derives luminosities from
-  the data using theoretical cross-sections (L = N / (epsilon *
-  sigma_theory)), the lineshape or rate fit recovers the input
-  parameters by construction — chi^2 = 0 algebraically, and ALL
-  fitted parameters (not just the normalization) equal the theory
-  input. This is not a measurement; it is an identity.
+- **循环亮度派生是 A 类当已发布的亮度存在时。** 当分析使用理论横截面
+  从数据派生亮度时（L = N / (epsilon * sigma_theory)），
+  线条形状或速率拟合按结构恢复输入参数——
+  chi^2 代数地为 0，所有拟合参数（不仅仅是归一化）
+  都等于理论输入。这不是测量；这是恒等式。
 
-  If published luminosity values exist for the dataset — from a
-  dedicated luminometer (SICAL, LCAL, or equivalent), from a cited
-  paper's data table, or from HEPData — they MUST be used.
-  Acknowledging the circularity and reframing as a "self-consistency
-  check" is necessary but NOT SUFFICIENT when published values are
-  available. The executor must exhaust all options for obtaining
-  independent luminosity before falling back to derivation:
-  (a) search the cited reference paper for per-energy-point luminosity
-  tables, (b) check HEPData for the published dataset, (c) check
-  the LEP EWWG combination inputs. Only after demonstrating that
-  no published per-point luminosities exist for this specific dataset
-  may luminosity be derived from event counts — and in that case
-  the results section must use the heading "Self-consistency check"
-  and the abstract must not present the fitted values as measurements.
+  如果已发布的数据集存在已发布的亮度值——来自专用亮度计
+  （SICAL、LCAL 或等效物）、来自引用论文的数据表、
+  或来自 HEPData——必须使用它们。
+  承认循环性并重新框架为"自洽性检查"是必要的，
+  但当已发布的值可用时不是充分的。
+  执行器在回退到派生之前必须穷尽所有获取独立亮度的选项：
+  (a) 在引用的参考论文中搜索每个能量点的亮度表，
+  (b) 在 HEPData 中检查已发布数据集，
+  (c) 检查 LEP EWWG 组合输入。
+  仅在证明此特定数据集没有已发布的每点亮度后，
+  才可以从事件计数派生亮度——并且在那种情况下，
+  结果部分必须使用标题"自洽性检查"，
+  摘要不得将拟合值呈现为测量。
 
-  Deriving luminosity from data when a luminosity table exists in a
-  paper cited by the strategy is Category A — it is a silent violation
-  of a binding commitment, not a legitimate methodology choice.
-- **Inflated uncertainties from MC-evaluated systematics.** When a
-  systematic is evaluated by scanning a parameter (e.g., kappa, binning
-  choice, alternative method) on MC pseudo-data and then applied to the
-  full data result, verify that the data-evaluated spread is consistent
-  with the MC spread. If the data spread is significantly smaller (>2x),
-  the MC evaluation may be inflated — the MC configuration space may
-  include unphysical or irrelevant variations that the data naturally
-  constrains. Use the data evaluation as the primary systematic, with
-  the MC evaluation as an upper bound only if the data scan has too few
-  points to be reliable. Inflated systematics are not "conservative" —
-  they obscure the measurement's true sensitivity and make validation
-  checks (pull < 2σ) meaningless. A measurement where the dominant
-  systematic is 3x larger than necessary is not a measurement of the
-  observable — it's a measurement of the systematic evaluation procedure.
-- **Correlated uncertainties in combinations.** When combining results
-  from multiple observables, methods, or subsamples, identify which
-  systematic sources are shared (e.g., renormalization scale variation
-  affects all observables identically; generator choice affects all
-  channels). Shared sources must enter the combination as 100%
-  correlated — not added in quadrature as if independent. Treating
-  a dominant correlated systematic as uncorrelated can reduce the
-  combined uncertainty by a factor of sqrt(N_observables), which is
-  fictitious. Document the correlation assumption for each source
-  in the combination formula.
+  当论文引用的数据表中存在亮度表时从数据派生亮度是 A 类——
+  这是对绑定承诺的静默违反，不是合法的方法论选择。
+- **来自 MC 评估系统不确定性的膨胀不确定性。** 当系统不确定性通过
+  在 MC 伪数据上扫描参数（例如 kappa、binning 选择、替代方法）
+  然后应用于完整数据结果来评估时，
+  验证数据评估的离散度与 MC 离散度一致。
+  如果数据离散度明显较小（>2x），MC 评估可能是膨胀的——
+  MC 配置空间可能包含数据自然约束的 非物理或无关的变化。
+  使用数据评估作为主要系统不确定性，
+  仅当数据扫描点太少不可靠时，才将 MC 评估作为上限。
+  膨胀的系统不确定性不是"保守"的——
+  它们掩盖了测量的真实灵敏度并使验证检查（拉动 < 2σ）变得无意义。
+  如果主要系统不确定性比必要的大 3 倍，这不是对可观测量的测量——
+  这是对系统不确定性评估程序的测量。
+- **组合中的相关不确定性。** 当组合来自多个可观测量、方法或子样本的结果时，
+  识别哪些系统不确定性来源是共享的（例如，重整化标度变化
+  相同地影响所有可观测量；生成器选择影响所有通道）。
+  共享来源必须作为 100% 相关进入组合——
+  而不是像独立来源一样二次相加。
+  将主要相关系统不确定性视为不相关可能将组合不确定性
+  减少 sqrt(N_observables) 的因子，这是虚构的。
+  在组合公式中记录每个来源的相关性假设。
 
 ---
 
-## References
+## 参考文献
 
-- LEP/SLD EWWG combination: "Precision electroweak measurements on the Z
-  resonance" (Phys. Rept. 427, 257, 2006). INSPIRE: ALEPH:2005ab.
-  Defines the standard methodology for heavy-flavour extraction at the Z.
-- ALEPH R_b measurement: "A measurement of R_b using a lifetime-mass tag"
-  (Phys. Lett. B401, 163, 1997). INSPIRE: Barate:1997ha. Reference for
-  double-tag counting with hemisphere correlations.
-- DELPHI R_b/R_c: DELPHI double-tag measurements of R_b and R_c — multiple
-  papers across 1995-2000. Use `search_lep_corpus` with query "DELPHI R_b
-  double tag" to retrieve specific papers and their systematic programs.
-- SLD R_b: "A measurement of R_b using a vertex mass tag" (Phys. Rev. Lett.
-  80, 660, 1998). INSPIRE: Abe:1997sb. Reference for high-purity
-  single/double tag methods with self-calibrating efficiencies.
-- PDG review: "Electroweak model and constraints on new physics" in the
-  Review of Particle Physics. Current world averages for R_b, R_c, and
-  correlation matrices between electroweak observables.
+- LEP/SLD EWWG 组合："Z 共振上的精确电弱测量"
+  (Phys. Rept. 427, 257, 2006). INSPIRE: ALEPH:2005ab.
+  定义了 Z 处重味提取的标准方法论。
+- ALEPH R_b 测量："使用寿命-质量标签测量 R_b"
+  (Phys. Lett. B401, 163, 1997). INSPIRE: Barate:1997ha.
+  双标签计数的参考，带半球星相关性。
+- DELPHI R_b/R_c：DELPHI R_b 和 R_c 的双标签测量——1995-2000 年的多篇论文。
+  使用 `search_lep_corpus` 查询"DELPHI R_b double tag"以检索特定论文
+  及其系统不确定性计划。
+- SLD R_b："使用顶点质量标签测量 R_b" (Phys. Rev. Lett. 80, 660, 1998).
+  INSPIRE: Abe:1997sb. 高纯度单/双标签方法与自校准效率的参考。
+- PDG 综述："电弱模型和新物理约束"《粒子物理学综述》。
+  R_b、R_c 和电弱可观测量之间相关性矩阵的当前世界平均值。

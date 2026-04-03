@@ -1,53 +1,43 @@
-## Appendix B: Minimal Artifact Checklist
+## 附录 B：最小工件检查清单
 
-### Per-phase artifacts
+### 每阶段工件
 
-| Phase | Artifact file | Must contain |
+| 阶段 | 工件文件 | 必须包含 |
 |-------|---------------|-------------|
-| Strategy | `STRATEGY.md` | Signal/background enumeration, selection approach, blinding plan, systematics categories, literature citations, reference analysis systematic table |
-| Exploration | `EXPLORATION.md` | Sample inventory, data quality assessment, variable ranking, preselection cutflow, data/MC comparisons |
-| Processing | `SELECTION.md` | Selection definition, region definitions, background estimates, closure tests, per-cut distributions |
-| 4a: Expected | `INFERENCE_EXPECTED.md` | Systematic table with per-source detail, fit model or correction procedure, expected results, validation tests, systematic completeness table vs references, covariance matrix |
-| 4b: 10% validation | `INFERENCE_PARTIAL.md` + `ANALYSIS_NOTE_4b_v1.md` | 10% observed results, post-fit diagnostics, GoF, draft analysis note with full structure |
-| 4c: Full data | `INFERENCE_OBSERVED.md` | Full observed results, post-fit diagnostics, anomaly assessment, comparison to expected |
-| Documentation | `ANALYSIS_NOTE_5_v{final}.md` + `results/` | Complete analysis note with all sections, figures, LaTeX math, machine-readable results |
+| Strategy | `STRATEGY.md` | 信号/背景枚举、选择方法、盲化计划、系统类别分类、文献引用、参考分析系统表 |
+| Exploration | `EXPLORATION.md` | 样本清单、数据质量评估、变量排名、预选剪流、数据/MC 比较 |
+| Processing | `SELECTION.md` | 选择定义、区定义、背景估计、闭包测试、逐剪分布 |
+| 4a: Expected | `INFERENCE_EXPECTED.md` | 带逐源详情的系统表、拟合模型或修正程序、预期结果、验证测试、与参考的系统完整性表、协方差矩阵 |
+| 4b: 10% validation | `INFERENCE_PARTIAL.md` + `ANALYSIS_NOTE_4b_v1.md` | 10% 观测结果、拟合后诊断、GoF、带完整结构的草案分析备忘录 |
+| 4c: Full data | `INFERENCE_OBSERVED.md` | 完整观测结果、拟合后诊断、异常评估、与预期比较 |
+| Documentation | `ANALYSIS_NOTE_5_v{final}.md` + `results/` | 完整分析备忘录及所有章节、图、LaTeX 数学、机器可读结果 |
 
-### Analysis note completeness checklist
+### 分析备忘录完整性检查清单
 
-The Phase 5 analysis note must satisfy ALL of these. Each is a Category A
-review finding if absent:
+阶段 5 分析备忘录必须满足所有这些。每一项缺失都是 A 类审阅发现：
 
-- [ ] LaTeX math delimiters used throughout (`$...$`, not plain text)
-- [ ] One subsection per systematic source (not just a summary table)
-- [ ] One subsection per cross-check (not just a mention)
-- [ ] Per-cut event selection with individual cut distributions and efficiencies
-- [ ] MVA diagnostics in AN when a classifier is used (ROC, score distributions,
-  feature importance, data/MC on classifier output)
-- [ ] Data/MC comparison for every selection variable (grouped in appendix grids)
-- [ ] Fit diagnostic plots (NP pulls, GoF, post-fit data/model comparisons)
-- [ ] Full covariance matrix (statistical + systematic) in appendix
-- [ ] Machine-readable `results/` directory with spectrum, covariance, parameters
-- [ ] Comparison to published data with quantitative metric (not just "consistent")
-- [ ] `pixi.toml` has an `all` task reproducing the full chain
-- [ ] Experiment log is non-empty
-- [ ] All intermediate phase artifacts exist on disk
-- [ ] **No empty sections:** every heading has >=1 paragraph of prose before
-  any figure or table. A bare heading followed by only a figure reference
-  produces an empty-looking section in the rendered PDF.
-- [ ] **Numerical self-consistency:** every per-section systematic table
-  matches the summary systematic table. Every derived quantity matches
-  the calculation from its inputs. Every number quoted in prose matches
-  the corresponding table entry. Cross-check against `results/*.json`.
-  The most common failure: a fix cycle updates the summary table but
-  leaves stale values in per-section tables, discussion paragraphs,
-  derived-quantity calculations, or appendix completeness tables.
+- [ ] 整个文档使用 LaTeX 数学分隔符（`$...$`，不是纯文本）
+- [ ] 每个系统源一个子章节（不仅仅是汇总表）
+- [ ] 每个交叉检查一个子章节（不仅仅是提及）
+- [ ] 带单个剪分布和效率的逐剪事件选择
+- [ ] 使用分类器时 AN 中有 MVA 诊断（ROC、分数分布、特征重要性、数据/MC 在分类器输出上）
+- [ ] 每个选择变量的数据/MC 比较（分组在附录网格中）
+- [ ] 拟合诊断图（NP pull、GoF、拟合后数据/模型比较）
+- [ ] 附录中的完整协方差矩阵（统计 + 系统）
+- [ ] 带光谱、协方差、参数的机器可读 `results/` 目录
+- [ ] 与已发布数据的比较及定量指标（不仅仅是"一致"）
+- [ ] `pixi.toml` 有 `all` 任务重现完整链
+- [ ] 实验日志非空
+- [ ] 所有中间阶段工件存在于磁盘上
+- [ ] **没有空章节：** 每个标题在图或表之前至少有 1 段正文。裸标题后仅跟图形引用会在渲染的 PDF 中产生空外观的章节。
+- [ ] **数字自洽性：** 每个章节的系统表与汇总系统表匹配。每个派生量与从其输入的计算匹配。正文中引用的每个数字与相应表条目匹配。交叉检查 `results/*.json`。最常见的失败：修复周期更新了汇总表但留下了逐节表、正文段落、派生量计算或附录完整性表中的过时值。
 
-### Experiment log minimum content
+### 实验日志最低内容
 
-The experiment log must contain entries for at least:
-- [ ] Data format discovery (branches, trees, event counts)
-- [ ] Key parameter choices and their reasoning
-- [ ] Failed approaches and why they were abandoned
-- [ ] Any bugs encountered and how they were resolved
+实验日志必须至少包含以下条目：
+- [ ] 数据格式发现（分支、树、事件计数）
+- [ ] 关键参数选择及其理由
+- [ ] 失败的方法及为何放弃
+- [ ] 遇到的任何错误及如何解决
 
 ---

@@ -1,152 +1,115 @@
-# Phase 3: Processing
+# 阶段 3：处理
 
-> Read `methodology/03-phases.md` → "Phase 3" for full requirements.
-> Read `methodology/appendix-plotting.md` for figure standards.
+> 有关完整要求，请阅读 `methodology/03-phases.md` → "Phase 3"。
+> 有关图形标准，请阅读 `methodology/appendix-plotting.md`。
 
-You are implementing the analysis approach defined in the Phase 1 strategy
-for a **{{analysis_type}}** analysis. Read the strategy first — it determines
-what this phase must deliver.
+你正在实现阶段 1 战略定义的分析方法，用于 **{{analysis_type}}** 分析。首先阅读战略——它决定此阶段必须交付什么。
 
-**Start in plan mode.** Before writing any code, produce a plan: what scripts
-you will write, what selection you will implement, what figures you will
-produce, what the artifact structure will be. Execute after the plan is set.
+**从计划模式开始。** 在编写任何代码之前，产生一个计划：将编写什么脚本、将实施什么选择、将产生什么图、工件结构将是什么。计划设定后执行。
 
-## Output artifact
+## 输出工件
 
-`outputs/SELECTION.md` — final object definitions, event selection with
-optimization, cutflow table, and technique-specific deliverables.
+`outputs/SELECTION.md` — 最终对象定义、带优化的的事件选择、剪流表和技术特定交付物。
 
-## Applicable conventions
+## 适用约定
 
-Read the Phase 1 `STRATEGY.md` to identify the selected technique, then
-open the corresponding convention file and implement every required step:
+阅读阶段 1 `STRATEGY.md` 以识别所选技术，然后打开相应的约定文件并实施每个要求的步骤：
 
 {{conventions_files}}
 
-Convention requirements (e.g., input validation before response matrix
-construction, required validation checks) are **hard requirements** —
-omissions are Category A at review.
+约定要求（例如，响应矩阵构建前的输入验证、要求的验证检查）是**硬要求**——
+遗漏在审阅中是 A 类问题。
 
-## Correction infrastructure gate (measurements)
+## 修正基础设施门（测量）
 
-**BEFORE computing correction factors or building the response matrix:**
-1. Produce data/MC comparison plots for ALL variables entering the
-   observable calculation. This is a hard gate — do not proceed without
-   these plots.
-2. Compute the response matrix on a small MC subset (~10K events) and
-   report the diagonal fraction. If < 50%, reassess the binning/method
-   before building the full chain.
+**在计算修正因子或构建响应矩阵之前：**
+1. 为进入可观测量计算的所有变量生成数据/MC 比较图。这是一个硬门——没有这些图不要继续。
+2. 在小 MC 子集（约 10K 事件）上计算响应矩阵并报告对角线分数。如果 < 50%，在构建完整链之前重新评估 binning/方法。
 
-**If ANY validation test fails (closure, stress, alternative method):**
-You MUST attempt at least 3 independent remediation approaches BEFORE
-writing the artifact. Read how published analyses of the same observable
-handled the correction — if they succeeded with a method you haven't
-tried, try it. Documenting a failure without remediation attempts is
-Category A at review.
+**如果任何验证测试失败（闭包、压力、替代方法）：**
+你必须在编写工件之前尝试至少 3 种独立的补救方法。阅读相同可观测量的已发布分析如何处理修正——如果他们用你尚未尝试的方法成功了，就尝试。记录失败而不补救尝试是审阅中的 A 类问题。
 
-## Methodology references
+## 方法论参考
 
-- Phase requirements: `methodology/03-phases.md` → Phase 3
-- Technique-specific requirements: `methodology/03-phases.md` → Phase 3 "Correction infrastructure" / "Background estimation" subsections
-- Review protocol: `methodology/06-review.md` → §6.2 (1-bot), §6.4
-- Plotting: `methodology/appendix-plotting.md`
-- Coding: `methodology/11-coding.md`
+- 阶段要求：`methodology/03-phases.md` → Phase 3
+- 技术特定要求：`methodology/03-phases.md` → Phase 3 "Correction infrastructure" / "Background estimation" 小节
+- 审阅协议：`methodology/06-review.md` → §6.2 (1-bot), §6.4
+- 绘图：`methodology/appendix-plotting.md`
+- 编码：`methodology/11-coding.md`
 
-## RAG queries (mandatory)
+## RAG 查询（必填）
 
-Query the experiment corpus for:
-1. Published selection criteria for similar analyses
-2. Known correction factors or efficiency maps
-3. Background estimation techniques used in reference analyses
+查询实验语料库：
+1. 相似分析的已发布选择标准
+2. 已知修正因子或效率图
+3. 参考分析中使用的背景估计技术
 
-Cite sources in the artifact.
+在工件中引用来源。
 
-## Selection approach comparison (mandatory)
+## 选择方法比较（强制）
 
-Phase 3 must try at least two selection approaches before choosing one.
-See `methodology/03-phases.md` → Phase 3 "Selection" for full requirements.
+阶段 3 在选择一种方法之前必须尝试至少两种选择方法。
+参见 `methodology/03-phases.md` → Phase 3 "Selection" 了解完整要求。
 
-- [ ] Identify approaches from Phase 1 exploration plan
-- [ ] Implement each to the point where a common figure of merit can be evaluated
-- [ ] Report comparison in artifact with figure of merit for each
-- [ ] Select final approach based on evidence and document rationale
+- [ ] 从阶段 1 探索计划识别方法
+- [ ] 实施每个方法到可以评估共同优值图的地步
+- [ ] 在工件中报告每个方法的优值图比较
+- [ ] 基于证据选择最终方法并记录理由
 
-If selected approach is MVA:
+如果选择的方法是 MVA：
 
-- [ ] Sub-delegate MVA training to a sub-agent (see §3a.5)
-- [ ] Train primary classifier (BDT or NN)
-- [ ] Train >=1 alternative architecture (NN if BDT, vice versa)
-- [ ] Try multiclass if >2 physics classes (e.g., b/c/light)
-- [ ] Produce validation plots: ROC, score distributions (train/test overlaid), feature importance
-- [ ] Check data/MC agreement on classifier output — investigate before accepting systematic
-- [ ] Optimize working point with figure of merit
-- [ ] Save trained model, hyperparameters, split seed, validation plots as artifacts
+- [ ] 将 MVA 训练子委托给子智能体（见 §3a.5）
+- [ ] 训练主要分类器（BDT 或 NN）
+- [ ] 训练 >=1 个替代架构（如果是 BDT 则 NN，反之亦然）
+- [ ] 如果 >2 个物理类则尝试多类（例如 b/c/light）
+- [ ] 生成验证图：ROC、分数分布（训练/测试叠加）、特征重要性
+- [ ] 检查分类器输出上的数据/MC 一致性——在接受系统之前调查
+- [ ] 用优值图优化工作点
+- [ ] 将训练好的模型、超参数、分割种子、验证图保存为工件
 
-If selected approach is cut-based, this is a downscope from the default MVA
-recommendation. Document the constraint and comparison that justified the
-choice (see `methodology/12-downscoping.md`).
+如果选择的方法是基于剪的，这是相对于默认 MVA 建议的 downscope。用 [D] 标签记录约束和证明选择的比较（见 `methodology/12-downscoping.md`）。
 
-## Sensitivity optimization (when initial selection is insufficient)
+## 灵敏度优化（当初始选择不足时）
 
-If the initial selection does not meet the physics goal, systematically
-explore alternatives. Maintain a **sensitivity log** (`sensitivity_log.md`)
-tracking each approach, figure of merit, and limiting factor.
+如果初始选择不满足物理目标，系统地探索替代方案。维护**灵敏度日志**（`sensitivity_log.md`）追踪每个方法、优值图和限制因素。
 
-Systematically explore qualitatively different strategies (not just
-parameter tuning). Not all apply to every analysis type — select those
-relevant:
-- Optimize the current approach (tune cuts for S/sqrt(B) or equivalent)
-- Try a more powerful discriminant (cut-based → BDT → GNN)
-- Try different inference strategies (shape fit vs. counting, different
-  discriminant variables) — primarily for searches and template fits
-- Revisit region design (tighter SR, different background decomposition,
-  alternative efficiency binning)
+系统地探索定性不同的策略（不仅仅是参数调优）。并非所有都适用于每种分析类型——选择相关的：
+- 优化当前方法（为 S/sqrt(B) 或等价物调优剪）
+- 尝试更强大的判别器（基于剪 → BDT → GNN）
+- 尝试不同的推理策略（形状拟合 vs 计数、不同的判别变量）——主要用于搜索和模板拟合
+- 重新审视区域设计（更紧的 SR、不同的背景分解、替代效率 binning）
 
-**Stop when:** sensitivity meets the goal, OR 3+ materially different
-approaches tried with diminishing returns (<10% relative improvement).
-Document each approach and its limiting factor.
-See `methodology/03-phases.md` → Phase 3 for full details.
+**停止当：** 灵敏度达到目标，或尝试 3+ 种实质不同方法但收益递减（<10% 相对改进）。
+记录每个方法及其限制因素。见 `methodology/03-phases.md` → Phase 3 了解完整详情。
 
-## Closure test alarm bands (mandatory)
+## 闭包测试警报带（强制）
 
-These apply to Phase 3 AND Phase 4a — read `methodology/03-phases.md`
-for the full specification. Summary:
+这些适用于阶段 3 和阶段 4a ——阅读 `methodology/03-phases.md`
+了解完整规范。摘要：
 
-- **chi2/ndf < 0.1:** Category A — suspiciously good. Investigate
-  uncertainty inflation or tautological test construction.
-- **chi2/ndf > 3 OR any single pull > 5-sigma:** Category A — method
-  failure. Do not proceed. Fix the method, fix the test, or formally
-  abandon the measurement.
-- **`passes: false` in JSON while artifact text claims acceptable:**
-  Category A — misrepresentation. A closure failure means the method
-  does not work on the sample it was derived from. The first hypothesis
-  is always a code bug (wrong sign, wrong formula, wrong variable).
+- **chi2/ndf < 0.1：** A 类——可疑地好。调查不确定性膨胀或同义反复测试构建。
+- **chi2/ndf > 3 或任何单个 pull > 5-sigma：** A 类——方法失败。不要继续。修复方法、修复测试或正式放弃测量。
+- **JSON 中 `passes: false` 但工件文本声称可接受：** A 类——错误陈述。闭包失败意味着该方法在其派生的样本上不起作用。第一假设始终是代码 bug（符号错误、公式错误、变量错误）。
 
-Do NOT frame closure failures as "known limitations" or "acceptable bias."
+不要将闭包失败框架为"已知限制"或"可接受的偏置"。
 
-## Pre-review self-check
+## 审阅前自检
 
-Before submitting for review, verify:
+提交审阅前，验证：
 
-- [ ] >=2 selection approaches tried with quantitative comparison (or
-      Phase 1 infeasibility exemption validated)
-- [ ] Every cut motivated by a plot (N-1 distributions preferred)
-- [ ] Cutflow monotonically non-increasing (investigate if not)
-- [ ] For MVA: input variable quality gate table, >=1 alternative
-      architecture, data/MC on classifier output
-- [ ] For measurements: data/MC on all observable variables, response
-      matrix diagonal fraction checked, closure test passes (or >=3
-      documented remediation attempts with literature check)
-- [ ] All convention requirements implemented or justified
-- [ ] Analysis and plotting code separated (§11.4)
-- [ ] All figures pass plotting rules (see Phase 2 quick reference)
+- [ ] 尝试了 ≥2 种选择方法并有定量比较（或阶段 1 不可行性豁免已验证）
+- [ ] 每个剪都有图支持（N-1 分布优先）
+- [ ] 剪流单调非递增（如果不调查）
+- [ ] 对于 MVA：输入变量质量门表、>=1 个替代架构、分类器输出的数据/MC
+- [ ] 对于测量：所有可观测量变量的数据/MC、检查响应矩阵对角线分数、闭包测试通过（或 >=3 次有文献检查的记录补救尝试）
+- [ ] 所有约定要求已实施或有理由
+- [ ] 分析和绘图代码分离（§11.4）
+- [ ] 所有图通过绘图规则（见阶段 2 快速参考）
 
-**Your reviewer will check** (§6.4): Background model closes? Every cut
-motivated by plot? Approach comparison done? MVA inputs modelled? For
-measurements: correction validated?
+**审阅者将检查**（§6.4）：背景模型闭包？每个剪有图支持？做了方法比较？MVA 输入建模？对于测量：修正验证？
 
-## Review
+## 审阅
 
-**1-bot review** — see `methodology/06-review.md` for protocol.
-Write findings to `review/{role}/` using session-named files
-(see `methodology/appendix-sessions.md` for naming conventions).
+**1-bot 审阅** — 参见 `methodology/06-review.md` 了解协议。
+将发现写入 `review/{role}/` 使用会话命名的文件
+（见 `methodology/appendix-sessions.md` 了解命名约定）。

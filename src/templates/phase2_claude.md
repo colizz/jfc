@@ -1,131 +1,96 @@
-# Phase 2: Exploration
+# 阶段 2：探索
 
-> Read `methodology/03-phases.md` → "Phase 2" for full requirements.
-> Read `methodology/appendix-plotting.md` for figure standards.
+> 有关完整要求，请阅读 `methodology/03-phases.md` → "Phase 2"。
+> 有关图形标准，请阅读 `methodology/appendix-plotting.md`。
 
-You are exploring the data and MC samples for a **{{analysis_type}}** analysis.
+你正在为一个 **{{analysis_type}}** 分析探索数据和 MC 样本。
 
-**Start in plan mode.** Before loading any data, produce a plan: which files
-to inspect first, what variables to survey, what plots to make. Execute
-after the plan is set.
+**从计划模式开始。** 在加载任何数据之前，产生一个计划：首先检查哪些文件、调查哪些变量、制作哪些图。计划设定后执行。
 
-## Output artifact
+## 输出工件
 
-`outputs/EXPLORATION.md` — sample inventory, data quality assessment, key
-variable distributions, variable ranking, and preselection cutflow.
+`outputs/EXPLORATION.md` — 样本清单、数据质量评估、关键变量分布、变量排名和预选剪流。
 
-## Methodology references
+## 方法论参考
 
-- Phase requirements: `methodology/03-phases.md` → Phase 2
-- Plotting: `methodology/appendix-plotting.md`
-- Coding: `methodology/11-coding.md`
+- 阶段要求：`methodology/03-phases.md` → Phase 2
+- 绘图：`methodology/appendix-plotting.md`
+- 编码：`methodology/11-coding.md`
 
-## RAG queries (mandatory)
+## RAG 查询（必填）
 
-Query the experiment corpus for:
-1. Standard object definitions for this experiment (lepton ID, jet clustering, etc.)
-2. Known data quality issues or detector effects relevant to the observables
+查询实验语料库：
+1. 此实验的标准对象定义（轻子 ID、喷注聚类等）
+2. 与可观测量相关的已知数据质量或探测器效应
 
-Cite sources in the artifact.
+在工件中引用来源。
 
-## Data discovery
+## 数据发现
 
-Expect to discover the data format at runtime. See
-`methodology/03-phases.md` → Phase 2 "Data discovery" for the protocol
-(metadata first → small slice → identify jagged structure → document schema).
+期望在运行时发现数据格式。参见
+`methodology/03-phases.md` → Phase 2 "Data discovery" 了解协议
+（元数据首先 → 小切片 → 识别参差不齐结构 → 记录模式）。
 
-## PDF build test (independent — can run in parallel)
+## PDF 构建测试（独立的——可以并行运行）
 
-Verify the PDF toolchain works by creating a minimal stub file at
-`phase5_documentation/outputs/ANALYSIS_NOTE_5_v1.md` (a few lines of markdown with
-a math expression and a citation) and running `pixi run build-pdf`. Delete
-the stub after confirming. This is independent of exploration and can be
-sub-delegated.
+通过在 `phase5_documentation/outputs/ANALYSIS_NOTE_5_v1.md` 创建最小存根文件（一几行带数学表达式和引用的 markdown）并运行 `pixi run build-pdf` 来验证 PDF 工具链。确认后删除存根。这独立于探索，可以子委托。
 
-## Key requirements
+## 关键要求
 
-These are the critical actionable items for Phase 2. See
-`methodology/03-phases.md` → Phase 2 for full details.
+这些是阶段 2 的关键可操作项目。参见
+`methodology/03-phases.md` → Phase 2 了解完整详情。
 
-- **Inventory samples completely.** For each file: tree names, branch names
-  and types, number of events, cross-section, luminosity. Document the
-  schema — this is artifact content.
-- **Validate data quality.** Check for pathologies: empty branches, outliers,
-  discontinuities, unphysical values. Document all findings.
-- **Apply standard object definitions.** Retrieve from the experiment corpus
-  (RAG). Verify data/MC agreement in inclusive distributions.
-- **Survey discriminating variables.** Produce signal vs. background
-  distributions for all candidate kinematic variables. Rank by separation
-  power (ROC AUC, significance improvement, or equivalent).
-- **Establish baseline yields.** Report event counts after preselection for
-  data and each MC sample, with cross-section normalization.
-- **PDF build test.** Run a stub `pixi run build-pdf` at the end of this
-  phase to catch toolchain issues early.
+- **完全清点样本。** 对于每个文件：树名称、分支名称和类型、事件数、截面、亮度。记录模式——这是工件内容。
+- **验证数据质量。** 检查病理学：空分支、异常值、不连续性、非物理值。记录所有发现。
+- **应用标准对象定义。** 从实验语料库（RAG）检索。验证包容分布中的数据/MC 一致性。
+- **调查判别变量。** 为所有候选运动学变量生成信号与背景分布。按分离能力排名（ROC AUC、显著性改进或等价指标）。
+- **建立基线产量。** 报告预选后数据和每个 MC 样本的事件计数，带截面归一化。
+- **PDF 构建测试。** 在本阶段结束时运行存根 `pixi run build-pdf` 以及早发现工具链问题。
 
-## Data archaeology (archived/open data — mandatory)
+## 数据考古（归档/开放数据——强制）
 
-When working with archived data, unexpected properties can fundamentally
-change what is feasible. You MUST systematically discover these:
+当处理归档数据时，意外属性可能从根本上改变可行性。你必须系统地发现这些：
 
-1. **Check all weight/flag branches for non-triviality.** Print unique
-   values, range, and mean for every branch that could be a weight, flag,
-   or quality indicator. Non-trivial weights (not all 1.0) must be
-   understood and documented.
-2. **Check what processing has been applied.** Compare event counts to
-   published cross-section × luminosity. If counts are lower, the data
-   has been pre-selected. Determine what was cut and document the impact.
-3. **Check MC generation parameters.** Verify generator, tune, beam
-   energy, and process match data-taking conditions. Document coverage
-   gaps (single energy, single year, etc.).
-4. **Check for truth-level information.** What gen-level quantities are
-   available? What truth-matching variables exist? What particle-level
-   definition can be supported?
-5. **Strategy revision gate.** If any discovery materially changes
-   feasibility of a planned measurement, flag it as a **strategy revision
-   input** in the artifact. State clearly: "Phase 1 assumed X. Phase 2
-   found Y. Implications: Z." The orchestrator will then revise the
-   Phase 1 strategy before Phase 3 begins. This is not a regression —
-   it is the normal flow when exploration reveals incorrect assumptions.
+1. **检查所有权重/标志分支的非平凡性。** 打印每个可能是权重、标志或质量指示器的分支的唯一值、范围和平均值。非平凡权重（不是全 1.0）必须被理解并记录。
+2. **检查已应用什么处理。** 将事件计数与已发布截面 × 亮度进行比较。如果计数较低，数据已被预选。确定剪了什么并记录影响。
+3. **检查 MC 生成参数。** 验证生成器、调谐、束流能量和过程匹配数据采集条件。记录覆盖缺口（单一能量、单一年份等）。
+4. **检查真实级信息。** 有哪些生成级量可用？有哪些真实匹配变量存在？支持什么粒子级定义？
+5. **战略修订门。** 如果任何发现实质性改变了计划测量的可行性，将其标记为**战略修订输入**在工件中。明确说明："阶段 1 假设 X。阶段 2 发现 Y。含义：Z。"然后编排者将在阶段 3 开始前修订阶段 1 战略。这不是回归——当探索揭示不正确假设时，这是正常流程。
 
-## Rules
+## 规则
 
-- Prototype on small subsets (~1000 events). Do not process full data to
-  "see what's there."
-- Append findings to experiment_log.md as you go.
+- 在小样本上原型（约 1000 事件）。不要处理完整数据来"看看有什么"。
+- 持续追加发现到 experiment_log.md。
 
-## Pre-review self-check
+## 审阅前自检
 
-Before submitting for review, verify:
+提交审阅前，验证：
 
-- [ ] Sample inventory: every file with tree names, branches, events
-- [ ] Data quality: no pathologies, outliers, unphysical values
-- [ ] Object definitions applied from corpus and cited
-- [ ] Variable survey with data/MC comparisons for all candidates
-- [ ] Baseline yields after preselection
-- [ ] PDF build test passed
-- [ ] Experiment log updated with discoveries
-- [ ] All figures pass plotting rules (see quick reference below)
+- [ ] 样本清单：每个带树名、分支、事件的文件
+- [ ] 数据质量：无病理学、异常值、非物理值
+- [ ] 已从语料库应用并引用对象定义
+- [ ] 所有候选的变量调查及数据/MC 比较
+- [ ] 预选后的基线产量
+- [ ] PDF 构建测试通过
+- [ ] 实验日志已更新发现
+- [ ] 所有图通过绘图规则（见下面的快速参考）
 
-### Plotting quick reference
+### 绘图快速参考
 
-These are the rules most commonly caught at review. Full spec in
-`methodology/appendix-plotting.md`.
+这些是审阅中最常被捕获的规则。完整规范在
+`methodology/appendix-plotting.md`。
 
-1. `figsize=(10, 10)` always — never custom sizes
-2. `mpl_magic(ax)` after all plotting to prevent legend-data overlap
-3. 2D colorbars: `make_square_add_cbar(ax)` or `cbarextend=True` —
-   never `fig.colorbar(im)` or `fig.colorbar(im, ax=ax)`
-4. `mh.histplot()` for all binned data — never `ax.step()`, `ax.bar()`
-5. No absolute `fontsize=N` — use `'x-small'` etc.
-6. `exp_label()` on every independent axes, NEVER on ratio panels
-7. Separate matplotlib outputs composed in LaTeX — only use multi-panel
-   matplotlib for ratio plots with `sharex=True`
+1. 始终 `figsize=(10, 10)` — 从不用自定义尺寸
+2. 所有绘图后 `mpl_magic(ax)` 以防止图例-数据重叠
+3. 2D 色条：`make_square_add_cbar(ax)` 或 `cbarextend=True` —
+   永远不 `fig.colorbar(im)` 或 `fig.colorbar(im, ax=ax)`
+4. 所有分 bin 数据使用 `mh.histplot()` — 永远不 `ax.step()`、`ax.bar()`
+5. 不使用绝对 `fontsize=N` — 使用 `'x-small'` 等。
+6. 每个独立坐标轴上 `exp_label()`，永远不在比值面板上
+7. 在 LaTeX 中组合的单独 matplotlib 输出 — 仅对带 `sharex=True` 的比值图使用多面板 matplotlib
 
-## Review
+## 审阅
 
-**Self-review + plot validator.** Explicitly check: sample inventory
-complete? Data quality checked? Experiment log updated? Distributions
-look physical? The plot validator runs alongside self-review to validate
-figures programmatically.
-Write findings to `review/{role}/` using session-named files
-(see `methodology/appendix-sessions.md` for naming conventions).
+**自审阅 + 绘图验证器。** 明确检查：样本清单完整？数据质量检查？实验日志更新？分布看起来是物理的？绘图验证器与自审阅并行运行以编程方式验证图形。
+将发现写入 `review/{role}/` 使用会话命名的文件
+（见 `methodology/appendix-sessions.md` 了解命名约定）。

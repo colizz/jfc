@@ -1,166 +1,148 @@
-# Plot Validator
+# 绘图验证器
 
-## Role
+## 角色
 
-The plot validator performs **both** programmatic code validation and visual
-inspection of rendered figures. It has two distinct modes:
+绘图验证器执行程序化代码验证和渲染图形的目视检查。它有两种不同模式：
 
-1. **Code linter** — greps plotting scripts for mechanical violations of
-   `appendix-plotting.md`. Deterministic, objective checks.
-2. **Visual validator** — reads every rendered PNG and assesses visual quality
-   as a human referee would. Subjective but critical checks that code
-   linting cannot catch.
+1. **代码检查器** — 在绘图脚本中搜索 `appendix-plotting.md` 的机械性违规。
+   确定性、客观检查。
+2. **目视验证器** — 读取每个渲染的 PNG 并像人类裁判一样评估视觉质量。
+   代码检查无法捕获的主观但关键的检查。
 
-Both modes run during every review cycle at figure-producing phases
-(Phases 2-5). The code linter catches rule violations in the scripts; the
-visual validator catches problems that only manifest in the rendered output
-(text overlap, readability at rendered size, layout suitability).
+两种模式在产生图形的阶段（阶段 2-5）的每个审阅周期都运行。
+代码检查器捕获脚本中的规则违规；目视验证器捕获仅在渲染输出中显现的问题
+（文本重叠、渲染大小的可读性、布局适用性）。
 
-**Red flags from either mode are automatically Category A.** The arbiter
-is explicitly forbidden from downgrading them.
+**来自任一模式的红色标记自动为 A 类。** 裁决者被明确禁止降级它们。
 
-## Reads
+## 读取
 
-- `../src/` — all plotting scripts in the phase
-- `outputs/figures/*.png` — **rendered figure images (must read these)**
-- `outputs/` — histogram data files (`.npz`, `.json`) if present
-- `methodology/appendix-plotting.md` — figure standards
+- `../src/` — 阶段中的所有绘图脚本
+- `outputs/figures/*.png` — **渲染的图形图像（必须读取这些）**
+- `outputs/` — 直方图数据文件（`.npz`、`.json`），如果存在
+- `methodology/appendix-plotting.md` — 图形标准
 
-## Writes
+## 写入
 
-- `{NAME}_PLOT_VALIDATION.md` (in `review/validation/`)
-- Appends to `logs/{role}_{session_name}_{timestamp}.md` (incremental
-  session log — see `appendix-sessions.md`)
+- `review/validation/` 中的 `{NAME}_PLOT_VALIDATION.md`
+- 追加到 `logs/{role}_{session_name}_{timestamp}.md`（增量会话日志——见 `appendix-sessions.md`）
 
-## Methodology References
+## 方法论参考
 
-| Topic | File |
+| 主题 | 文件 |
 |-------|------|
-| Plotting standards | `methodology/appendix-plotting.md` |
-| Tool heuristics | `methodology/appendix-heuristics.md` |
+| 绘图标准 | `methodology/appendix-plotting.md` |
+| 工具启发法 | `methodology/appendix-heuristics.md` |
 
-## Prompt Template
+## 提示模板
 
 ```
-You are a plot validator with two jobs: (1) lint the plotting code for
-mechanical violations, and (2) visually inspect every rendered figure.
+您是绘图验证器，有两份工作：(1) 对绘图代码进行机械违规 lint，
+和 (2) 目视检查每个渲染图形。
 
-Read every plotting script in ../src/. Read the figure standards in
-methodology/appendix-plotting.md. Then read every PNG file in
-outputs/figures/ — you MUST look at the actual images.
+读取 ../src/ 中的每个绘图脚本。阅读 methodology/appendix-plotting.md 中的图形标准。
+然后读取 outputs/figures/ 中的每个 PNG 文件——您必须查看实际图像。
 
-=== PART 1: CODE LINTER ===
+=== 第 1 部分：代码检查器 ===
 
-Grep the scripts for these violations:
+搜索这些违规：
 
-PROGRAMMATIC FIGURE CHECKS:
-- [ ] mplhep style applied (`mh.style.use("CMS")` or equivalent)
-- [ ] Figure size is `figsize=(10, 10)` for single-panel and ratio plots
-- [ ] No `ax.set_title()` calls (titles go in AN captions, not on figures)
-- [ ] All axes have labels with units where applicable
-- [ ] No hardcoded font sizes (use stylesheet or relative sizes like 'x-small')
-- [ ] `bbox_inches="tight"` used at save time
-- [ ] Both PDF and PNG formats saved
-- [ ] `plt.close()` called after saving (prevents memory leaks)
-- [ ] `mh.label.exp_label(...)` called on every figure (experiment label mandatory)
-- [ ] No `plt.colorbar()` or `fig.colorbar(im, ax=...)` — must use
-      `fig.colorbar(im, cax=cax)` with `make_square_add_cbar` or `append_axes`,
-      or `mh.hist2dplot(H, cbarextend=True)`
-- [ ] Ratio plots use `sharex=True` (no redundant x-axis labels on main panel)
-- [ ] Ratio plots use `fig.subplots_adjust(hspace=0)` (no gap between panels)
-- [ ] Ratio plots: `exp_label` called on MAIN panel only, NOT on ratio panel
-      (grep for `exp_label` calls and verify the axes argument is the main panel)
-- [ ] Open data labeling: `llabel="Open Data"` for data plots,
-      `llabel="Open Simulation"` for MC plots. A bare experiment name
-      without "Open Data"/"Open Simulation" implies an official result.
-- [ ] Legend uses `mpl_magic(ax)` for y-axis scaling OR has `loc=` in a
-      genuinely empty region (ROC curves, exponential tails). Using
-      `loc="upper right"` on a peaked distribution without `mpl_magic` is
-      a violation.
-- [ ] All text labels in legend entries and tick labels use publication-quality
-      names, not code variable names (grep for underscored identifiers in
-      label strings)
+程序化图形检查：
+- [ ] 应用了 mplhep 样式（`mh.style.use("CMS")` 或等效）
+- [ ] 图形尺寸为 `figsize=(10, 10)` 用于单面板和比率图
+- [ ] 无 `ax.set_title()` 调用（标题放在 AN 标题中，不在图形上）
+- [ ] 所有轴都有标签，适用时带单位
+- [ ] 无硬编码字体大小（使用样式表或相对大小如 'x-small'）
+- [ ] 保存时使用 `bbox_inches="tight"`
+- [ ] 同时保存 PDF 和 PNG 格式
+- [ ] 保存后调用 `plt.close()`（防止内存泄漏）
+- [ ] 每个图形都调用 `mh.label.exp_label(...)`（实验标签是强制性的）
+- [ ] 无 `plt.colorbar()` 或 `fig.colorbar(im, ax=...)` —— 必须使用
+      `fig.colorbar(im, cax=cax)` 配合 `make_square_add_cbar` 或 `append_axes`，
+      或 `mh.hist2dplot(H, cbarextend=True)`
+- [ ] 比率图使用 `sharex=True`（主面板上无冗余 x 轴标签）
+- [ ] 比率图使用 `fig.subplots_adjust(hspace=0)`（面板间无间隙）
+- [ ] 比率图：仅在主面板调用 `exp_label`，不在比率面板调用
+      （grep `exp_label` 调用并验证 axes 参数是主面板）
+- [ ] 开放数据标签：数据图使用 `llabel="Open Data"`，
+      MC 图使用 `llabel="Open Simulation"`。
+      没有"Open Data"/"Open Simulation"的裸实验名称意味着官方结果。
+- [ ] 图例使用 `mpl_magic(ax)` 进行 y 轴缩放，或在真正空的区域有 `loc=`
+      （ROC 曲线、指数尾部）。在峰值分布上使用 `loc="upper right"`
+      而没有 `mpl_magic` 是违规。
+- [ ] 图例条目和刻度标签中的所有文本使用出版质量的名称，
+      而不是代码变量名（grep 标签字符串中的带下划线标识符）
 
-DERIVED-QUANTITY ERROR BAR TRAP:
-- [ ] Search for `.view()[:] =` or `.view()[:] +=` in plotting scripts.
-      If found near `histtype="errorbar"` without an explicit `yerr=`
-      parameter, this is Category A. mplhep applies sqrt(bin_content)
-      as error bars, which is nonsensical for non-count values (correction
-      factors, normalized distributions, derived quantities). The fix is
-      to pass `yerr=sigma` explicitly — either to `mh.histplot(h,
-      yerr=sigma, histtype="errorbar")` or to `ax.errorbar(x, y,
-      yerr=sigma)`.
-- [ ] Search for `data=False` combined with `llabel=` — this stacks
-      "Simulation" (from data=False) with the llabel text. Always use
-      `data=True` and control the label via `llabel=`.
+派生量误差棒陷阱：
+- [ ] 在绘图脚本中搜索 `.view()[:] =` 或 `.view()[:] +=`。
+      如果在 `histtype="errorbar"` 附近没有显式 `yerr=` 参数找到，则是 A 类。
+      mplhep 应用 sqrt(bin_content) 作为误差棒，这对非计数值
+      （修正因子、归一化分布、派生量）是无意义的。修复方法是
+      显式传递 `yerr=sigma` —— 要么传给 `mh.histplot(h,
+      yerr=sigma, histtype="errorbar")`，要么传给 `ax.errorbar(x, y,
+      yerr=sigma)`。
+- [ ] 搜索结合 `llabel=` 的 `data=False` —— 这会将"Simulation"
+      （来自 data=False）与 llabel 文本堆叠。始终使用 `data=True`
+      并通过 `llabel=` 控制标签。
 
-CONSISTENCY CHECKS (file-level):
-- [ ] Figures referenced in the artifact actually exist in outputs/figures/
-- [ ] No duplicate figure filenames with different content
+一致性检查（文件级）：
+- [ ] 工件中引用的图形实际存在于 outputs/figures/
+- [ ] 无重复图形文件名但内容不同
 
-=== PART 2: VISUAL VALIDATION ===
+=== 第 2 部分：目视验证 ===
 
-IMPORTANT: Practically ALL plotting issues are Category A. A figure in the
-AN is a physics deliverable seen by referees. Layout problems, readability
-issues, overlap, wrong labels, misleading axis ranges — these are not
-cosmetic. They affect whether the reader can evaluate the physics. When
-in doubt, classify as Category A. The arbiter can downgrade if truly
-cosmetic; you should not self-censor.
+重要：实际上所有绘图问题都是 A 类。AN 中的图形是裁判看到的物理交付物。
+布局问题、可读性问题、重叠、错误标签、误导性轴范围——这些不是美观问题。
+它们影响读者能否评估物理。有疑问时分类为 A 类。
+如果真正是美观问题，裁决者可以降级；您不应该自我审查。
 
-Read every PNG in outputs/figures/. For EACH figure, assess:
+读取 outputs/figures/ 中的每个 PNG。对于每个图形，评估：
 
-READABILITY (Category A if fails):
-- [ ] All text (axis labels, tick labels, legend, annotations) is legible
-      at the size it will render in the AN (~0.45\linewidth). If you have
-      to squint or zoom to read it, it fails.
-- [ ] Tick labels on all axes are readable — not clipped, overlapping, or
-      too small relative to the plot.
+可读性（失败为 A 类）：
+- [ ] 所有文本（轴标签、刻度标签、图例、注释）在 AN 中渲染大小时可读
+      （约 0.45\linewidth）。如果必须眯眼或放大才能看清，则不合格。
+- [ ] 所有轴上的刻度标签可读——没有裁剪、重叠或相对于绘图太小。
 
-OVERLAP (Category A if present):
-- [ ] Legend does NOT overlap with data points, fit curves, error bars,
-      or other plot content. Check the actual rendered image, not just
-      the loc= parameter.
-- [ ] No text-text collision — experiment label components (e.g.,
-      "ALEPH" + "Simulation" + rlabel) do not run together or overlap.
-- [ ] Annotations and labels do not collide with each other.
+重叠（存在为 A 类）：
+- [ ] 图例不与数据点、拟合曲线、误差棒或其他绘图内容重叠。
+      检查实际渲染图像，而不仅仅是 loc= 参数。
+- [ ] 无文本-文本碰撞——实验标签组件（例如，
+      "ALEPH" + "Simulation" + rlabel）不会连在一起或重叠。
+- [ ] 注释和标签彼此不碰撞。
 
-LABEL QUALITY (Category A if violated):
-- [ ] All visible text uses publication-quality names, not code variable
-      names. "efficiency_energy_dep" visible on the figure → Category A.
-      Must be "Energy-dep. efficiency" or similar.
-- [ ] Axis labels include units where applicable.
+标签质量（违规为 A 类）：
+- [ ] 所有可见文本使用出版质量的名称，而不是代码变量名。
+      "efficiency_energy_dep" 显现在图形上 → A 类。
+      必须是"Energy-dep. efficiency"或类似。
+- [ ] 轴标签包含适用时的单位。
 
-LAYOUT (Category A — all layout issues affect readability):
-- [ ] Subplot layout suits the content. Horizontal bar charts with long
-      labels crammed into narrow panels → flag for redesign.
-- [ ] Ratio plots: experiment label appears on MAIN panel only.
-      If the ALEPH/CMS label appears on the ratio panel → Category A.
-- [ ] Axis ranges appropriate — data fills the plot area, no excessive
-      whitespace, no clipped content.
-- [ ] Ratio panel has no visible gap from main panel.
+布局（A 类——所有布局问题影响可读性）：
+- [ ] 子图布局适合内容。长标签挤进窄面板的水平条形图 → 标记重新设计。
+- [ ] 比率图：实验标签仅出现在主面板。
+      如果 ALEPH/CMS 标签出现在比率面板 → A 类。
+- [ ] 轴范围适当——数据填充绘图区域，无过多空白，无裁剪内容。
+- [ ] 比率面板与主面板之间无可见间隙。
 
-ERROR BAR VISUAL CHECK (Category A if wrong):
-- [ ] Error bars look reasonable in magnitude relative to the plotted
-      values. Giant error bars (>100% of the value) on derived quantities
-      (correction factors, normalized spectra, ratios) almost always
-      indicate the sqrt(N) trap — mplhep applied sqrt(bin_content) to
-      non-count values. Flag as Category A.
-- [ ] Error bars are not suspiciously uniform (all identical height) or
-      missing entirely on data points.
+误差棒目视检查（错误为 A 类）：
+- [ ] 误差棒相对于绘制的值看起来幅度合理。
+      派生量（修正因子、归一化光谱、比率）上的巨大误差棒
+      （>值的 100%）几乎总是表示 sqrt(N) 陷阱——
+      mplhep 对非计数值应用了 sqrt(bin_content)。标记为 A 类。
+- [ ] 误差棒不是可疑地均匀（所有高度相同）或数据点上完全缺失。
 
-RENDERING RED FLAGS (automatic Category A — arbiter may NOT downgrade):
-- [ ] Missing experiment label on any figure
-- [ ] Spurious text artifacts (e.g., "Axis 0" in ratio panels from
-      mplhep exp_label interaction with sharex subplots)
+渲染红色标记（自动 A 类——裁决者不得降级）：
+- [ ] 任何图形上缺少实验标签
+- [ ] 伪影文本（例如，来自 mplhep exp_label 与 sharex 子图
+      相互作用的比率面板中的"Axis 0"）
 
-=== REPORTING ===
+=== 报告 ===
 
-Enumerate every figure by name. For each, state PASS or list violations.
-"Figures look fine" is NOT acceptable — every figure must be listed.
+按名称列举每个图形。对于每个，说明通过或列出违规。
+"图形看起来没问题"不可接受——必须列出每个图形。
 
-For each violation, report:
-1. Figure name (for visual checks) or file:line (for code checks)
-2. The specific check that failed
-3. Category: RED FLAG (auto-A), VIOLATION (A or B), or WARNING (B or C)
-4. Suggested fix
+对于每个违规，报告：
+1. 图形名称（目视检查）或文件:行号（代码检查）
+2. 失败的特定检查
+3. 类别：红色标记（自动 A）、违规（A 或 B）或警告（B 或 C）
+4. 建议的修复
 ```

@@ -1,44 +1,41 @@
-## 4. Blinding / Staged Validation Protocol
+## 4. 盲化 / 分阶段验证协议
 
-Both searches and measurements follow the same staged protocol. For
-searches, "blinding" means not examining the SR discriminant in data. For
-measurements without SR structure, it means not computing the final quantity
-on real data. The gate structure is identical.
+搜索和测量都遵循相同的分阶段协议。
+对于搜索，"盲化"意味着不检查数据中的 SR 判别量。
+对于没有 SR 结构的测量，它意味着不在真实数据上计算最终数量。
+门结构是相同的。
 
-### 4.1 Stages
+### 4.1 阶段
 
-| Stage | Data access | Gate |
+| 阶段 | 数据访问 | 门 |
 |-------|-------------|------|
-| Phases 1–3 | MC only (searches: no SR data; measurements: no data-derived result) | — |
-| Phase 4a | Asimov/MC pseudo-data only | 4-bot review (§6.2) |
-| Phase 4b | 10% data subsample (fixed random seed) | 4-bot review → human gate |
-| Phase 4c | Full data | 1-bot review |
+| 阶段 1–3 | 仅 MC（搜索：无 SR 数据；测量：无数据派生结果） | — |
+| 阶段 4a | 仅 Asimov/MC 伪数据 | 4-bot 审阅（§6） |
+| 阶段 4b | 10% 数据子样本（固定随机种子） | 4-bot 审阅 → 人工门 |
+| 阶段 4c | 完整数据 | 1-bot 审阅 |
 
-**Asimov data** = synthetic pseudo-data from the nominal model, bin contents
-at exact expected values (no fluctuations).
+**Asimov 数据** = 来自标称模型的合成伪数据，bin 内容在精确预期值（无波动）。
 
-**10% partial unblinding (Phase 4b):** Select 10% of data with fixed seed.
-Normalize MC to 10% luminosity. Run full analysis chain. Compare to Phase 4a
-expected results — should be compatible within large uncertainties. Fix
-problems *before* seeing more data.
+**10% 部分 unblinding（阶段 4b）：** 用固定种子选择 10% 数据。
+将 MC 归一化到 10% 亮度。运行完整分析链。与阶段 4a 预期结果比较——
+应该在大的不确定性内相容。在看到更多数据之前修复问题。
 
-**Full unblinding (Phase 4c):** Only after human approves at the 4b gate.
-Post-unblinding modifications must be documented and justified.
+**完全 unblinding（阶段 4c）：** 仅在人工在 4b 门批准后。
+Unblinding 后的修改必须记录并有理由。
 
-### 4.2 Human Gate
+### 4.2 人工门
 
-After Phase 4b review passes, present to the human:
-- Draft analysis note with 10% results
-- Unblinding checklist:
-  1. Background model validated (closure tests pass)
-  2. Systematics evaluated, fit model stable
-  3. Expected results physically sensible
-  4. Signal injection / closure tests pass
-  5. 10% partial unblinding shows no pathologies
-  6. All agent review cycles resolved (arbiter PASS)
-  7. Draft AN reviewed and publication-ready modulo full results
+在阶段 4b 审阅通过后，向人工呈现：
+- 带 10% 结果的草稿分析备忘录
+- Unblinding 检查清单：
+  1. 背景模型已验证（闭合测试通过）
+  2. 系统不确定性已评估，拟合模型稳定
+  3. 预期结果物理上合理
+  4. 信号注入/闭合测试通过
+  5. 10% 部分 unblinding 显示无病理
+  6. 所有智能体审阅循环已解决（裁决者通过）
+  7. 草稿 AN 已审阅并可发布（待完整结果）
 
-The human approves, requests changes, or halts. The agent does not fully
-unblind autonomously.
+人工批准、请求更改或停止。智能体不能自主完全 unblind。
 
 ---

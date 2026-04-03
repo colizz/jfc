@@ -1,64 +1,58 @@
-<!-- This file is a template for spec developers creating new conventions
-     files. Agents should ignore it — it contains no analysis requirements.
-     See unfolding.md, extraction.md, or search.md for actual conventions. -->
+<!-- 此文件是规范开发者创建新惯例文件的模板。
+     智能体应忽略它——它不包含分析要求。
+     有关实际惯例，请参阅 unfolding.md、extraction.md 或 search.md。-->
 
-# [Technique Name]
+# [技术名称]
 
-Conventions for analyses that [one-sentence description of what technique
-this covers].
+用于[技术涵盖内容的一句话描述]的分析的惯例。
 
-## When this applies
+## 何时适用
 
-[Criteria for when this conventions file is relevant — analysis technique,
-observable type, or detector configuration.]
+[此惯例文件相关的标准——分析技术、可观测类型或探测器配置。]
 
 ---
 
-## Standard configuration
+## 标准配置
 
-[Default settings, parameters, or definitions that analyses of this type
-should adopt unless explicitly justified otherwise.]
+[此类分析应采用的默认设置、参数或定义，除非有明确的理由。]
 
 ---
 
-## Required systematic sources
+## 必需的系統不确定性来源
 
-### [Category 1: e.g., Detector and reconstruction]
+### [类别 1：例如，探测器和重建]
 
-| Source | What to vary | Rationale |
+| 来源 | 变化内容 | 理由 |
 |--------|-------------|-----------|
 | ... | ... | ... |
 
-### [Category 2: e.g., Method-specific]
+### [类别 2：例如，方法特定]
 
-| Source | What to vary | Rationale |
+| 来源 | 变化内容 | 理由 |
 |--------|-------------|-----------|
 | ... | ... | ... |
 
-### [Category 3: e.g., Theory inputs]
+### [类别 3：例如，理论输入]
 
-| Source | What to vary | Rationale |
+| 来源 | 变化内容 | 理由 |
 |--------|-------------|-----------|
 | ... | ... | ... |
 
 ---
 
-## Required validation checks
+## 必需的验证检查
 
-[Enumerated list of checks that must pass before the result is considered
-valid. Each check should specify: what is tested, what constitutes a pass,
-and what to do on failure.]
-
----
-
-## Pitfalls
-
-- **[Pitfall name].** [Description of the mistake, why it happens, and how
-  to avoid it.]
+[在结果被视为有效之前必须通过的检查枚举列表。
+每个检查应指定：测试什么、什么构成通过、以及失败时怎么做。]
 
 ---
 
-## References
+## 陷阱
 
-[Published analyses, methodology papers, or experiment notes that define
-or motivate these conventions.]
+- **[陷阱名称]。** [错误描述、为什么发生、以及如何避免。]
+
+---
+
+## 参考文献
+
+[定义或激励这些惯例的已发布分析、方法论文或实验笔记。]

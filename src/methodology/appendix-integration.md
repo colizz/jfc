@@ -1,92 +1,56 @@
-## Session Logs
+## 智能体提示模板
 
-Every agent session produces a `session.log`. Not read by other agents
-(artifacts are the interface), but serves as audit trail for debugging and
-reproducibility.
+完整的智能体定义——角色、输入/输出、方法论参考和提示模板——位于 `../agents/*.md`。参见 `../agents/README.md` 了解索引和阶段激活矩阵。
 
-## RAG Integration
+本附录提供角色和上下文汇编规则的摘要。
 
-The SciTreeRAG corpus (slopcorpus) is available to all agent sessions via MCP.
-The server lazy-loads its index on first tool call; subsequent calls within the
-same session are fast. See `.mcp.json` for the concrete server definition.
+上下文汇编遵循 §3a.4（三层：鸟瞰框架、相关方法论章节、上游工件）。阶段 CLAUDE.md 文件（来自 `../templates/`）是智能体在运行时读取的；`../agents/` 中的智能体定义指定了*编排者*如何启动将读取这些文件的智能体。
 
-**Usage expectations:**
-- All sessions have the MCP tools available — no per-session setup needed
-- Agents query as needed and cite sources in artifacts (paper ID + section)
-- Failed retrievals are logged in `retrieval_log.md` per phase (see
-  methodology §2.2)
-- Prefer `search_lep_corpus` with `mode="hybrid"` (default) for most queries
-- Use `compare_measurements` when the analysis needs to cross-check ALEPH vs
-  DELPHI results on the same observable
-- Use `get_paper` to drill into a specific reference found via search
+### 智能体摘要
 
-## Mapping to Claude Code Agent Teams
+**执行者智能体：**
 
-### Team Structure
+| 角色 | 定义 | 上下文 | 写入 |
+|------|-----------|---------|--------|
+| Executor | `agents/executor.md` | 完整方法论 + RAG | `outputs/` 工件、`../src/` 代码、`outputs/figures/`、`logs/` 会话日志 |
+| Note writer | `agents/note_writer.md` | 阶段工件 + 约定 | `outputs/ANALYSIS_NOTE_{phase}_v{N}.md`、`logs/` 会话日志 |
+| Fixer | `agents/fixer.md` | 仲裁者裁决或回归工单 + 现有代码 | 更新的工件 + 代码、`logs/` 会话日志 |
 
-The **lead agent** is the orchestrator — spawns teammates, manages
-dependencies, handles gates. Does not do analysis work.
+**审阅者智能体：**
 
-Per phase (4-bot example):
-```
-Lead (orchestrator)
-  ├── Executor
-  ├── Critical Rev
-  ├── Constructive Rev
-  └── Arbiter
-```
+| 角色 | 定义 | 上下文 | 写入 |
+|------|-----------|---------|--------|
+| Physics reviewer | `agents/physics_reviewer.md` | 物理提示 + 工件 | `review/physics/`、`logs/` 会话日志 |
+| Critical reviewer | `agents/critical_reviewer.md` | 完整方法论 + RAG | `review/critical/`、`logs/` 会话日志 |
+| Constructive reviewer | `agents/constructive_reviewer.md` | 完整方法论 + RAG | `review/constructive/`、`logs/` 会话日志 |
+| Plot validator | `agents/plot_validator.md` | 绘图脚本 + 直方图数据 | `review/validation/`、`logs/` 会话日志 |
+| BibTeX validator | `agents/bibtex_validator.md` | references.bib + 网络访问 | `review/validation/`、`logs/` 会话日志 |
+| Rendering reviewer | `agents/rendering_reviewer.md` | 仅编译的 PDF | `review/rendering/`、`logs/` 会话日志 |
 
-For 1-bot phases, the lead spawns only Executor + Critical Rev.
-For self-review phases, only Executor.
+**裁决和专家智能体：**
 
-### Isolation Guarantees
+| 角色 | 定义 | 上下文 | 写入 |
+|------|-----------|---------|--------|
+| Arbiter | `agents/arbiter.md` | 所有审阅 + 工件 + 约定 | `review/arbiter/`、`logs/` 会话日志 |
+| Investigator | `agents/investigator.md` | 审阅输出 + 起源阶段 | `REGRESSION_TICKET.md`、`logs/` 会话日志 |
+| Typesetter | `agents/typesetter.md` | 仅 LaTeX + 图 | `outputs/ANALYSIS_NOTE_{phase}_v{N}.{tex,pdf}`、`logs/` 会话日志 |
 
-- Each teammate has its **own context window**
-- Communication via **shared files only**
-- Critical and constructive reviewers cannot see each other's work
-- The experiment log is the only shared mutable state within a phase
+### 按阶段的执行管道
 
-### Configuration
+| 阶段 | 步骤 1 | 步骤 2 | 步骤 3 |
+|-------|--------|--------|--------|
+| 1–3 | executor | | |
+| 4a | executor (stats) | note writer (AN v1) | typesetter (compile) |
+| 4b | executor (10% stats) | note writer (update AN) | typesetter (compile) |
+| 4c | executor (full stats) | note writer (update AN) | |
+| 5 | executor (figures) | note writer (final AN) | typesetter (final PDF) |
 
-```json
-{
-  "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
-  },
-  "mcpServers": {
-    "lep-corpus": {
-      "type": "stdio",
-      "command": "pixi",
-      "args": ["run", "--manifest-path", "/path/to/slopcorpus/pixi.toml",
-               "python", "mcp_servers/rag_server.py"],
-      "cwd": "/path/to/slopcorpus",
-      "env": { "RAG_MODEL": "small" }
-    }
-  }
-}
-```
+### 按阶段的审阅小组
 
-The `lep-corpus` MCP server exposes four tools:
-
-| Tool | Purpose |
-|------|---------|
-| `search_lep_corpus(query, top_k, experiment, mode)` | Hybrid (dense + BM25) retrieval over ~2,400 ALEPH/DELPHI papers; returns ranked passages with metadata |
-| `get_paper(paper_id)` | Look up a specific paper by arXiv, INSPIRE, or CDS ID |
-| `list_corpus_papers(experiment, category, limit)` | Browse corpus with optional experiment/category filters |
-| `compare_measurements(topic, top_k_per_experiment)` | Side-by-side ALEPH vs DELPHI retrieval for cross-checking |
-
-Agents should prefer `search_lep_corpus` for general queries and
-`compare_measurements` when cross-checking results between experiments.
-Use `get_paper` to drill into a specific reference. All retrieved passages
-include source paper ID and similarity score — cite these in artifacts.
-
-## Adapting to Other Agent Systems
-
-Requirements:
-- Isolated agent sessions with file read/write and code execution
-- RAG corpus accessible as a tool
-- Parallel execution support
-- Mechanism to pause for human review
-- Git integration
-
-The methodology spec is portable; this appendix is the Claude Code adapter.
+| 审阅层级 | 阶段 | 并行智能体 | 然后 |
+|-------------|--------|----------------|------------|
+| 4-bot | 1 | physics + critical + constructive | arbiter |
+| 4-bot+bib | 4a, 4b | physics + critical + constructive + plot validator + bibtex | arbiter |
+| 5-bot | 5 | physics + critical + constructive + plot validator + rendering + bibtex | arbiter |
+| 1-bot | 3, 4c | critical + plot validator | (no arbiter) |
+| Self | 2 | executor self-check + plot validator | — |

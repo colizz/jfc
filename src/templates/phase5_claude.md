@@ -1,21 +1,21 @@
-# Phase 5: Documentation
+# 阶段 5：文档
 
-> Read `methodology/analysis-note.md` for the full AN specification.
-> Read `methodology/03-phases.md` → "Phase 5" for phase requirements.
-> Read `methodology/appendix-plotting.md` for figure standards.
-> Read `methodology/appendix-checklist.md` for the review checklist.
+> 有关完整 AN 规范，请阅读 `methodology/analysis-note.md`。
+> 有关阶段要求，请阅读 `methodology/03-phases.md` → "Phase 5"。
+> 有关图形标准，请阅读 `methodology/appendix-plotting.md`。
+> 有关审阅检查清单，请阅读 `methodology/appendix-checklist.md`。
 
-You are producing the final analysis note for a **{{analysis_type}}** analysis.
+你正在为一个 **{{analysis_type}}** 分析制作最终分析备忘录。
 
-## Phase 5 has three separate sub-tasks
+## 阶段 5 有三个独立的子任务
 
-These should be handled by **separate subagents** in sequence:
+这些应该由**独立子智能体**顺序处理：
 
-### Sub-task 1: Figures (code-writing subagent)
+### 子任务 1：图形（代码编写子智能体）
 
-Produce any AN-specific figures not already generated in Phases 2-4.
-Read data/MC files, write plotting scripts, save to
-`phase5_documentation/outputs/figures/`. Also symlink existing phase figures:
+生成阶段 2-4 中尚未产生的任何 AN 特定图形。
+读取 data/MC 文件，编写绘图脚本，保存到
+`phase5_documentation/outputs/figures/`。还符号链接现有阶段图形：
 
 ```bash
 ln -sf ../../../phase2_exploration/outputs/figures/*.pdf phase5_documentation/outputs/figures/
@@ -25,142 +25,76 @@ ln -sf ../../../phase4_inference/4b_partial/outputs/figures/*.pdf phase5_documen
 ln -sf ../../../phase4_inference/4c_observed/outputs/figures/*.pdf phase5_documentation/outputs/figures/
 ```
 
-The AN typically needs ~30+ figures. Phases 2-4 produce some, but the AN
-usually needs additional per-variable distribution plots, per-cut before/after
-comparisons, and per-systematic impact figures.
+AN 通常需要 ~30+ 张图。阶段 2-4 产生一些，但 AN 通常需要额外的逐变量分布图、逐剪前后比较和逐系统影响图。
 
-**Figure path verification (mandatory).** After aggregating figures, run:
+**图形路径验证（强制）。** 聚合图形后，运行：
 ```bash
 # Verify every figure reference in the AN resolves to a file
 grep -oP 'figures/[^)]+\.pdf' outputs/ANALYSIS_NOTE_5_v*.md | sort -u | while read f; do
   [ -f "outputs/$f" ] || echo "MISSING: $f"
 done
 ```
-Any missing figure is Category A. Fix before proceeding to the AN
-writing subagent.
+任何缺失的图形是 A 类问题。在继续 AN 写作子智能体之前修复。
 
-### Sub-task 2: AN polishing (prose-writing subagent)
+### 子任务 2：AN 润色（正文写作子智能体）
 
-The complete AN already exists from Phase 4a (updated with observed results
-in 4b/4c). **This subagent does NOT rewrite the AN from scratch.** It reads:
-- The existing `ANALYSIS_NOTE_4c_v*.md` (latest version from Phase 4c)
-- All phase artifacts (STRATEGY.md, EXPLORATION.md, SELECTION.md,
-  INFERENCE_EXPECTED.md, INFERENCE_OBSERVED.md)
-- The figures directory (to verify figure references)
-- The conventions files (for completeness checks)
-- The experiment log
+完整的 AN 已从阶段 4a 存在（用 4b/4c 中的观测结果更新）。**此子智能体不从头重写 AN。** 它阅读：
+- 现有的 `ANALYSIS_NOTE_4c_v*.md`（阶段 4c 的最新版本）
+- 所有阶段工件（STRATEGY.md、EXPLORATION.md、SELECTION.md、INFERENCE_EXPECTED.md、INFERENCE_OBSERVED.md）
+- 图形目录（验证图形引用）
+- 约定文件（完整性检查）
+- 实验日志
 
-And produces `outputs/ANALYSIS_NOTE_5_v1.md` by polishing the existing AN.
+并通过润色现有 AN 生成 `outputs/ANALYSIS_NOTE_5_v1.md`。
 
-**This subagent does NOT read data files or write code.** Its tasks:
-- Review the existing AN for completeness against the checklist in
-  `methodology/appendix-checklist.md`
-- Add any missing figure references for Phase 5-produced figures
-- Ensure all diagnostic figures (MVA, per-cut, per-systematic, fit
-  diagnostics, cross-checks) are referenced in the appropriate sections
-- Polish prose quality — fix unclear passages, ensure natural flow,
-  verify every section has adequate introductory text
-- Verify the completeness test: a physicist unfamiliar with the analysis
-  can reproduce every number from the AN alone
+**此子智能体不读取数据文件或编写代码。** 其任务：
+- 对照 `methodology/appendix-checklist.md` 中的检查清单审查现有 AN 的完整性
+- 为阶段 5 生成的图形添加任何缺失的图形引用
+- 确保所有诊断图（MVA、逐剪、逐系统、拟合诊断、交叉检查）在相关章节中被引用
+- 润色正文质量——修复不清楚的段落，确保自然流畅，验证每个章节有充分的原文
+- 验证完整性测试： unfamiliar with the analysis 的物理学家能够仅从 AN 重现每个数字
 
-**The gold standard:** a physicist who has never seen the analysis should
-be able to reproduce every number from the AN alone. Under 30 rendered
-pages is Category A.
+**黄金标准：** 从未见过该分析的物理学家应该能够仅从 AN 重现每个数字。渲染页数少于 30 是 A 类问题。
 
-**Interpretive quality standards (mandatory self-check by note writer):**
+**解释质量标准（笔记撰写者强制自检）：**
 
-1. **Equation count.** Every analysis must contain equations defining:
-   the observable (what is measured), the correction/unfolding procedure
-   (how raw data becomes a physics result), the systematic evaluation
-   formula (how uncertainties are computed), and the fit/extraction model
-   (how parameters are determined). Minimum 4 equations. An AN with
-   zero equations is Category A — it means the reader cannot verify the
-   mathematics independently.
+1. **方程计数。** 每个分析必须包含定义以下内容的方程：可观测量（测量什么）、修正/展开程序（原始数据如何变成物理结果）、系统评估公式（如何计算不确定性）、拟合/提取模型（如何确定参数）。最少 4 个方程。零方程的 AN 是 A 类问题——这意味着读者无法独立验证数学。
 
-2. **Interpretive paragraphs.** After every results table, key figure,
-   or systematic evaluation, include 2-3 sentences interpreting what the
-   numbers mean physically. Don't just report — explain. Is the result
-   consistent with the reference? Is it expected or surprising? What
-   does it tell us? A table of systematic values without physical
-   interpretation is a spreadsheet, not a physics analysis.
+2. **解释段落。** 每个结果表、关键图或系统评估后，包含 2-3 句解释数字的物理意义。不要只是报告——要解释。结果与参考一致吗？符合预期还是令人惊讶？这告诉我们什么？没有物理解释的系统值表是电子表格，不是物理分析。
 
-3. **Validation summary table.** Include a section (or appendix) that
-   tabulates every validation test performed, its outcome (chi2/ndf,
-   p-value, PASS/FAIL), and what it proves. This is the reader's
-   evidence that the analysis is trustworthy. Format:
+3. **验证汇总表。** 包含一个部分（或附录），列出执行的每个验证测试、其结果（chi2/ndf、p 值、PASS/FAIL）及其证明。这是读者信任分析的证据。格式：
    ```
    | Test | Phase | chi2/ndf | p-value | Verdict | What it validates |
    ```
 
-4. **Resolving power statement.** After the final result, state
-   explicitly what deviations the measurement can detect. Example:
-   "With a total uncertainty of 3.8%, this measurement can distinguish
-   predictions differing by more than ~8% at 2-sigma significance."
-   A measurement without a resolving-power statement leaves the reader
-   unable to judge its physics impact.
+4. **分辨率陈述。** 最终结果后，明确说明测量能检测到什么偏差。例如："总不确定性 3.8% → 能在 2-sigma 显著性下区分差异超过 ~8% 的预测。"没有分辨率陈述的测量让读者无法判断其物理影响。
 
-5. **Comparison figure with published results.** At least one figure
-   must overlay the measurement with published values from reference
-   analyses, with chi2 or pull annotation. This figure IS the core
-   physics result — it shows what the measurement adds to existing
-   knowledge. If no published measurement exists for the exact
-   observable, compare to the closest available published result and
-   explain the differences.
+5. **与已发布结果的比较图。** 至少一张图必须在同一轴上叠加测量值与参考分析的已发布值，并带 chi2 或 pull 注释。这张图是核心物理结果——它显示测量为现有知识增加了什么。如果没有精确可观测量的已发布测量，与最接近的可用已发布结果比较并解释差异。
 
-6. **Figure-scrolling test.** Scroll through the figure sequence in the
-   AN without reading any text. Can you follow the complete physics
-   story? The sequence should cover:
-   - Data quality / sample characterization (Phase 2 figures)
-   - Event selection / cut distributions (Phase 3 figures)
-   - Corrections / response / closure (Phase 3-4 figures)
-   - Systematic impacts (Phase 4 figures)
-   - Results with uncertainty bands (Phase 4 figures)
-   - Comparison to published results (Phase 4-5 figures)
-   If any step has no figure, add one or note the gap. If the figure
-   sequence jumps from "selection" to "results" with no correction or
-   validation figures in between, the AN is missing critical visuals.
+6. **图形滚动测试。** 不读任何文本，在 AN 中滚动图形序列。能遵循完整的物理故事吗？序列应涵盖：
+   - 数据质量/样本表征（阶段 2 图形）
+   - 事件选择/剪分布（阶段 3 图形）
+   - 修正/响应/闭包（阶段 3-4 图形）
+   - 系统影响（阶段 4 图形）
+   - 带不确定性带的结果（阶段 4 图形）
+   - 与已发布结果的比较（阶段 4-5 图形）
+   如果任何步骤没有图，添加一个或注明缺口。如果图形序列从"选择"跳到"结果"而中间没有修正或验证图形，AN 缺少关键视觉。
 
-7. **Systematic breakdown figure.** Verify the systematic uncertainties
-   section contains a visual breakdown (waterfall, bar chart, or stacked
-   bars) showing each source's contribution to the total. A summary
-   table alone is insufficient — the visual makes relative magnitudes
-   immediately apparent.
+7. **系统分解图。** 验证系统不确定性章节包含视觉分解（瀑布、条形图或堆叠条）显示每个源对总量的贡献。单独的汇总表是不够的——视觉使相对幅度立即明显。
 
-**Number consistency gate (mandatory before PDF compilation).** The
-note writer (or typesetter) must verify that all numerical results in
-the AN body text and tables match the latest machine-readable outputs
-in `results/*.json`. Specifically:
-- Every systematic uncertainty value in tables must match the JSON
-- Central values in abstract and summary must match JSON
-- Event counts, selection efficiencies, and derived quantities must
-  match the inference artifacts
-Any discrepancy > 1% relative is Category A. This gate exists because
-stale numbers from earlier iterations have propagated to final ANs —
-the human gate caught a 9.3% vs 1.7% discrepancy that passed all
-agent reviews.
+**数字一致性门（PDF 编译前强制）。** 笔记撰写者（或排版者）必须验证 AN 正文和表中的所有数值与 `results/*.json` 中最新的机器可读输出匹配。具体来说：
+- 表中每个系统不确定性值必须与 JSON 匹配
+- 摘要和摘要中的中心值必须与 JSON 匹配
+- 事件计数、选择效率和派生量必须与推理工件匹配
+任何 > 1% 相对差异是 A 类问题。此门存在是因为早期迭代的陈旧数字已传播到最终 AN——人类门捕获了通过所有智能体审阅的 9.3% vs 1.7% 差异。
 
-**No local filesystem paths.** The AN must not contain cluster paths,
-absolute filesystem paths, or machine-specific locations (e.g.,
-`/n/holystore01/LABS/.../ALEPH/`). These are meaningless to a reader and
-expose infrastructure details. Replace with a generic description ("the
-ALEPH open data archive") or omit entirely. The data path belongs in the
-experiment log and `.analysis_config`, not the AN.
+**无本地文件系统路径。** AN 不得包含集群路径、绝对文件系统路径或特定机器的位置（例如 `/n/holystore01/LABS/.../ALEPH/`）。这些对读者毫无意义并暴露基础设施细节。替换为通用描述（"ALEPH 开放数据存档"）或完全省略。数据路径属于实验日志和 `.analysis_config`，不属于 AN。
 
-**Appendix numbering.** Supplementary material (per-period stability
-details, efficiency ratio estimates, limitation indices, design decision
-tables) should use appendix-style headings, not continuation of the main
-section numbering. In the markdown, place these after a comment
-`<!-- Appendices -->` and the typesetting agent will convert them to
-`\appendix` sections (Appendix A, B, C, ...).
+**附录编号。** 补充材料（逐期稳定性细节、效率比估算、限制索引、设计决策表）应使用附录式标题，而不是主章节编号的延续。在 markdown 中，在注释 `<!-- Appendices -->` 后放置这些，排版者智能体将它们转换为 `\appendix` 章节（附录 A、B、C、...）。
 
-**No empty sections rule.** Every section heading (`##`, `###`) must be
-followed by at least one paragraph (2-3 sentences minimum) of prose
-before any figure or table. A bare heading followed immediately by a
-figure reference produces an empty-looking section in the rendered PDF
-and is Category A.
+**无空章节规则。** 每个章节标题（`##`、`###`）在任何图或表之前必须有至少一段（最少 2-3 句）正文。裸标题后直接跟图形引用在渲染的 PDF 中产生空外观的章节，是 A 类问题。
 
-**Automated content gates (mandatory before typesetting).** Run these
-checks on the markdown source. All must pass before Sub-task 3:
+**自动内容门（排版前强制）。** 在 markdown 源上运行这些检查。全部通过后才能进入子任务 3：
 
 ```bash
 MD=$(ls -t outputs/ANALYSIS_NOTE_5_v*.md | head -1)
@@ -193,13 +127,9 @@ echo "Verify these are consistent throughout."
 [ "$FAIL" -eq 0 ] && echo "ALL CONTENT GATES PASSED" || echo "FIX FAILURES BEFORE TYPESETTING"
 ```
 
-**Start in plan mode.** Before writing any prose changes, produce a plan:
-what gaps exist in the current AN, which figures need references added,
-which sections need prose improvement. Execute after the plan is set.
+**从计划模式开始。** 在编写任何正文更改之前，产生一个计划：当前 AN 中存在哪些缺口、哪些图需要添加引用、哪些章节需要正文改进。计划设定后执行。
 
-**Figure composition annotations (mandatory).** When referencing groups of
-related figures, annotate the grouping so the typesetter can merge them
-without re-discovering the relationships:
+**图形组合注释（强制）。** 引用相关图形组时，注释分组以便排版者无需重新发现关系即可合并：
 
 ```markdown
 <!-- COMPOSE: 2x3 grid -->
@@ -208,154 +138,94 @@ without re-discovering the relationships:
 ...
 ```
 
-Use `<!-- COMPOSE: NxM grid -->` for grids, `<!-- COMPOSE: side-by-side -->`
-for pairs (nominal + uncertainty), `<!-- COMPOSE: 1xN row -->` for rows,
-and `<!-- FLAGSHIP -->` for standalone money plots. You have the physics
-context to decide what belongs together — this is a physics grouping
-decision, not a typesetting decision. See `methodology/03-phases.md` →
-Phase 5 "Figure composition annotations" for the full specification.
+对网格使用 `<!-- COMPOSE: NxM grid -->`，对 pairs（标称 + 不确定性）使用 `<!-- COMPOSE: side-by-side -->`，对行使用 `<!-- COMPOSE: 1xN row -->`，对独立 money 图使用 `<!-- FLAGSHIP -->`。你有物理上下文来决定什么应该组合在一起——这是物理分组决策，不是排版决策。见 `methodology/03-phases.md` → Phase 5 "Figure composition annotations" 了解完整规范。
 
-### Sub-task 3: Typesetting (LaTeX expert subagent)
+### 子任务 3：排版（LaTeX 专家子智能体）
 
-**This subagent runs AFTER the AN writing subagent.** Spawn the typesetter
-agent (read `agents/typesetter.md` for the full prompt). Provide the
-phase-stamped filename (e.g., `ANALYSIS_NOTE_5_v1.md`).
+**此子智能体在 AN 写作子智能体之后运行。** 生成排版者智能体（阅读 `agents/typesetter.md` 了解完整提示）。提供带阶段时间戳的文件名（例如 `ANALYSIS_NOTE_5_v1.md`）。
 
-**Phase 5-specific context to pass to the typesetter:**
-- Figure path: `phase5_documentation/outputs/` (Sub-task 1 symlinked
-  all phase figures here)
-- Target: 30-50% reduction in figure count through combination. A
-  65-page AN with 35 standalone figures should become ~45-50 pages
-  with ~15-20 composites plus a handful of standalone flagships.
-- Flagship figures (from Phase 1 strategy) get full-page treatment.
-- If typeset PDF has more standalone figures than composites, the
-  combination was not aggressive enough.
-- **Read note writer composition annotations first.** Search the
-  markdown source for `<!-- COMPOSE: ... -->` and `<!-- FLAGSHIP -->`
-  comments. These tell you which figures to merge and how. Convert
-  each annotated group to side-by-side `\includegraphics` calls
-  with `\hspace{0.01-0.02\linewidth}` gaps inside a single
-  `\begin{figure}` environment. Do NOT use `\subfloat` — use the
-  `\includegraphics` + `\hspace` pattern with unified captions
-  containing (a)/(b)/(c) labels. This is your primary grouping
-  input — the merge scan below is a safety net for anything the
-  note writer missed.
-- **Mandatory merge scan (safety net).** After processing annotations,
-  scan the remaining ungrouped figures and identify:
-  **(a)** Runs of 3+ sequential figures that share the same
-  axes/layout and differ only in a label or parameter (e.g.,
-  per-angular-range EEC spectra, per-variable data/MC,
-  per-systematic shifts).
-  **(b)** Nominal + uncertainty pairs — any 2D map (migration,
-  response, correction, efficiency) immediately followed by its
-  uncertainty or relative-uncertainty map. These share the same
-  binning axes and MUST be placed side-by-side as (a)/(b) panels
-  in a single `figure` environment. Look for filenames or captions containing
-  "uncertainty", "error", "sigma", "stat_unc", "rel_unc".
-  Leaving either pattern as standalone figures is Category A.
-- **Uncertainty sanity gate.** While reviewing rendered figures, flag
-  any figure where error bars are visibly larger than the signal or
-  span the full y-axis range. This usually indicates missing explicit
-  `yerr` on derived quantities. Such figures are Category A — return
-  them to the figure subagent for correction before proceeding.
-- **Iterate until it looks right.** The typesetter must compile the
-  PDF, read it, and fix any visual issues — then recompile and
-  re-read. Repeat until the output passes visual inspection (max 3
-  iterations). A single compile-and-ship pass is not acceptable.
-  Check: composite panel sizing is consistent, no overflow, text is
-  legible at rendered size, page breaks are sensible.
+**传递给排版者的阶段 5 特定上下文：**
+- 图形路径：`phase5_documentation/outputs/`（子任务 1 符号链接了所有阶段图形到这里）
+- 目标：通过组合减少 30-50% 的图形数量。65 页 AN 与 35 张独立图形应该变成 ~45-50 页与 ~15-20 张组合图加少数独立旗舰图。
+- 旗舰图形（来自阶段 1 战略）获得全页处理。
+- 如果排版 PDF 的独立图形多于组合图，组合不够激进。
+- **首先阅读笔记撰写者组合注释。** 在 markdown 源中搜索 `<!-- COMPOSE: ... -->` 和 `<!-- FLAGSHIP -->` 注释。这些告诉你合并哪些图形以及如何合并。将每个注释组转换为带有 `\hspace{0.01-0.02\linewidth}` 间隙的单一 `\begin{figure}` 环境中的并排 `\includegraphics` 调用。不要使用 `\subfloat`——使用带统一 caption 包含 (a)/(b)/(c) 标签的 `\includegraphics` + `\hspace` 模式。这是你的主要分组输入——下面的合并扫描是安全网，用于笔记撰写者遗漏的任何内容。
+- **强制合并扫描（安全网）。** 处理注释后，扫描剩余未分组的图形并识别：
+  **(a)** 3+ 个连续图形共享相同轴/布局且仅在标签或参数上不同（例如，逐角度范围 EEC 光谱、逐变量数据/MC、逐系统移动）。
+  **(b)** 标称 + 不确定性对——任何 2D 图（迁移、响应、修正、效率）立即跟随其不确定性或相对不确定性图。这些共享相同的 binning 轴，必须作为 (a)/(b) 面板并排放置在单个 `figure` 环境中。寻找文件名或 caption 中包含"uncertainty"、"error"、"sigma"、"stat_unc"、"rel_unc"的内容。将任一模式保留为独立图形是 A 类问题。
+- **不确定性理智门。** 审阅渲染图形时，标记任何误差线明显大于信号或跨越整个 y 轴范围的图形。这通常表示派生量上缺少显式 `yerr`。这样的图形是 A 类问题——在继续之前将它们返回给图形子智能体更正。
+- **迭代直到看起来正确。** 排版者必须编译 PDF、阅读它并修复任何视觉问题——然后重新编译和重新阅读。重复直到输出通过视觉检查（最多 3 次迭代）。单次编译和发货是不可接受的。检查：组合面板大小一致、无溢出、文本在渲染大小下可读、分页合理。
 
-**Verification (after typesetter completes):**
-- All figures render (no broken placeholders)
-- No content overflows page boundaries
-- Cross-references resolve (no "??") — `grep '??' ANALYSIS_NOTE.log` = 0
-- Citations resolve (no "[?]")
-- **TOC page numbers match actual PDF** — spot-check the first appendix
-  entry and two body sections against the rendered PDF page numbers
-- Page count in 50-100 range
-- Figure captions >= 2 sentences each
-- Tables fit within margins
-- No duplicate table headers
-- No local filesystem paths in body text
-- Abstract before TOC, unnumbered
-- References section unnumbered
-- Appendix sections use letter numbering (A, B, C)
-- **No `\subfloat` in .tex** — use `\includegraphics` composites
-- More composite figures than standalone (excluding flagships)
-- No runs of 3+ sequential standalone figures of the same type
-- No figures with error bars visibly larger than the signal (yerr sanity)
-- **No `$\pm$` with visible dollar signs** — grep the .tex for `\$\pm\$`
-- **All composite figures preserve both original labels** — every merged
-  figure's `\label{fig:...}` appears in the .tex (as `\phantomsection\label`)
-- **Title renders math correctly** — check page 1 for literal "sqrt(s)"
-  or "$\sqrt{s}$" with visible dollar signs
-- **Change log is ≤ 1 page** — if longer, condense or move to appendix
-- **≥ 15 unique references** in the bibliography
+**验证（排版者完成后）：**
+- 所有图形渲染（无破碎占位符）
+- 无内容溢出页面边界
+- 交叉引用解析（无"??"）—— `grep '??' ANALYSIS_NOTE.log` = 0
+- 引用解析（无"[?]"）
+- **TOC 页码与实际 PDF 匹配**——抽查第一个附录条目和正文中的两个章节与渲染 PDF 页码对比
+- 页数在 50-100 范围内
+- 图形 caption >= 2 句
+- 表格适合边距
+- 无重复表头
+- 正文无本地文件系统路径
+- 摘要在 TOC 之前，不编号
+- 引用章节不编号
+- 附录章节使用字母编号（A、B、C）
+- **.tex 中无 `\subfloat`**——使用 `\includegraphics` 组合
+- 组合图形多于独立图形（不包括旗舰）
+- 无 3+ 个同类型连续独立图形
+- 无误差线明显大于信号的图形（yerr 理智）
+- **无带可见美元符号的 `$\pm$`**——在 .tex 中 grep `\$\pm\$`
+- **所有组合图形保留两个原始标签**——每个合并图形的 `\label{fig:...}` 出现在 .tex 中（作为 `\phantomsection\label`）
+- **标题正确渲染数学**——检查第 1 页是否有字面 "sqrt(s)" 或带可见美元符号的 "$\sqrt{s}$"
+- **变更日志 ≤ 1 页**——如果更长，压缩或移到附录
+- **参考文献中 >= 15 个唯一引用**
 
-## Output artifacts
+## 输出工件
 
-- `outputs/ANALYSIS_NOTE_5_v1.md` — pandoc-compatible markdown (from sub-task 2)
-- `outputs/ANALYSIS_NOTE_5_v1.tex` — typeset LaTeX (from sub-task 3)
-- `outputs/ANALYSIS_NOTE_5_v1.pdf` — final compiled PDF (from sub-task 3)
+- `outputs/ANALYSIS_NOTE_5_v1.md` — pandoc 兼容的 markdown（来自子任务 2）
+- `outputs/ANALYSIS_NOTE_5_v1.tex` — 排版 LaTeX（来自子任务 3）
+- `outputs/ANALYSIS_NOTE_5_v1.pdf` — 最终编译 PDF（来自子任务 3）
 
-## Methodology references
+## 方法论参考
 
-- AN specification: `methodology/analysis-note.md`
-- Review protocol: `methodology/06-review.md` → §6.2 (5-bot), §6.4
-- Plotting / captions: `methodology/appendix-plotting.md`
-- Checklist: `methodology/appendix-checklist.md`
+- AN 规范：`methodology/analysis-note.md`
+- 审阅协议：`methodology/06-review.md` → §6.2 (5-bot), §6.4
+- 绘图/caption：`methodology/appendix-plotting.md`
+- 检查清单：`methodology/appendix-checklist.md`
 
-## Pre-review gate
+## 审阅前门
 
-Before submitting for review, these must succeed:
-1. `pixi run all` — full analysis chain reproduces from scratch
-2. PDF compiles with all figures rendering (the typesetting agent
-   handles this as part of sub-task 3)
+提交审阅前，这些必须成功：
+1. `pixi run all` — 完整分析链从头重现
+2. PDF 编译所有图形渲染（排版者智能体作为子任务 3 的一部分处理）
 
-If either fails, fix it before requesting review.
+任一失败，在请求审阅前修复。
 
-## Analysis note structure
+## 分析备忘录结构
 
-The AN must be **pandoc-compatible markdown** (see root CLAUDE.md for syntax).
-See `methodology/analysis-note.md` for the full AN specification including
-all 12 required sections, depth calibration, completeness test, and
-bibliography requirements.
+AN 必须是**pandoc 兼容的 markdown**（见 root CLAUDE.md 了解语法）。
+见 `methodology/analysis-note.md` 了解包括所有 12 个必需章节、深度校准、完整性测试和参考要求。
 
-**Cross-references and citations (quick reference):**
-- Figures: `![Caption](figures/name.pdf){#fig:name}` → `@fig:name`
-- At sentence start: `Figure @fig:name`. Never `[-@fig:...]`.
-- Citations: `[@key]` with `references.bib`. BibTeX must include `doi`,
-  `url`, `eprint` fields. Use `unsrt`-style. Use `get_paper` for metadata.
-- Tables: `{#tbl:name}` / `@tbl:name`. Equations: `{#eq:name}` / `@eq:name`.
+**交叉引用和引用（快速参考）：**
+- 图形：`![Caption](figures/name.pdf){#fig:name}` → `@fig:name`
+- 句首：`Figure @fig:name`。永远不 `[-@fig:...]`。
+- 引用：`[@key]` 带 `references.bib`。BibTeX 必须包含 `doi`、`url`、`eprint` 字段。使用 `unsrt` 风格。使用 `get_paper` 获取元数据。
+- 表格：`{#tbl:name}` / `@tbl:name`。方程：`{#eq:name}` / `@eq:name`。
 
-## Key requirements
+## 关键要求
 
-- **The AN is the complete record — not an executive summary.** Every detail
-  needed to reproduce the analysis must be present.
-- **Depth calibration.** ~50-100 rendered pages. Under 30 = Category A.
-  Rule of thumb: every cut needs a distribution plot, every systematic needs
-  an impact figure, every cross-check needs a comparison plot.
-- **Per-systematic subsections.** Each source gets its own subsection
-  written in running prose: physical origin, evaluation method, numerical
-  impact, and interpretation. Do NOT use bold-labeled paragraph headings
-  ("**Origin:**", "**Method:**") — write natural prose that reads like an
-  analysis note, not a form.
-- **Figure captions.** Follow `<Plot name>. <2-5 sentence description.>`
-  Anything under two sentences is Category A.
-- **Table formatting.** No monospace overflow. Short labels, consistent
-  numeric precision. Test with `build-pdf`.
-- **Derived quantity viability.** Don't quote results with >3-sigma pulls from
-  well-measured values without quantitative explanation (§6.8). Document
-  as "not reliably extractable" when appropriate.
-- **Completeness test.** A physicist unfamiliar with the analysis can
-  reproduce every number from the AN alone.
-- **Machine-readable results.** `results/` directory with CSV/JSON for
-  spectra, uncertainties, and covariance matrices.
+- **AN 是完整记录——不是执行摘要。** 重现分析所需的每个细节必须存在。
+- **深度校准。** ~50-100 渲染页。少于 30 = A 类问题。经验法则：每个剪需要分布图、每个系统需要影响图、每个交叉检查需要比较图。
+- **逐系统子章节。** 每个源获得自己的子章节，用运行正文撰写：物理起源、评估方法、数值影响和解释。不要使用粗体标签段落标题（"**Origin:**"、"**Method:**"）——写自然的正文，像分析备忘录一样阅读，而不是表格。
+- **图形 caption。** 遵循 `<Plot name>. <2-5 句描述。>` 任何少于两句是 A 类问题。
+- **表格格式。** 无等宽溢出。短标签、一致数值精度。用 `build-pdf` 测试。
+- **派生量可行性。** 不要引用与良好测量值有 >3-sigma pull 的结果而没有定量解释（§6.8）。在适当时候记录为"无法可靠提取"。
+- **完整性测试。** 不熟悉该分析的物理学家可以仅从 AN 重现每个数字。
+- **机器可读结果。** 带光谱、不确定性和协方差矩阵的 CSV/JSON 的 `results/` 目录。
 
-## Review
+## 审阅
 
-**5-bot review** — see `methodology/06-review.md` for protocol.
-The rendering reviewer inspects the **typeset PDF** (from sub-task 3),
-not the raw pandoc output.
-Write findings to `review/{role}/` using session-named files
-(see `methodology/appendix-sessions.md` for naming conventions).
+**5-bot 审阅** — 参见 `methodology/06-review.md` 了解协议。
+渲染审阅者检查**排版 PDF**（来自子任务 3），不是原始 pandoc 输出。
+将发现写入 `review/{role}/` 使用会话命名的文件
+（见 `methodology/appendix-sessions.md` 了解命名约定）。

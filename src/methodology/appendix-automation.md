@@ -1,30 +1,26 @@
-## Automation
+## 自动化
 
-> See `appendix-prompts.md` for the literal prompt templates used in `run_agent` calls.
-> See `appendix-sessions.md` for the directory layout this script populates.
-> See `03a-orchestration.md` for the architectural rationale.
+> 有关 `run_agent` 调用中使用的字面提示模板，请参见 `appendix-prompts.md`。
+> 有关此脚本填充的目录布局，请参见 `appendix-sessions.md`。
+> 有关架构原理，请参见 `03a-orchestration.md`。
 
-The following pseudocode illustrates the orchestration logic. It is not a
-runnable script — helper functions like `find_latest_artifact`, `extract_decision`,
-and `present_for_human_review` are orchestrator responsibilities whose
-implementation depends on the agent system. The logic and control flow are
-what matter.
+以下伪代码说明了编排逻辑。它不是可运行脚本——像 `find_latest_artifact`、`extract_decision` 和 `present_for_human_review` 这样的辅助函数是编排者的责任，其实现取决于智能体系统。重要的是逻辑和控制流。
 
 ```bash
 # --- Configuration ---
 
-# Hard cap on review iterations. Correctness is the real termination condition
-# (arbiter PASS or reviewer finding no Category A issues), but this prevents
-# infinite loops if something goes pathologically wrong.
+# Review iterations 的硬上限。正确性是真正的终止条件
+# (arbiter PASS 或 reviewer 发现没有 A 类问题)，但这可以防止
+# 如果事情病理性地出错时的无限循环。
 max_review_iterations=${MAX_REVIEW_ITER:-10}
 
 # --- Session naming ---
 
-# Pool of human first names. The orchestrator picks randomly without
-# replacement within an analysis run. See "Agent Session Identity" above.
+# 人类名字池。编排者在分析运行内随机挑选，不
+# 替换。见上面的"Agent Session Identity"。
 pick_session_name() {
-  # Returns an unused name from the pool. Implementation detail —
-  # any unique-per-run naming scheme works.
+  # 从池中返回一个未使用的名字。实现细节——
+  # 任何唯一每运行的命名方案都可以。
   echo "$(shuf -n1 names_pool.txt)"
 }
 

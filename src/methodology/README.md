@@ -1,42 +1,58 @@
-# Methodology Specification
+## 9. 多通道分析
 
-## Structure
+许多 HEP 分析涉及具有不同最终状态（例如，ttH 与 0-lepton、1-lepton、2-lepton 通道，
+或 Zh 与 vv+bb、ll+bb、qq+bb 通道）的多个通道。方法论如下处理：
 
-The spec is organized into three tiers:
+**阶段 1（战略）** 定义通道分解：
+- 包含哪些通道，带物理动机
+- 如何定义通道以确保无事件重叠（正交选择）
+- 哪些校准和系统不确定性跨通道共享
+  （例如，喷注能量修正、b 标签、亮度）
+- 哪些是通道特定的（例如，仅适用于轻子通道的轻子 ID）
 
-### Tier 1: Core physics analysis — "what to do"
-- `03-phases.md` — Phase 1–5 definitions (requirements, deliverables, gates)
-- `04-blinding.md` — Staged unblinding protocol
-- `09-multichannel.md` — Multi-channel analysis guidance
+**阶段 2–3** 可以按通道进行，可能并行：
+- 每个通道有自己的探索、选择和背景建模
+- 共享校准（b 标签效率、能量标度）开发一次并被所有通道引用
+- 每个通道产生自己的工件（例如 `SELECTION_CHANNEL_A.md`、`SELECTION_CHANNEL_B.md`）
+- 合并工件记录重叠检查（通道间无事件共享）并总结跨通道一致性
 
-### Tier 2: Process and scaffolding — "how to manage it"
-- `01-principles.md` — Scope and design principles
-- `02-inputs.md` — Physics prompt, RAG retrieval
-- `03a-orchestration.md` — Orchestrator loop, subagent management, context, scaling
-- `05-artifacts.md` — Artifact format and experiment log
-- `06-review.md` — Review protocol (classification, iteration, per-phase focus)
-- `12-downscoping.md` — Scope management and feasibility
+**共享子分析（校准）：** 一些分析组件不是通道特定的——
+它们是自己产生所有通道消费的校准工件的迷你分析。示例：
 
-### Tier 3: Craft — "how to write good code, notes, and plots"
-- `07-tools.md` — Tool preferences, paradigms, scale-out patterns
-- `11-coding.md` — Git, code quality, testing, pixi tasks
-- `appendix-plotting.md` — Figure template, sizing, labels, styling
-- `appendix-heuristics.md` — Tool idioms (agent-maintained)
+- **喷注能量修正：** 从数据派生修正因子，测量残余不确定性 →
+  产生修正函数 + 系统变化
+- **b 标签校准：** 使用标签-探测或类似方法从数据测量 b 标签效率 →
+  产生比例因子 + 每个工作点的不确定性
+- **触发效率：** 从数据测量 turn-on 曲线 → 产生效率图 + 不确定性
+- **亮度：** 通常由实验提供，但可能需要验证
 
-### Appendices — reference material
-- `analysis-note.md` — Analysis note specification (required sections, depth, bibliography)
-- `appendix-dependencies.md` — Phase dependency graph
-- `appendix-checklist.md` — Per-phase artifact checklists
+每个共享子分析：
+- 有自己的实验日志和工件（例如 `CALIBRATION_<NAME>.md`）
+- 遵循与阶段相同的结构（方法、结果、验证、代码）
+- 产生带有**中心值 + 不确定性**的校准工件，通道作为输入消费
+- 不确定性作为系统项在拟合模型中传播到阶段 4
+- **必须展示其效果。** 校准工件应包含前/后比较，
+  显示校准如何改善与数据的一致性（例如，能量校准应显示改善的质量峰分辨力或位置）；
+  效率校准应在相关可观测上显示更好的数据/MC 一致性。
+  具体比较取决于正在校准什么——智能体选择信息最丰富的展示。
 
-### Appendices — operational (agent execution)
-- `appendix-prompts.md` — Literal prompt templates for each agent role
-- `appendix-automation.md` — Orchestration pseudocode (review tiers, pipeline flow)
-- `appendix-sessions.md` — Session naming, directory layout, isolation model
-- `appendix-integration.md` — RAG/MCP setup, Claude Code team mapping (platform-specific)
+校准不接收自己的专用审阅层级。相反，它们通过两种机制验证质量：
+(1) 校准工件自己的前/后图提供不言自明的验证，
+(2) 下游阶段审阅（阶段 3 选择、阶段 4a 推理）可以通过上游反馈
+或在结果不一致时通过回归机制标记校准问题。
+产生可疑比例因子或不确定性的校准会在下游作为数据/MC 不一致
+或拟合病理浮现。
 
-## Reading guide
+共享子分析在阶段 1（战略）或阶段 2（探索，当智能体发现需要哪些校准时）识别。
+它们与通道特定阶段 2–3 工作并行或在其之前运行。
+可以分配给专用智能体会话。
 
-- **For a new analysis:** Read Tier 1 (phases, blinding) to understand what each phase does
-- **For orchestration:** Read §3a for the architecture, then appendix-prompts/automation/sessions for operational details
-- **For coding:** Read Tier 3 for tool choices, code style, and plotting rules
-- **Templates** (`src/templates/`) are thin entry points pointing to these files
+**阶段 4** 在单个统计模型中组合通道：
+- 拟合模型同时包含所有通道
+- 相关系统不确定性（包括共享校准）使用跨通道的共享杂散参数
+- 组合预期灵敏度是主要优值
+- 也报告每个通道的结果用于诊断
+
+通道结构是战略决策——智能体在阶段 1 中提出，战略审阅评估这是否有意义。
+
+---

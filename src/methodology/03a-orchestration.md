@@ -1,132 +1,119 @@
-## 3a. Orchestration and Agent Architecture
+## 3a. 编排和智能体架构
 
 ---
 
-### 3a.1 Orchestrator Architecture
+### 3a.1 编排器架构
 
-The orchestrator is a **thin coordinator** — it spawns subagents, reads
-summaries, makes phase-transition decisions, and commits. It never writes
-analysis code, produces figures, or debugs. Subagent contexts are discarded
-after each phase; the orchestrator stays small.
+编排器是**薄协调器**——它生成子智能体、读取摘要、
+做出阶段转换决策并提交。它从不编写分析代码、产生图形或调试。
+子智能体上下文在每个阶段后丢弃；编排器保持小。
 
-**The orchestrator loop** is EXECUTE → REVIEW → CHECK → COMMIT → ADVANCE.
-The canonical loop (with human gates, anti-patterns) lives in
-`templates/root_claude.md` (auto-loaded at runtime). This section provides
-architectural rationale; the template provides operational instructions.
+**编排器循环**是 EXECUTE → REVIEW → CHECK → COMMIT → ADVANCE。
+规范循环（带人工门、抗模式）在
+`templates/root_claude.md`（运行时自动加载）中。
+本节提供架构理由；模板提供操作说明。
 
-**Review is always by subagent.** Self-review is not acceptable except for
-Phase 2. All other phases require independent reviewer agents.
+**审阅始终由子智能体执行。** 除了阶段 2，自审不可接受。
+所有其他阶段需要独立审阅者智能体。
 
-**Anti-patterns:** Skipping phases. Writing code as orchestrator. Accepting
-weak reviews to save tokens. Spawning subagents without `model: "opus"`.
+**抗模式：** 跳过阶段。作为编排器编写代码。
+接受弱审阅以节省 token。在没有 `model: "opus"` 的情况下生成子智能体。
 
-**Binding commitment tracking.** The orchestrator must maintain awareness
-of all "Will implement" commitments from the Phase 1 strategy. At each
-phase gate, verify that all commitments scheduled for that phase have
-been fulfilled. Unfulfilled binding commitments are Category A at review
-regardless of whether the reviewer catches them — the orchestrator is
-the last line of defense. When a commitment is deferred (e.g., generator
-comparison moved from Phase 4a to 4b), the deferral must be explicitly
-documented with justification and a hard deadline. Commitments cannot be
-deferred indefinitely.
+**绑定承诺跟踪。** 编排器必须保持对阶段 1 战略中所有"将实施"承诺的意识。
+在每个阶段门，验证所有计划在该阶段完成的承诺都已履行。
+无论审阅者是否捕获，未履行的绑定承诺在审阅时是 A 类——
+编排器是最后一道防线。当承诺被推迟时（例如，生成器比较从阶段 4a 移到 4b），
+推迟必须有明确记录的理由和硬截止日期。承诺不能无限期推迟。
 
 ---
 
-### 3a.2 Subagent Roles and Context
+### 3a.2 子智能体角色和上下文
 
-Subagents are **executors** or **reviewers**. Each receives curated context
-(§3a.4). See `appendix-prompts.md` for literal prompt templates.
+子智能体是**执行者**或**审阅者**。每个接收策展的上下文（§3a.4）。
+见 `appendix-prompts.md` 了解字面提示模板。
 
-**Executors** receive phase CLAUDE.md, upstream artifacts, experiment log,
-conventions. They work plan-then-code: `plan.md` first, then code in `src/`,
-figures in `outputs/figures/`, artifact last.
+**执行者**接收阶段 CLAUDE.md、上游工件、实验日志、惯例。
+它们按 plan-then-code 工作：先 `plan.md`，然后是 `src/` 中的代码、
+`outputs/figures/` 中的图形，最后是工件。
 
-**Reviewers:**
+**审阅者：**
 
-| Role | Context | Goal |
+| 角色 | 上下文 | 目标 |
 |------|---------|------|
-| Physics reviewer | Physics prompt + artifact only | "Would I approve this for publication?" |
-| Critical reviewer | Full context + conventions + RAG corpus | Find all flaws in correctness and completeness |
-| Constructive reviewer | Same as critical (including RAG) | Strengthen: clarity, validation, presentation |
-| Arbiter | All reviews + artifact + conventions | PASS / ITERATE / ESCALATE |
+| 物理审阅者 | 仅物理提示 + 工件 | "我会批准这个发表吗？" |
+| 批判审阅者 | 完整上下文 + 惯例 + RAG 语料库 | 找出正确性和完整性中的所有缺陷 |
+| 建设性审阅者 | 与批判相同（包括 RAG） | 加强：清晰度、验证、呈现 |
+| 裁决者 | 所有审阅 + 工件 + 惯例 | 通过 / 迭代 / 上报 |
 
-**Reviewer RAG access.** Critical and constructive reviewers have access
-to the experiment corpus (MCP tools). They should query it to verify claims,
-check how reference analyses handled similar concerns, and identify
-published standards. When a reviewer encounters a questionable approach
-(e.g., a flat systematic estimate, a novel validation criterion), they
-should search for how this was handled in published analyses before
-accepting or rejecting it.
+**审阅者 RAG 访问。** 批判和建设性审阅者可以访问实验语料库（MCP 工具）。
+他们应该查询它以验证声明、检查参考分析如何处理类似问题，
+并识别已发布的标准。当审阅者遇到可疑方法时
+（例如，平系统估计、新的验证标准），在接受或拒绝之前，
+他们应该搜索已发布的分析如何处理这个。
 
-**4-bot review:** first three in parallel, then arbiter. See §6.2–6.4 for
-the full protocol. The bar is high: ITERATE liberally.
+**4-bot 审阅：** 前三个并行，然后是裁决者。见 §6.2–6.4 了解完整协议。
+标准很高：自由迭代。
 
 ---
 
-### 3a.3 Health Monitoring
+### 3a.3 健康监控
 
-- **Commit before spawning** each subagent (checkpoint).
-- **Monitor agent progress.** If an agent produces no output or commits
-  for a sustained period, check logs before respawning.
-- **Context splitting** for Phase 4b/5: separate subagents for statistical analysis and AN writing.
-- **Phase 4/5 execution pipeline.** At sub-phases that produce or update
-  the AN (4a, 4b, 4c, 5), keep statistical analysis, AN writing, and
-  typesetting as separate concerns. The PDF must exist before review
-  begins at 4a and 4b. The review panel reads the PDF. How the
-  orchestrator structures the work (separate agents, combined passes)
-  is a judgment call based on context pressure and task complexity.
-- **Session logs survive crashes.** Every agent writes an incremental
-  session log to `logs/` as it works (see `appendix-sessions.md`). If an
-  agent is terminated or crashes, the log up to that point is on disk.
-  The orchestrator should check the session log after a stalled agent is
-  killed to understand what was accomplished before respawning.
+- **在生成每个子智能体之前提交**（检查点）。
+- **监控智能体进度。** 如果智能体长时间没有输出或提交，
+  在重新生成之前检查日志。
+- **上下文拆分** 用于阶段 4b/5：统计分析和 AN 撰写的单独子智能体。
+- **阶段 4/5 执行管道。** 在产生或更新 AN 的子阶段（4a、4b、4c、5），
+  将统计分析、AN 撰写和排版保持为独立关注点。
+  PDF 必须在 4a 和 4b 审阅开始之前存在。审阅面板读取 PDF。
+  编排器如何构建工作（单独智能体、组合通过）是通过上下文压力和任务复杂性
+  的判断调用。
+- **会话日志在崩溃中存活。** 每个智能体在工作是将增量会话日志写入 `logs/`
+  （见 `appendix-sessions.md`）。如果智能体被终止或崩溃，
+  日志到那时为止已在磁盘上。编排器应该在杀死卡住的智能体后
+  检查会话日志以了解在重新生成之前完成了什么。
 
 ---
 
-### 3a.4 Context Management
+### 3a.4 上下文管理
 
-**Artifacts are the only handoff.** No conversation history, no shared
-variables. Each session starts from artifacts + instructions.
+**工件是唯一的交接。** 没有对话历史，没有共享变量。
+每个会话从工件 + 说明开始。
 
-**Three context layers per agent:**
+**每个智能体三层上下文：**
 
-1. **Bird's-eye framing (~1 page):** physics prompt, analysis type, current
-   phase, applicable conventions, end goal (publication-quality AN).
-2. **Relevant methodology sections (~2-5 pages):**
+1. **鸟瞰框架（约 1 页）：** 物理提示、分析类型、当前阶段、
+   适用惯例、最终目标（可发布的 AN）。
+2. **相关方法论部分（约 2-5 页）：**
 
-| Role | Sections |
+| 角色 | 部分 |
 |------|----------|
-| Phase 1 executor | §1, §2, §3 (Phase 1), §5, §7 |
-| Phase 2 executor | §3 (Phase 2), §5, §7, Appendix D |
-| Phase 3 executor | §3 (Phase 3), §5, §7, §11, Appendix D |
-| Phase 4 executor | §3 (Phase 4), §4, §5, §7, §11, Appendix D |
-| Phase 5 executor | §3 (Phase 5), §5, Appendix D |
-| 4/5-bot reviewer | §6, applicable phase from §3, conventions, checklist |
-| 1-bot reviewer | §6, applicable phase from §3, conventions |
-| Arbiter | §6, conventions |
+| 阶段 1 执行者 | §1、§2、§3（阶段 1）、§5、§7 |
+| 阶段 2 执行者 | §3（阶段 2）、§5、§7、附录 D |
+| 阶段 3 执行者 | §3（阶段 3）、§5、§7、§11、附录 D |
+| 阶段 4 执行者 | §3（阶段 4）、§4、§5、§7、§11、附录 D |
+| 阶段 5 执行者 | §3（阶段 5）、§5、附录 D |
+| 4/5-bot 审阅者 | §6、§3 适用阶段、惯例、检查清单 |
+| 1-bot 审阅者 | §6、§3 适用阶段、惯例 |
+| 裁决者 | §6、惯例 |
 
-3. **Upstream artifacts (~2-10 pages):** prior phase artifacts + experiment
-   log if continuing within a phase.
+3. **上游工件（约 2-10 页）：** 之前阶段工件 +
+   如继续则在阶段内的实验日志。
 
-**Context budget:** ~20-30 pages max at Phase 5. Summarize artifacts
-exceeding ~5 pages. Experiment log consulted on demand, not loaded in full.
+**上下文预算：** 阶段 5 最多约 20-30 页。
+总结超过约 5 页的工件。实验日志按需咨询，不默认全部加载。
 
-**Artifacts before speed.** When context pressure mounts, write the current
-artifact and stop cleanly. Never skip an artifact to "save context."
-
----
-
-### 3a.5 Parallelism and Sub-delegation
-
-- **Within a phase:** parallel sub-agents writing to separate directories,
-  consolidated before review.
-- **Across phases:** sequential (Phase N reads Phase N-1 artifact).
-- **Per-channel:** channel-specific work in Phases 2-3 can run in parallel.
-
-**Sub-delegation within a phase:** Delegate compute-heavy tasks (MVA
-training, systematic evaluation, plot generation, closure tests) to
-sub-agents. The executor coordinates and integrates. Sub-agents handle
-execution; the executor retains judgment (which backgrounds, whether
-closure tests pass).
+**工件优先于速度。** 当上下文压力增加时，写当前工件然后干净地停止。
+永远不要跳过工件来"节省上下文"。
 
 ---
+
+### 3a.5 并行和子委托
+
+- **在一个阶段内：** 并行子智能体写入独立目录，在审阅前合并。
+- **跨阶段：** 顺序的（阶段 N 读取阶段 N-1 工件）。
+- **按通道：** 阶段 2-3 中的通道特定工作可以并行运行。
+
+**阶段内的子委托：** 委托计算密集型任务（MVA 训练、
+系统评估、图形生成、闭合测试）给子智能体。
+执行者协调和整合。子智能体处理执行；
+执行者保留判断（哪些背景、闭合测试是否通过）。

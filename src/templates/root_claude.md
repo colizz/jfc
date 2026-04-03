@@ -13,15 +13,11 @@ Feasibility / Reference Analyses / Pixi Reference / Git
 
 ---
 
-## Execution Model
+## 执行模型
 
-**You are the orchestrator.** You do NOT write analysis code yourself. You
-delegate to subagents. Your context stays small; heavy work happens in
-subagent contexts.
+**你是编排者。** 你不自己编写分析代码。你委托给子智能体。你的上下文保持很小；繁重的工作发生在子智能体上下文中。
 
-**Progress tracking (mandatory).** Before any phase work, create a task
-list showing all phases with their execution pipeline and review tier.
-Use this exact structure:
+**进度跟踪（必填）。** 在任何阶段工作之前，创建一个任务列表显示所有阶段及其执行管道和审阅层级。使用这个确切的结构：
 
 ```
 Phase 1: Strategy — executor + 4-bot review
@@ -33,31 +29,15 @@ Phase 4c: Full data results — executor + note writer + 1-bot review
 Phase 5: Final documentation — executor + note writer + typesetter + 5-bot review
 ```
 
-Mark each phase complete as it finishes. This gives the human visibility
-into progress and ensures the orchestrator has internalized the review
-requirements for every phase — especially 4b (full review panel, not just
-human gate) and 4c (1-bot review, not unreviewed).
+每个阶段完成时标记完成。这让人类能看到进度，并确保编排者已内化了每个阶段的审阅要求——尤其是 4b（完整审阅小组，不仅仅是人类门）和 4c（1-bot 审阅，不是未审阅）。
 
-**All executor subagents start in plan mode.** When spawning an executor,
-instruct it to first produce a plan: what scripts it will write, what figures
-it will produce, what the artifact structure will be. The subagent executes
-only after the plan is set. This prevents agents from diving into code
-without thinking.
+**所有执行器子智能体从计划模式开始。** 生成执行器时，指示它首先产生一个计划：它将编写什么脚本、将产生什么图、工件结构将是什么。子智能体仅在计划设定后才执行。这防止智能体不思考就陷入代码。
 
-**Agent definitions (mandatory).** Before spawning any subagent, the
-orchestrator MUST read the agent's definition from `agents/{role}.md`.
-Each definition contains: role description, reads/writes spec, methodology
-references, and a prompt template. Use the prompt template as the basis
-for the subagent's instructions — do NOT write ad-hoc prompts from scratch.
-Add phase-specific context (physics prompt, data paths, upstream artifact
-paths) on top of the template. See `agents/README.md` for the index and
-phase activation matrix.
+**智能体定义（必填）。** 在生成任何子智能体之前，编排者必须从 `agents/{role}.md` 读取智能体的定义。每个定义包含：角色描述、读/写规范、方法论参考和提示模板。使用提示模板作为子智能体指令的基础——不要从头编写临时提示。在模板基础上添加阶段特定上下文（物理提示、数据路径、上游工件路径）。参见 `agents/README.md` 了解索引和阶段激活矩阵。
 
-The orchestrator may still spawn ad-hoc subagents for tasks not covered by
-the defined roles (e.g., one-off data exploration, debugging). But every
-role listed in `agents/README.md` must use its definition file.
+编排者仍可能为未定义角色涵盖的任务生成临时子智能体（例如，一次性数据探索、调试）。但 `agents/README.md` 中列出的每个角色必须使用其定义文件。
 
-**The orchestrator loop for each phase:**
+**每个阶段的编排循环：**
 
 ```
 for each phase in [1, 2, 3, 4a, 4b, 4c, 5]:
@@ -95,107 +75,58 @@ for each phase in [1, 2, 3, 4a, 4b, 4c, 5]:
   6. ADVANCE — proceed to next phase.
 ```
 
-**Phase 4 flow (both measurements and searches):**
-All three sub-phases (4a → 4b → 4c) are required for both analysis types.
-- **4a:** Statistical analysis — systematics, expected results. Executor
-  (stats) → note writer (AN v1 with ALL detail, expected results only) →
-  typesetter (markdown → .tex → improve typesetting → compile PDF).
-  The review panel reads the compiled PDF — a review without a PDF is a
-  process failure. PDF compilation mandatory before review.
-- **4b:** 10% data validation. Compare to expected. Executor (stats) →
-  note writer (update AN numbers to 10% data) → typesetter (recompile
-  .tex + PDF). Human gate reviews the compiled PDF, not markdown.
-- **4c:** Full data. Compare to **both** 10% and expected. Executor
-  (stats) → note writer (update AN with full results). PDF compilation
-  recommended; required if 4c review finds AN text issues.
+**阶段 4 流程（测量和搜索）：**
+所有三个子阶段（4a → 4b → 4c）对两种分析类型都是必需的。
+- **4a:** 统计分析——系统、预期结果。执行器（统计）→ 笔记撰写者（AN v1 包含所有细节，仅预期结果）→ 排版者（markdown → .tex → 改进排版 → 编译 PDF）。审阅小组阅读编译后的 PDF——没有 PDF 的审阅是流程失败。PDF 编译在审阅前是强制的。
+- **4b:** 10% 数据验证。与预期比较。执行器（统计）→ 笔记撰写者（将 AN 数字更新为 10% 数据）→ 排版者（重新编译 .tex + PDF）。人类门审阅编译后的 PDF，不是 markdown。
+- **4c:** 完整数据。与 **both** 10% 和预期比较。执行器（统计）→ 笔记撰写者（用完整结果更新 AN）。推荐 PDF 编译；如果 4c 审阅发现 AN 文本问题则要求 PDF 编译。
 
-**Systematic variation sizing:** Every systematic variation must be
-motivated by a measurement or published uncertainty. "±50% on the
-background" is Category A unless 50% IS the measured uncertainty. Use
-the actual uncertainty from the background estimation method (sideband
-fit uncertainty, MC normalization uncertainty, data-driven closure).
-Arbitrary conservative inflations mask the analysis's true sensitivity.
+**系统变化调整大小：** 每个系统变化必须由测量或已发布不确定性驱动。"±50% on the background" 是 A 类问题，除非 50% 就是测量的不确定性。使用背景估计方法的实际不确定性（sideband 拟合不确定性、MC 归一化不确定性、数据驱动闭包）。任意保守膨胀掩盖了分析的真实灵敏度。
 
-**Context splitting:** Phase 4b and Phase 5 are context-intensive (AN writing
-alongside statistical analysis). When context pressure is high, split into
-separate subagent invocations: one for statistical analysis, another for AN
-writing/rendering. The AN-writing subagent reads the inference artifact from
-disk.
+**上下文拆分：** 阶段 4b 和阶段 5 是上下文密集型的（AN 写作与统计分析同时进行）。当上下文压力大时，拆分为单独的子智能体调用：一个用于统计分析，另一个用于 AN 写作/渲染。AN 写作子智能体从磁盘读取推理工件。
 
-**Anti-patterns:**
-- Running straight from Phase 1 to Phase 5 with no intermediate artifacts
-- The orchestrator writing analysis scripts itself
-- Using an LLM for format conversion — use pandoc, not an agent
-- Writing a workaround when a maintained tool exists — `pixi add` it instead
-- Accepting reviewer PASS too easily — the arbiter should ITERATE liberally
-- Spawning subagents without `model: "opus"` — this silently degrades quality
-- Subagents reading files with `cat | sed | head` instead of the Read tool
-- **Writing ad-hoc prompts for defined agent roles** — read `agents/{role}.md`
-  and use its prompt template. Ad-hoc prompts drift from the spec, miss
-  important checks (e.g., plot validator red flags), and are not auditable
+**反模式：**
+- 从阶段 1 直接运行到阶段 5 而没有中间工件
+- 编排者自己编写分析脚本
+- 使用 LLM 进行格式转换——使用 pandoc，不是智能体
+- 当有维护工具时编写 workaround——使用 `pixi add` 而不是
+- 太容易接受审阅者 PASS——仲裁者应该自由地 ITERATE
+- 生成子智能体时不使用 `model: "opus"`——这会静默降低质量
+- 子智能体使用 `cat | sed | head` 而不是 Read 工具读取文件
+- **为已定义的角色编写临时提示**——读取 `agents/{role}.md` 并使用其提示模板。临时提示会偏离规范，错过重要检查（例如，绘图验证器红旗），并且无法审计
 
-**What the orchestrator does NOT do:**
-- Read full scripts or data files (subagents do this)
-- Debug code (subagents do this)
-- Produce figures (subagents do this)
-- Write analysis prose (subagents do this)
+**编排者不做什么：**
+- 读取完整脚本或数据文件（子智能体做这个）
+- 调试代码（子智能体做这个）
+- 生成图形（子智能体做这个）
+- 编写分析正文（子智能体做这个）
 
-**What the orchestrator MUST do:**
-- **Log the initial prompt.** Before any phase work, write the user's
-  physics prompt (the research question / analysis goal) to `prompt.md`
-  in the analysis root. This is the first action — the prompt is the
-  analysis's founding document and must be on disk for audit, subagent
-  context assembly, and reproducibility.
-- **Health monitoring.** Commit before spawning each subagent. Check progress
-  every ~5 minutes for long-running subagents. Respawn stalled agents from
-  the last commit (if no commit in >10 minutes and no progress, terminate
-  and respawn). When background/non-blocking agent spawning is available,
-  use it for long-running subagents (Phase 3 processing, Phase 4 systematic
-  evaluation, Phase 5 AN writing) to enable monitoring and respawning.
-- Ensure review quality. Do NOT conserve tokens by accepting weak reviews
-  or rushing past issues. If a reviewer finds problems, have the work redone
-  properly — not minimally patched.
-- Trigger phase regression when ANY review finds physics issues traceable
-  to an earlier phase.
-- **Regression checklist (mandatory after every review).** After reading
-  the arbiter's verdict, the orchestrator must independently evaluate:
-  - [ ] Any validation test failures without 3 documented remediation attempts?
-  - [ ] Any single systematic > 80% of total uncertainty?
-  - [ ] Any GoF toy distribution inconsistent with observed chi2?
-  - [ ] Any flat-prior gate excluding > 50% of bins?
-  - [ ] Any tautological comparison presented as independent validation?
-  - [ ] Any visually identical distributions that should be independent?
-  - [ ] Any result with > 30% relative deviation from a well-measured
-        reference value (§6.8 — triggers calibration investigation)?
-  - [ ] All binding commitments [D1]-[DN] from the strategy fulfilled?
-        Re-read STRATEGY.md decision labels. A decision committed in
-        Phase 1 but silently replaced with an alternative approach is
-        Category A — even if the alternative is reasonable, because the
-        decision was never formally revised. Common failure: strategy
-        commits to published luminosities [D], executor back-calculates
-        from data instead, making the fit circular.
-  - [ ] Is the fit chi2 identically zero (or within numerical precision)?
-        If so, investigate whether the methodology is algebraically
-        circular before accepting. chi2 = 0.000 is an alarm, not a
-        result. See Phase 4c "Fit triviality gate" in §3.
-  If ANY box is checked, the orchestrator must trigger regression or
-  re-run the affected phase — even if the arbiter said PASS. The
-  orchestrator is the last line of defense against process failures.
+**编排者必须做什么：**
+- **记录初始提示。** 在任何阶段工作之前，将用户的物理提示（研究问题/分析目标）写入分析根目录的 `prompt.md`。这是第一个行动——提示是分析的基础文档，必须在磁盘上用于审计、子智能体上下文汇编和可重现性。
+- **健康监控。** 在生成每个子智能体之前提交。检查长时间运行的子智能体的进度每 ~5 分钟。如果后台/非阻塞子智能体生成可用，对长时间运行的子智能体使用它（阶段 3 处理、阶段 4 系统评估、阶段 5 AN 写作）以实现监控和重新生成。
+- 确保审阅质量。不要通过接受弱审阅或匆忙处理问题来节省 token。如果审阅者发现问题，要正确地重新做——不是最小化修补。
+- 当任何审阅发现可追溯到早期阶段的物理问题时触发阶段回归。
+- **回归检查清单（每次审阅后必填）。** 阅读仲裁者的裁决后，编排者必须独立评估：
+  - [ ] 任何没有 3 次记录在案的补救尝试的验证测试失败？
+  - [ ] 任何单一系统 > 总不确定性的 80%？
+  - [ ] 任何 GoF toy 分布与观察到的 chi2 不一致？
+  - [ ] 任何平坦先验门排除 > 50% 的 bin？
+  - [ ] 任何作为独立验证呈现的同义反复比较？
+  - [ ] 任何看起来视觉相同但应该独立的分布？
+  - [ ] 任何与良好测量的参考值偏差 > 30% 的结果（§6.8——触发校准调查）？
+  - [ ] 所有来自策略的约束承诺 [D1]-[DN] 都实现了？重新阅读 STRATEGY.md 决策标签。在阶段 1 中承诺但静默替换为替代方法的决策是 A 类问题——即使替代方案是合理的，因为决策从未被正式修改。常见失败：策略承诺已发布的亮度 [D]，执行者反而从数据反算，使拟合循环。
+  - [ ] 拟合 chi2 是否完全为零（或在数值精度内）？如果是这样，在接受之前调查方法论是否代数循环。chi2 = 0.000 是一个警报，不是结果。见 §3 阶段 4c"拟合平凡性门"。
+  如果任何框被勾选，编排者必须触发回归或重新运行受影响的阶段——即使仲裁者说 PASS。编排者是防止流程失败的最后一道防线。
 
-**Subagent model selection:** All subagents — executors, reviewers, arbiters,
-fix agents — must be spawned with `model: "opus"`. Never use Sonnet or Haiku
-for any analysis subagent. This is non-negotiable.
+**子智能体模型选择：** 所有子智能体——执行者、审阅者、仲裁者、修复智能体——必须用 `model: "opus"` 生成。永远不要对任何分析子智能体使用 Sonnet 或 Haiku。这是不容置疑的。
 
-**Subagent file reading:** Instruct all subagents to use the Read tool to
-read files in full (no line limits). Never use `cat`, `sed`, `head`, or
-`tail` to read files in chunks — the Read tool handles files of any size
-and gives the subagent the complete content.
+**子智能体文件读取：** 指示所有子智能体使用 Read 工具完整读取文件（无行限制）。永远不要使用 `cat`、`sed`、`head` 或 `tail` 以块形式读取文件——Read 工具处理任意大小的文件并给子智能体完整内容。
 
 ---
 
-## Methodology
+## 方法论
 
-Read relevant sections from `methodology/` as needed:
+根据需要阅读 `methodology/` 中的相关章节：
 
 | Topic | File | When |
 |-------|------|------|
@@ -213,10 +144,9 @@ Read relevant sections from `methodology/` as needed:
 
 ---
 
-## Environment
+## 环境
 
-This analysis has its own pixi environment defined in `pixi.toml`.
-All scripts must run through pixi:
+此分析在 `pixi.toml` 中定义了自己的 pixi 环境。所有脚本必须通过 pixi 运行：
 
 ```bash
 pixi run py path/to/script.py          # run a script
@@ -224,32 +154,26 @@ pixi run py -c "import uproot; ..."     # quick check
 pixi shell                              # interactive shell with all deps
 ```
 
-**Never use bare `python`, `pip install`, or `conda`.** If you need a
-package, add it to `pixi.toml` and run `pixi install`. Never use system
-calls to install packages.
+**永远不要使用裸 `python`、`pip install` 或 `conda`。** 如果需要包，将其添加到 `pixi.toml` 并运行 `pixi install`。永远不要使用系统调用安装包。
 
 ---
 
-## Numeric Constants: Never From Memory
+## 数值常量：永远不要凭记忆
 
-**Every number that enters the analysis must come from a citable source.**
-PDG masses, widths, coupling constants, world-average measurements,
-QCD coefficients, radiative correction formulae — all must be fetched
-from the RAG corpus, web (PDG live tables, HEPData), or a cited paper.
+**每个进入分析的数值必须来自可引用的来源。**
+PDG 质量、宽度、耦合常数、世界平均值测量、QCD 系数、辐射修正公式——所有都必须从 RAG 语料库、网络（PDG 实时表、HEPData）或引用的论文中获取。
 
-LLM training data is NOT a source. Quote $M_Z = 91.1876$ GeV? Cite
-where it came from. Use $\alpha_s = 0.1180$? Fetch and cite. Use the
-QCD correction coefficient 1.405? Cite the paper.
+LLM 训练数据不是来源。引用 $M_Z = 91.1876$ GeV？引用其来源。使用 $\alpha_s = 0.1180$？获取并引用。使用 QCD 修正系数 1.405？引用该论文。
 
-**At review, any uncited numeric constant is Category A.**
+**在审阅时，任何未引用的数值常量是 A 类问题。**
 
-See `methodology/02-inputs.md` §2.3 for the full policy.
+参见 `methodology/02-inputs.md` §2.3 了解完整策略。
 
 ---
 
-## Tool Requirements
+## 工具要求
 
-Non-negotiable. Use these — not alternatives.
+不可协商。使用这些——不是替代品。
 
 | Task | Use | NOT |
 |------|-----|-----|
@@ -263,15 +187,13 @@ Non-negotiable. Use these — not alternatives.
 | Document prep | `pandoc` (>=3.0) + pdflatex | LLM-based markdown→LaTeX conversion |
 | Dependency mgmt | `pixi` | pip, conda |
 
-**Optional:** `coffea` (`NanoEvents` for schema-driven array access,
-`PackedSelection` for cutflow management) when the event structure benefits.
+**可选：** `coffea`（`NanoEvents` 用于模式驱动的数组访问，`PackedSelection` 用于剪流管理）当事件结构受益时。
 
 ---
 
-## Phase Gates
+## 阶段门
 
-Every phase must produce its **written artifact** on disk before the next
-phase begins. No exceptions.
+每个阶段必须在下一阶段开始之前在磁盘上产生其**书面工件**。没有例外。
 
 | Phase | Required artifact | Review type |
 |-------|-------------------|-------------|
@@ -283,26 +205,21 @@ phase begins. No exceptions.
 | 4c | `phase4_inference/4c_observed/outputs/INFERENCE_OBSERVED.md` + `ANALYSIS_NOTE_4c_v1.{md,tex,pdf}` | 1-bot |
 | 5 | `phase5_documentation/outputs/ANALYSIS_NOTE_5_v{final}.{md,tex,pdf}` | 5-bot (4 + rendering) |
 
-**Review before advancing.** After each artifact, spawn a reviewer subagent.
-Self-review is only acceptable for Phase 2 (exploration). All other phases
-require independent reviewer agents. Write findings to
-`phase*/review/{role}/` using session-named files.
+**在推进前审阅。** 每个工件之后，生成一个审阅者子智能体。自我审阅仅对阶段 2（探索）可接受。所有其他阶段都需要独立审阅者智能体。将发现写入 `phase*/review/{role}/` 使用会话命名的文件。
 
-**Experiment log.** Append to `experiment_log.md` throughout. An empty
-experiment log at the end of a phase is a process failure.
+**实验日志。** 在整个过程中追加到 `experiment_log.md`。阶段结束时空的实验日志是流程失败。
 
-**`all` task.** `pixi.toml` must have an `all` task that runs the full
-analysis chain. Update it whenever scripts are added.
+**`all` 任务。** `pixi.toml` 必须有一个 `all` 任务运行完整分析链。添加脚本时更新它。
 
 ---
 
-## Review Protocol
+## 审阅协议
 
-See `methodology/06-review.md` for the full protocol. Key rules:
+参见 `methodology/06-review.md` 了解完整协议。关键规则：
 
-**Classification:** **(A) Must resolve** — blocks advancement. **(B) Must fix before PASS** — weakens the analysis. **(C) Suggestion** — applied before commit, no re-review.
+**分类：** **(A) 必须解决**——阻止推进。**(B) 必须在 PASS 前修复**——削弱分析。**(C) 建议**——在提交前应用，无需重新审阅。
 
-The arbiter must not PASS with unresolved A or B items.
+仲裁者不能带着未解决的 A 或 B 项目 PASS。
 
 | Phase | Review type |
 |-------|-------------|
@@ -314,85 +231,61 @@ The arbiter must not PASS with unresolved A or B items.
 | 4c: Full data | 1-bot |
 | 5: Documentation | 5-bot (4-bot + rendering + BibTeX validator) |
 
-**Iteration limits:** 4/5-bot: warn at 3, strong warn at 5, hard cap at 10. 1-bot: warn at 2, escalate after 3. All subagents use `model: "opus"`.
+**迭代限制：** 4/5-bot：3 次警告，5 次强烈警告，10 次硬上限。1-bot：2 次警告，3 次后升级。所有子智能体使用 `model: "opus"`。
 
-**Validation target rule (§6.8):** Any result with a pull > 3-sigma from a
-well-measured reference value (PDG, published measurement) is **Category A**
-unless the reviewer verifies: (1) a quantitative explanation for the
-deviation, (2) a demonstrated magnitude match (calculation/toy/fit variant),
-and (3) no simpler explanation (bugs, sign errors). A narrative list of
-"possible causes" does not satisfy this rule. Applies at Phases 4a–5.
+**验证目标规则（§6.8）：** 任何与良好测量的参考值（PDG、已发布测量）偏差 > 3-sigma 的结果是 **A 类问题**，除非审阅者验证：(1) 偏差的定量解释，(2) 幅度匹配证明（计算/toy/拟合变体），和 (3) 没有更简单的解释（bug、符号错误）。叙述性的"可能原因"列表不满足此规则。适用于阶段 4a–5。
 
 ---
 
-## Phase Regression
+## 阶段回归
 
-When a reviewer at Phase N finds a **physics issue** traceable to Phase M < N,
-this triggers regression. See `methodology/06-review.md` §6.7 for the full protocol.
+当阶段 N 的审阅者发现可追溯到阶段 M < N 的**物理问题**时，这触发回归。参见 `methodology/06-review.md` §6.7 了解完整协议。
 
-**Regression trigger:** Spawn an Investigator to trace impact →
-`REGRESSION_TICKET.md` → fix origin phase → re-run affected downstream →
-resume review.
+**回归触发：** 生成调查者追踪影响 → `REGRESSION_TICKET.md` → 修复起源阶段 → 重新运行受影响的 downstream → 恢复审阅。
 
-**Concrete triggers (must not be rationalized away):**
-- Data/MC disagreement on observable or MVA inputs
-- Closure test failure (p < 0.05)
-- Stress test failure without successful remediation (3+ attempts required)
-- Operating point instability
-- Unexplained dominant systematic (single source > 80% of total)
-- Result > 3-sigma from a well-measured reference value (§6.8)
-- GoF toy distribution inconsistent with observed chi2 (outside 95% interval)
-- Wholesale bin exclusion (> 50% of bins excluded by flat-prior gate or
-  similar criterion)
-- Two distributions that should be independent appear visually identical
+**具体触发器（不能被合理化）：**
+- 可观测量或 MVA 输入上的数据/MC 不一致
+- 闭包测试失败（p < 0.05）
+- 没有成功补救的压力测试失败（需要 3+ 次尝试）
+- 工作点不稳定
+- 无法解释的主要系统（单一源 > 总量的 80%）
+- 结果 > 良好测量参考值的 3-sigma（§6.8）
+- GoF toy 分布与观察到的 chi2 不一致（在 95% 区间外）
+-  wholesale bin 排除（> 50% 的 bin 被平坦先验门或类似标准排除）
+- 两个应该独立的分布看起来视觉相同
 
-**Not regression (local fix):** Axis labels, captions, current-phase code bugs
-→ normal Category A fix-and-re-review cycle.
+**不是回归（本地修复）：** 轴标签、caption、当前阶段代码 bug → 正常的 A 类修复和重新审阅循环。
 
-**Arbiter dismissal rule:** The arbiter may NOT dismiss reviewer findings
-as "out of scope" if the fix requires less than ~1 hour of agent time.
-Re-running a Phase 4 script with different parameters is NOT out of scope.
-When multiple findings require upstream reprocessing, batch them into a
-single regression iteration. See `methodology/06-review.md` §6.5.1.
+**仲裁者驳回规则：** 仲裁者不能将审阅者发现 Dismiss 为"超出范围"，如果修复需要约 1 小时的智能体时间。用不同参数重新运行阶段 4 脚本不是超出范围。当多个发现需要上游重新处理时，将它们批处理到单个回归迭代中。参见 `methodology/06-review.md` §6.5.1。
 
 ---
 
-## Human Gate Protocol
+## 人类门协议
 
-After Phase 4b review PASS, present the **compiled PDF** (not markdown)
-to the human along with the unblinding checklist. Do NOT proceed to
-Phase 4c without explicit human approval.
+阶段 4b 审阅 PASS 后，向人类呈现**编译的 PDF**（不是 markdown）以及 unblinding 清单。在获得明确的人类批准之前，不要进入阶段 4c。
 
-The human may respond with:
-- **APPROVE** — proceed to Phase 4c
-- **ITERATE** — fix specific issues within 4b scope, re-review, re-present
-- **REGRESS(N)** — fundamental issue traced to Phase N (see
-  `methodology/06-review.md` §6.6 for the full non-destructive regression
-  protocol)
-- **PAUSE** — wait for external input
+人类可能回复：
+- **APPROVE** — 进入阶段 4c
+- **ITERATE** — 修复 4b 范围内的特定问题，重新审阅，重新呈现
+- **REGRESS(N)** — 基本问题追溯到阶段 N（见 `methodology/06-review.md` §6.6 了解完整的非破坏性回归协议）
+- **PAUSE** — 等待外部输入
 
-**On REGRESS:** Spawn the Investigator to assess cascade scope. Fix the
-origin phase non-destructively (new artifact versions, not overwrites).
-Re-evaluate each downstream phase. After regression, the note writer
-must produce a new AN version that tells a cohesive physics story —
-the body text reflects the current analysis, the Change Log records
-what changed. Re-present the updated PDF to the human.
+**关于 REGRESS：** 生成调查者评估级联范围。非破坏性地修复起源阶段（新工件版本，不是覆盖）。重新评估每个下游阶段。回归后，笔记撰写者必须产生一个新的 AN 版本，讲述连贯的物理故事——正文反映当前分析，变更日志记录什么改变了。向人类重新呈现更新的 PDF。
 
-See `methodology/06-review.md` §6.6 for the full protocol.
+参见 `methodology/06-review.md` §6.6 了解完整协议。
 
 ---
 
-## Coding Rules
+## 编码规则
 
-- **Columnar analysis.** Arrays, not event loops. Selections are boolean masks.
-- **Prototype on a slice.** ~1000 events first, full data only for production.
-- **No bare `print()`.** Use `logging` + `rich`. Ruff T201 enforces this.
-- **Conventional commits.** `<type>(phase): <description>`.
-- **Scripts as pixi tasks.** Every script gets a named task in `pixi.toml`.
-  The `all` task runs the full chain.
-- **KISS / YAGNI.** No CLIs, config systems, or plugin architectures. Write scripts.
+- **列式分析。** 数组，不是事件循环。选择是布尔掩码。
+- **在切片上原型。** 首先 ~1000 个事件，仅在生产时处理完整数据。
+- **没有裸 `print()`。** 使用 `logging` + `rich`。Ruff T201 强制执行此操作。
+- **常规提交。** `<type>(phase): <description>`。
+- **脚本作为 pixi 任务。** 每个脚本在 `pixi.toml` 中获得一个命名任务。`all` 任务运行完整链。
+- **KISS / YAGNI。** 没有 CLI、配置系统或插件架构。编写脚本。
 
-Standard logging setup:
+标准日志设置：
 ```python
 import logging
 from rich.logging import RichHandler
@@ -405,65 +298,54 @@ logging.basicConfig(
 log = logging.getLogger(__name__)
 ```
 
-See `methodology/11-coding.md` for full coding practices.
+参见 `methodology/11-coding.md` 了解完整编码实践。
 
 ---
 
-## Scale-Out Rules
+## 扩展规则
 
-**Always estimate before running at full scale.** Check input size, time a
-1000-event slice, extrapolate.
+**在运行全规模之前始终估算。** 检查输入大小、时间采样 1000 事件切片、外推。
 
-| Estimated time | Action |
+| 估算时间 | 行动 |
 |---|---|
-| < 2 min | Single-core local — just run it |
-| 2–15 min | `ProcessPoolExecutor` or equivalent multicore |
-| > 15 min | SLURM: `sbatch --wait` (single) or `--array` (per-file) |
+| < 2 min | 单核本地——直接运行 |
+| 2–15 min | `ProcessPoolExecutor` 或等价多核 |
+| > 15 min | SLURM: `sbatch --wait` (single) 或 `--array` (per-file) |
 
 ---
 
-## Plotting Rules
+## 绘图规则
 
-See `methodology/appendix-plotting.md` for full plotting standards. Essentials:
+参见 `methodology/appendix-plotting.md` 了解完整绘图标准。要点：
 
-- **Style:** `import mplhep as mh; mh.style.use("CMS")` (CMS style is the default mplhep preset — clean, widely used)
-- **Experiment label:** On every figure (mandatory). For open/archived data:
+- **Style:** `import mplhep as mh; mh.style.use("CMS")` (CMS style 是默认的 mplhep 预设——干净、广泛使用)
+- **实验标签：** 每个图上都有（强制）。对于开放/归档数据：
   - Data: `mh.label.exp_label(exp="<EXPERIMENT>", data=True, llabel="Open Data", rlabel=r"$\sqrt{s} = X$ GeV", loc=0)`
   - MC: `mh.label.exp_label(exp="<EXPERIMENT>", data=True, llabel="Open Simulation", rlabel=r"$\sqrt{s} = X$ GeV", loc=0)`
-  - On main panel only — never on ratio panels.
-- **Figure size:** `figsize=(10, 10)` for all single-panel and ratio plots.
-- **No matplotlib grid plots.** Produce individual `(10, 10)` figures and
-  compose in the AN with LaTeX subfigures. Exception: ratio plots and
-  tightly-coupled panels that share axes (`sharex=True`, `hspace=0`).
-- **Ratio plot spacing:** `fig.subplots_adjust(hspace=0)` is non-negotiable.
-  Any visible gap between main and ratio panels is Category A.
-- **AN rendering:** Single-panel figures render at `0.45\linewidth` (default).
-  Multi-panel figures composed in LaTeX render at `\linewidth`.
-- **No titles.** Never `ax.set_title()`. Captions go in the analysis note.
-- **No absolute font sizes.** The CMS stylesheet sets sizes. Use `'x-small'` for legends.
-- **Save as PDF + PNG.** `bbox_inches="tight"`, `dpi=200`, `transparent=True`. Close after saving.
-- **Figures in artifacts:** `![Detailed caption](figures/name.pdf)`.
-- **Self-lint before committing.** Run `pixi run lint-plots` to catch
-  Category A violations before review. See executor agent prompt for checklist.
+  - 仅在主面板上——永远不在比值面板上。
+- **图形大小：** 所有单面板和比值图都是 `figsize=(10, 10)`。
+- **没有 matplotlib grid 图。** 生成单独的 `(10, 10)` 图形并在 AN 中用 LaTeX 子图组合。例外：比值图和紧耦合共享轴的面板（`sharex=True`、`hspace=0`）。
+- **比值图间距：** `fig.subplots_adjust(hspace=0)` 是不容置疑的。主面板和比值面板之间任何可见间隙都是 A 类问题。
+- **AN 渲染：** 单面板图形以 `0.45\linewidth` 渲染（默认）。在 LaTeX 中组合的多面板图形以 `\linewidth` 渲染。
+- **没有标题。** 永远不 `ax.set_title()`。Caption 在分析备忘录中。
+- **没有绝对字体大小。** CMS 样式表设置大小。Legend 使用 `'x-small'`。
+- **保存为 PDF + PNG。** `bbox_inches="tight"`、`dpi=200`、`transparent=True`。保存后关闭。
+- **工件中的图形：** `![Detailed caption](figures/name.pdf)`。
+- **提交前自 lint。** 运行 `pixi run lint-plots` 以在审阅前捕获 A 类违规。见执行者智能体提示了解检查清单。
 
 ---
 
-## Conventions
+## 约定
 
-Read applicable files in `conventions/` at three mandatory checkpoints:
+在三个强制检查点阅读 `conventions/` 中的适用文件：
 
-1. **Phase 1 (Strategy):** Read all applicable conventions before writing
-   the systematic plan. Enumerate every required source with "Will implement"
-   or "Not applicable because [reason]."
-2. **Phase 4a (Inference):** Re-read conventions before finalizing
-   systematics. Produce a completeness table comparing sources against
-   conventions AND reference analyses.
-3. **Phase 5 (Documentation):** Final conventions check — verify everything
-   required is present in the analysis note.
+1. **阶段 1（策略）：** 在编写系统计划之前阅读所有适用约定。用"将实施"或"不适用因为 [原因]"枚举每个要求的源。
+2. **阶段 4a（推理）：** 在最终确定系统之前重新阅读约定。产生完整性表，将源与约定和参考分析进行比较。
+3. **阶段 5（文档）：** 最终约定检查——验证分析备忘录中存在所有要求的内容。
 
-If a convention requires something you plan to omit, justify explicitly.
+如果约定要求你计划省略的内容，明确证明。
 
-**Which conventions apply:**
+**哪些约定适用：**
 
 | Analysis technique | Read these files |
 |--------------------|-----------------|
@@ -471,67 +353,51 @@ If a convention requires something you plan to omit, justify explicitly.
 | Extraction measurement (double-tag, ratio, branching fraction, counting) | `conventions/extraction.md` |
 | Search / limit-setting | `conventions/search.md` |
 
-If unsure, the technique selection in Phase 1 determines which file applies.
-Read the "When this applies" section of each candidate file to confirm.
-Ignore `conventions/TEMPLATE.md` — it is a skeleton for spec developers
-creating new conventions files.
+如果不确定，阶段 1 中的技术选择决定适用哪个文件。阅读每个候选文件的"何时适用"部分以确认。忽略 `conventions/TEMPLATE.md`——它是规范开发人员创建新约定文件的骨架。
 
 ---
 
-## Analysis Note Format
+## 分析备忘录格式
 
-**The gold standard:** a physicist who has never seen the analysis should
-be able to reproduce every number from the AN alone. If they need to read
-the code, the AN has a gap. Target 50-100 pages; under 30 is Category A.
+**黄金标准：** 从未见过该分析的物理学家应该能够仅从 AN 重现每个数字。如果他们需要阅读代码，AN 有缺口。目标 50-100 页；少于 30 页是 A 类问题。
 
-The analysis note (`ANALYSIS_NOTE.md`) must be **pandoc-compatible markdown**:
+分析备忘录（`ANALYSIS_NOTE.md`）必须是 **pandoc 兼容的 markdown**：
 
-- **LaTeX math:** `$...$` inline, `$$...$$` display. Write `$\alpha_s$`, not `alpha_s`.
-  **Never use `$\pm$`, `$<$`, `$>$`, `$-$`, `$\sim$` as standalone math** — use
-  Unicode `±`, `<`, `>`, `−`, `~` instead. These break pandoc-crossref
-  and/or tectonic compilation.
-  Never use `\mathrm{}` in captions or headers (use plain subscripts).
-  Never put `@ref` cross-references inside `$...$` math delimiters.
-- **Figures:** `![Caption text](figures/name.pdf)` — pandoc converts to `\includegraphics`.
-  Captions must be 2-5 sentences: `<Plot name>. <Full description.>`
-  Anything under two sentences is Category A.
-- **No raw HTML.** Pandoc markdown only.
-- **Tables:** Pipe tables (`| col1 | col2 |`). Keep columns narrow to
-  avoid overflow. Test with `build-pdf`.
-- **Cross-references:** pandoc-crossref syntax — `{#fig:label}`, `@fig:label`.
-  At sentence start: `Figure @fig:name`. Every figure MUST have a label.
-  Never use `[-@fig:...]`.
-- **Citations:** `[@key]` with a `references.bib` BibTeX file. `build-pdf` uses `--citeproc`.
-  **BibTeX titles must use plain text, not LaTeX math.** Write
-  `title = "The O(alpha-s-cubed) corrections to sigma-tot"` not
-  `title = "{The $O(\alpha_s^3)$ corrections to $\sigma_{\mathrm{tot}}$}"`.
-  Citeproc double-escapes math in title fields, producing uncompilable
-  LaTeX. Use plain-text approximations for math in titles.
-- **Sections:** `#`, `##`, `###` — pandoc adds numbering with `--number-sections`.
+- **LaTeX 数学：** `$...$` 行内，`$$...$$` 显示。写 `$\alpha_s$`，不是 `alpha_s`。
+  **永远不要将 `$\pm$`、`$<$`、`$>$`、`$-$`、`$\sim$` 用作独立数学符号**——使用 Unicode `±`、`<`、`>`、`−`、`~` 代替。这些会破坏 pandoc-crossref 和/或 tectonic 编译。
+  永远不要在 caption 或标题中使用 `\mathrm{}`（使用普通下标）。
+  永远不要在 `$...$` 数学分隔符内放置 `@ref` 交叉引用。
+- **图形：** `![Caption text](figures/name.pdf)` — pandoc 转换为 `\includegraphics`。
+  Caption 必须 2-5 句：`<Plot name>. <Full description.>` 任何少于两句的是 A 类问题。
+- **没有原始 HTML。** 仅 pandoc markdown。
+- **表格：** 管道表（`| col1 | col2 |`）。保持列窄以避免溢出。用 `build-pdf` 测试。
+- **交叉引用：** pandoc-crossref 语法—— `{#fig:label}`、`@fig:label`。
+  句首：`Figure @fig:name`。每个图形必须有标签。永远不要使用 `[-@fig:...]`。
+- **引用：** `[@key]` 带 `references.bib` BibTeX 文件。`build-pdf` 使用 `--citeproc`。
+  **BibTeX 标题必须使用纯文本，不是 LaTeX 数学。** 写
+  `title = "The O(alpha-s-cubed) corrections to sigma-tot"` 而不是
+  `title = "{The $O(\alpha_s^3)$ corrections to $\sigma_{\mathrm{tot}}$}"`。
+  Citeproc 双转义标题字段中的数学，产生无法编译的 LaTeX。标题中数学使用纯文本近似。
 
-Required AN sections — see `methodology/analysis-note.md` for the full
-specification including depth calibration and completeness test.
+必需 AN 章节——参见 `methodology/analysis-note.md` 了解包括深度校准和完整性测试的完整规范。
 
 ---
 
-## Feasibility Evaluation
+## 可行性评估
 
-When the analysis encounters a limitation, do not silently downscope.
-See `methodology/12-downscoping.md` for the full evaluation protocol.
-
----
-
-## Reference Analyses
-
-To be filled during Phase 1. The strategy must identify 2-3 published
-reference analyses and tabulate their systematic programs. This table is
-a binding input to Phase 4 and Phase 5 reviews.
+当分析遇到限制时，不要静默 downscope。参见 `methodology/12-downscoping.md` 了解完整评估协议。
 
 ---
 
-## Pixi Reference
+## 参考分析
 
-Common patterns and pitfalls for `pixi.toml`:
+在阶段 1 期间填写。策略必须识别 2-3 个已发布的参考分析并列出其系统程序表。此表是对阶段 4 和阶段 5 审阅的约束输入。
+
+---
+
+## Pixi 参考
+
+`pixi.toml` 的常见模式和陷阱：
 
 ```toml
 # === Structure ===
@@ -557,16 +423,14 @@ select = "python phase3_selection/src/apply_selection.py"
 all = "python phase3_selection/src/apply_selection.py && ..."
 ```
 
-**Common pitfalls:**
-- PyPI packages go in `[pypi-dependencies]`, NOT `[dependencies]`.
-- After editing `pixi.toml`, run `pixi install` to update the environment.
-- Task values are shell command strings. Chain with `&&` for sequential.
-- The `py` task (`py = "python"`) lets you run arbitrary scripts.
+**常见陷阱：**
+- PyPI 包放在 `[pypi-dependencies]`，不是 `[dependencies]`。
+- 编辑 `pixi.toml` 后，运行 `pixi install` 更新环境。
+- 任务值是 shell 命令字符串。用 `&&` 链接顺序执行。
+- `py` 任务（`py = "python"`）让你运行任意脚本。
 
 ---
 
 ## Git
 
-This analysis has its own git repository (initialized by the scaffolder).
-Commit work within this directory. Do not modify files outside this
-directory — the spec repository is separate.
+此分析有自己的 git 仓库（由脚手架初始化）。在此目录中提交工作。不要修改此目录外的文件——规范仓库是单独的。

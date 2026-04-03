@@ -1,179 +1,170 @@
 # Just Furnish Context (JFC)
 
-JFC is a proof-of-concept framework for autonomous high energy physics analysis.
-It integrates autonomous analysis agents with literature-based knowledge retrieval
-and multi-agent review, and is sufficient to plan, execute, and document a
-credible HEP analysis from a short physics prompt.
+JFC是一个概念验证框架，用于自主进行高能物理分析。
+它将自主分析智能体与基于文献的知识检索及多智能体审阅集成在一起，
+能够从简短的物理提示出发，足以规划、执行并记录
+一项可信的HEP（高能物理）分析。
 
-The framework specification splits into three components:
+框架规范分为三个组成部分：
 
-- **Methodology** — a structured encoding of the typical particle physics analysis
-  workflow, from planning and data exploration to statistical analysis and paper
-  drafting, including tiered multi-agent review at every stage.
-- **General agent behavior** — strict specifications for what each subagent
-  receives and outputs, context management across phases, and an experiment log
-  for human oversight and debugging.
-- **Domain-specific conventions** — HEP-specific tool use, visualization
-  standards, and analysis technique guidance that general models cannot reliably
-  infer on their own.
+- **方法论** —— 典型粒子物理分析工作流程的结构化编码，
+  从规划、数据探索到统计分析、论文撰写，包括各阶段的分层多智能体审阅。
+- **通用智能体行为** —— 各子智能体的严格规范，包括
+  接收和输出的内容、各阶段间的上下文管理，以及用于人类监督和调试的实验日志。
+- **领域特定惯例** —— HEP专用工具使用、可视化标准，
+  以及通用模型无法可靠推断的分析技术指导。
 
-For details see our paper:
+详情请参阅我们的论文：
 > *AI Agents Can Already Autonomously Perform Experimental High Energy Physics*  
 > E. A. Moreno, S. Bright-Thonney, A. Novak, D. Garcia, P. Harris
 
-## Quick start
+## 快速开始
 
 ```bash
 pixi run scaffold analyses/my_analysis --type measurement
 cd analyses/my_analysis
-# Edit .analysis_config → set data_dir=/path/to/data, add allow= lines
+# 编辑 .analysis_config → 设置 data_dir=/path/to/data，添加 allow= 行
 pixi install
-claude   # pass your physics prompt
+claude   # 传入您的物理提示
 ```
 
-## How it works
+## 工作原理
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                     ORCHESTRATOR                             │
-│  Never writes code. Holds: prompt, summaries, verdicts only  │
+│                     编排器                                     │
+│  不写代码。只持有：提示、摘要、裁决                             │
 └─────┬───────────────────────────────────────────────────────┘
       │
       ▼
  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────┐
- │ Phase 1  │──▶│ Phase 2  │──▶│ Phase 3  │──▶│ Phase 4a │──▶│ Phase 4b │──▶│ Phase 4c │──▶│ Phase 5  │
- │ Strategy │   │ Explore  │   │Processing│   │ Expected │   │  10% Val │   │Full Data │   │ Document │
- │ (4-bot)  │   │(self+plt)│   │ (1-bot)  │   │(4bot+bib)│   │(4bot+bib)│   │ (1-bot)  │   │ (5-bot)  │
- └──────────┘   └──────────┘   └──────────┘   └──────────┘   └────┬─────┘   └──────────┘   └──────────┘
+ │ 阶段 1   │──▶│ 阶段 2   │──▶│ 阶段 3   │──▶│ 阶段 4a  │──▶│ 阶段 4b  │──▶│ 阶段 4c  │──▶│ 阶段 5   │
+ │ 战略     │   │ 探索     │   │ 处理     │   │ 预期结果  │   │ 10% 验证  │   │ 全数据    │   │ 文档     │
+ │ (4-bot) │   │(自审+绘图)│   │ (1-bot) │   │(4bot+bib)│   │(4bot+bib)│   │ (1-bot) │   │ (5-bot) │
+ └──────────┘   └──────────┘   └──────────┘   └────┬─────┘   └──────────┘   └──────────┘   └──────────┘
                                                                    │
-                                                             HUMAN GATE
+                                                             人工门槛
 ```
 
-Each phase runs the same loop:
+每个阶段运行相同的循环：
 
 ```
-  1. EXECUTE ── spawn executor subagent (enters plan mode first)
-  2. REVIEW ─── spawn reviewer(s) per review type
-  3. CHECK:
-       Regression trigger? → Investigator → fix origin + downstream → resume
-       A or B items?       → fix agent + fresh reviewer → re-review (loop)
-       Only C items?       → PASS, executor applies Cs before commit
-  4. COMMIT
-  5. HUMAN GATE (after 4b for both measurements and searches)
-  6. ADVANCE
+  1. 执行 ── 生成执行器子智能体（首先进入计划模式）
+  2. 审阅 ── 按审阅类型生成审阅者
+  3. 检查：
+       回归触发？→ 调查者 → 修复源头 + 下游 → 继续
+       A 或 B 类问题？→ 修复智能体 + 新审阅者 → 重新审阅（循环）
+       只有 C 类问题？→ 通过，执者在提交前应用 C 类修改
+  4. 提交
+  5. 人工门槛（4b 后，测量和搜索均适用）
+  6. 推进
 ```
 
-### Phases
+### 阶段
 
-| Phase | Review | Key deliverable |
+| 阶段 | 审阅 | 关键交付物 |
 |-------|--------|-----------------|
-| **1. Strategy** | 4-bot | Technique selection, systematic plan, reference analysis table, conventions enumeration |
-| **2. Exploration** | Self + plot validator | Sample inventory, data quality, variable ranking, preselection cutflow |
-| **3. Processing** | 1-bot | Event selection, correction chain or background model, closure tests |
-| **4a. Expected** | 4-bot+bib | Systematic completeness table, covariance matrix, reference comparisons |
-| **4b. 10% Validation** | 4-bot+bib → human gate | 10% data results, draft AN with full structure |
-| **4c. Full Data** | 1-bot | Full observed results, post-fit diagnostics |
-| **5. Documentation** | 5-bot | Analysis note (pandoc markdown → PDF, 50-100 pages), machine-readable results |
+| **1. 战略** | 4-bot | 技术选择、系统计划、参考分析表、惯例枚举 |
+| **2. 探索** | 自审 + 绘图验证器 | 样本清单、数据质量、变量排序、预选切流 |
+| **3. 处理** | 1-bot | 事件选择、修正链或背景模型、闭合测试 |
+| **4a. 预期** | 4-bot+bib | 系统完整性表、协方差矩阵、参考比较 |
+| **4b. 10% 验证** | 4-bot+bib → 人工门槛 | 10% 数据结果、带完整结构的草案分析备忘录 |
+| **4c. 全数据** | 1-bot | 全观察结果、拟合后诊断 |
+| **5. 文档** | 5-bot | 分析备忘录（pandoc markdown → PDF，50-100 页）、机器可读结果 |
 
-Both measurements and searches follow the same 4a → 4b → 4c flow. The
-human gate is between 4b and 4c.
+测量和搜索遵循相同的 4a → 4b → 4c 流程。人工门槛位于 4b 和 4c 之间。
 
-### Review classification
+### 审阅分类
 
-| Cat | Meaning | Action |
+| 类别 | 含义 | 操作 |
 |-----|---------|--------|
-| **A** | Would cause rejection | Fix + re-review + fresh reviewer |
-| **B** | Weakens the analysis | Same — must be zero before PASS |
-| **C** | Style / clarity | Arbiter PASses; executor applies before commit |
+| **A** | 会导致拒稿 | 修复 + 重新审阅 + 新审阅者 |
+| **B** | 削弱分析 | 同样——通过前必须为零 |
+| **C** | 风格/清晰度 | 裁决者通过；执者在提交前应用 |
 
-Fresh reviewer added each iteration cycle. Limits: 4/5-bot warn at 3,
-strong warn at 5, hard cap at 10. 1-bot warn at 2, escalate at 3.
+每轮迭代添加新审阅者。限制：4/5-bot 在第 3 次警告，第 5 次强警告，第 10 次硬上限。1-bot 在第 2 次警告，第 3 次上报。
 
-### Phase regression
+### 阶段回归
 
-Any review can trigger regression when a physics issue is traceable to an
-earlier phase. Most common after Phase 4a/4b and Phase 5 reviews.
+任何审阅在物理问题可追溯到早期阶段时都可能触发回归。4a/4b 和第 5 阶段审阅后最常见。
 
 ```
-Reviewer finds physics issue from Phase M < current Phase N
-  → Investigator traces impact → REGRESSION_TICKET.md
-  → Fix cycle: re-run Phase M, re-run affected downstream, skip unaffected
-  → Resume review at Phase N
+审阅者发现来自阶段 M < 当前阶段 N 的物理问题
+  → 调查者追溯影响 → REGRESSION_TICKET.md
+  → 修复循环：重新运行阶段 M，重新运行受影响的下游，跳过不受影响的
+  → 在阶段 N 继续审阅
 ```
 
-### Phase 5: 5-bot review
+### 第 5 阶段：5-bot 审阅
 
 ```
-Physics + Critical + Constructive + Plot Validator + Rendering + BibTeX Validator (parallel) → Arbiter
+物理 + 批判 + 建设性 + 绘图验证器 + 渲染 + BibTeX 验证器（并行）→ 裁决者
 ```
 
-The rendering reviewer runs `pixi run build-pdf` and uses the Read tool to
-visually inspect the PDF for figure rendering, math compilation, layout, and
-cross-references.
+渲染审阅者运行 `pixi run build-pdf` 并使用读取工具目视检查 PDF 的图形渲染、
+数学编译、布局和交叉引用。
 
-## Key concepts
+## 核心概念
 
-**Technique decided at Phase 1, not scaffold time.** The scaffolder only
-takes `--type measurement|search`. The strategy phase selects the technique
-(unfolding, template fit, etc.), which activates technique-specific
-requirements in later phases.
+**技术在阶段 1 确定，而非脚手架阶段。** 脚手架工具只接受
+`--type measurement|search`。战略阶段选择技术
+（展开、模板拟合等），这将激活后续阶段的特定技术要求。
 
-**Conventions.** Domain knowledge in `src/conventions/` (symlinked into each
-analysis). Mandatory reads at Phases 1, 4a, and 5. Updated after analysis
-completion.
+**惯例。** 领域知识在 `conventions/`（符号链接到各分析目录）。
+在阶段 1、4a 和 5 中必须阅读。分析完成后更新。
 
-**Feasibility evaluation.** When hitting a limitation (missing MC, etc.),
-agents must: state it → evaluate feasibility → estimate cost → decide
-(attempt if it affects the core result, document if minor or infeasible) →
-log the reasoning.
+**可行性评估。** 遇到限制时（缺少 MC 等），
+智能体必须：说明 → 评估可行性 → 估计成本 → 决定
+（如果影响核心结果则尝试，较小或不可行则记录）→
+记录推理过程。
 
-**Pixi everywhere.** Each analysis has its own `pixi.toml` with deps and
-tasks. `pixi run all` is the reproducibility contract. `pixi run build-pdf`
-compiles the analysis note via pandoc.
+**处处用 pixi。** 每个分析都有自己的 `pixi.toml`，包含依赖和任务。
+`pixi run all` 是可重复性合约。`pixi run build-pdf`
+通过 pandoc 编译分析备忘录。
 
-## Directory structure
+## 目录结构
 
 ```
 jfc/
-  src/                        Framework infrastructure
-    methodology/              Full spec: phases, review, orchestration, appendices
-    conventions/              Domain knowledge (symlinked into analyses)
-    templates/                CLAUDE.md and pixi.toml templates
-    scaffold_analysis.py      Scaffolder
-  analyses/                   Each is its own git repo
+  src/                        框架基础设施
+    methodology/              完整规范：阶段、审阅、编排、附录
+    conventions/              领域知识（符号链接到分析）
+    templates/                CLAUDE.md 和 pixi.toml 模板
+    scaffold_analysis.py      脚手架生成器
+  analyses/                   每个都是独立的 git 仓库
     <name>/
-      CLAUDE.md               Self-contained instructions for the orchestrator
-      pixi.toml               Environment + task graph
-      .analysis_config        data_dir + allow paths
+      CLAUDE.md               供编排器使用的独立说明
+      pixi.toml               环境 + 任务图
+      .analysis_config        data_dir + 允许路径
       conventions/ → src/conventions/
-      phase{1..5}_*/          Phase dirs with CLAUDE.md, outputs/, src/, review/, logs/
+      phase{1..5}_*/          阶段目录，含 CLAUDE.md、outputs/、src/、review/、logs/
 ```
 
-## How scaffolding works
+## 脚手架如何工作
 
-The scaffolder (`pixi run scaffold`) creates a new analysis directory from
-templates in `src/templates/`:
+脚手架工具（`pixi run scaffold`）从 `src/templates/` 中的模板
+创建新的分析目录：
 
-1. **Template files** (`src/templates/root_claude.md`, `phase*_claude.md`,
-   `pixi.toml`) are copied into the analysis directory with `{{name}}` and
-   `{{analysis_type}}` placeholders replaced.
-2. **Phase directories** (`phase1_strategy/`, `phase2_exploration/`,
-   `phase3_selection/`, `phase4_inference/`, `phase5_documentation/`) are
-   created with `outputs/`, `outputs/figures/`, `src/`, `review/`, and `logs/` subdirs.
-3. **Conventions symlink** — `conventions/` → `../../src/conventions/` is
-   created so agents can read domain knowledge.
-4. **`.analysis_config`** is created with `analysis_type` set. Edit it to
-   add `data_dir=` pointing to the input data.
-5. **Git repo** is initialized in the analysis directory.
-6. **Methodology symlink** — `methodology/` → `../../src/methodology/` is
-   created so agents can consult the full methodology spec.
-7. **Agents symlink** — `agents/` → `../../src/agents/` is created so the
-   orchestrator can read agent role definitions.
+1. **模板文件**（`src/templates/root_claude.md`、`phase*_claude.md`、
+   `pixi.toml`）被复制到分析目录，`{{name}}` 和
+   `{{analysis_type}}` 占位符被替换。
+2. **阶段目录**（`phase1_strategy/`、`phase2_exploration/`、
+   `phase3_selection/`、`phase4_inference/`、`phase5_documentation/`）被创建，
+   包含 `outputs/`、`outputs/figures/`、`src/`、`review/` 和 `logs/` 子目录。
+3. **惯例符号链接** — 创建 `conventions/` → `../../src/conventions/`
+   以便智能体读取领域知识。
+4. **`.analysis_config`** 被创建，设置 `analysis_type`。编辑它以添加
+   `data_dir=` 指向输入数据。
+5. **Git 仓库** 在分析目录中初始化。
+6. **方法论符号链接** — 创建 `methodology/` → `../../src/methodology/`
+   以便智能体查阅完整的方法论规范。
+7. **智能体符号链接** — 创建 `agents/` → `../../src/agents/`
+   以便编排器读取智能体角色定义。
 
-After scaffolding, the analysis directory is self-contained: its CLAUDE.md
-files carry the essential instructions for execution.
+脚手架完成后，分析目录是独立的：其 CLAUDE.md 文件
+包含执行所需的基本说明。
 
-## Requirements
+## 要求
 
-- [pixi](https://pixi.sh) for environment management
-- [Claude Code](https://claude.ai/claude-code) as the agent runtime
+- [pixi](https://pixi.sh) 用于环境管理
+- [Claude Code](https://claude.ai/claude-code) 作为智能体运行时

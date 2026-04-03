@@ -1,17 +1,10 @@
-## Appendix D: Plotting Template
+## 附录 D：绘图模板
 
-All plotting code must follow this template. **These rules are
-non-negotiable and must be treated as gospel.** Any deviation requires an
-explicit, documented justification in the experiment log explaining why
-the rule cannot be followed — not a silent override. The rules exist
-because past analyses produced figures with broken aspect ratios, mangled
-labels, clipped content, and inconsistent styling. Following them exactly
-prevents these problems.
+所有绘图代码必须遵循此模板。**这些规则是不可协商的，必须被视为 gospel。** 任何偏离都需要在实验日志中有明确的、记录在案的理由，说明为什么不能遵循规则——不是静默覆盖。规则存在是因为过去的分析产生了宽高比损坏、标签混乱、内容被裁剪和样式不一致的图形。严格遵循它们可以防止这些问题。
 
-This is the reference for any agent producing figures — whether the
-executor itself or a dedicated plotting subagent.
+这是任何产生图形的智能体的参考——无论是执行者本身还是专用绘图子智能体。
 
-### Base template
+### 基础模板
 
 ```python
 import matplotlib.pyplot as plt
@@ -71,7 +64,7 @@ fig.savefig("output.png", bbox_inches="tight", dpi=200, transparent=True)
 plt.close(fig)
 ```
 
-### Rules
+### 规则
 
 - **Style:** Always `mh.style.use("CMS")` as the base. Experiment branding
   comes from `exp_label`, not the style.

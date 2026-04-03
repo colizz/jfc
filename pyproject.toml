@@ -1,7 +1,7 @@
 [project]
 name = "slopspec"
 version = "0.1.0"
-description = "slopspec — LLM-driven HEP analysis specification."
+description = "slopspec — LLM驱动的HEP分析规范。"
 requires-python = ">=3.11"
 
 [tool.pixi.workspace]

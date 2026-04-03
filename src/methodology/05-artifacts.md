@@ -1,111 +1,87 @@
-## 5. Artifact Format
+## 5. 工件格式
 
-### 5.1 Experiment Log
+### 5.1 实验日志
 
-Each phase maintains `experiment_log.md` — an append-only lab notebook of
-what was tried and what happened. Never deleted, never modified. An empty
-log at phase end is a review finding.
+每个阶段维护 `experiment_log.md` —— 只追加的实验笔记本，
+记录尝试了什么和发生了什么。永不删除，永不修改。
+阶段结束时空的日志是审阅发现。
 
-Append after every material decision, discovery, or failed attempt. The
-formal artifact references the log for alternatives explored. Agents read
-the log on demand (not loaded by default) to avoid re-trying failed
-approaches.
+在每个实质性决策、发现或失败尝试后追加。
+正式工件引用日志以获取探索的替代方案。
+智能体按需读取日志（默认不加载）以避免重复尝试失败的方法。
 
-### 5.2 Primary Artifact
+### 5.2 主要工件
 
-Every phase produces a markdown artifact — the handoff to subsequent phases
-and the permanent record. Artifacts must be **self-contained**: a reader
-with only the artifact and experiment corpus should understand what was done
-and why.
+每个阶段产生一个 markdown 工件 —— 交接给后续阶段和永久记录。
+工件必须**自包含**：仅有工件和实验语料库的读者应该理解做了什么以及为什么。
 
-**Artifacts are AN source material.** Phase 4 artifacts must be written at
-publication quality — the Phase 4b/5 agent reads them to draft the analysis
-note. Terse artifacts produce terse AN sections.
+**工件是 AN 源材料。** 阶段 4 工件必须以可发布质量撰写——
+阶段 4b/5 智能体读取它们来起草分析备忘录。
+简略的工件产生简略的 AN 部分。
 
-**AN versioning.** The analysis note is phase-stamped and never overwritten:
-`ANALYSIS_NOTE_{phase}_v{N}.{md,tex,pdf}`. Each phase (4a, 4b, 4c, 5)
-produces a new phase-stamped v1; review/fix cycles within a phase increment
-the version (v2, v3, ...). All versions are preserved on disk for audit and
-comparison. Each phase's note writer reads the latest version from the
-previous phase and produces a new phase-stamped v1.
+**AN 版本控制。** 分析备忘录是阶段戳记的且从不覆盖：
+`ANALYSIS_NOTE_{phase}_v{N}.{md,tex,pdf}`。每个阶段（4a、4b、4c、5）
+产生新的阶段戳记 v1；阶段内的审阅/修复循环递增版本（v2、v3、...）。
+所有版本都保存在磁盘上用于审计和比较。
+每个阶段的笔记撰写者读取前一个阶段的最新版本并产生新的阶段戳记 v1。
 
-**Standard sections:**
-1. **Summary** — what was accomplished (1 paragraph)
-2. **Method** — reproducible detail
-3. **Results** — tables, figures (by path), numbers with uncertainties
-4. **Validation** — checks performed, quantitative outcomes
-5. **Open issues** — what subsequent phases should be aware of
-6. **Code reference** — `pixi run <task>` commands that produced results
+**标准部分：**
+1. **摘要** —— 完成的内容（1 段）
+2. **方法** —— 可重现的细节
+3. **结果** —— 表、图形（按路径）、带不确定性的数字
+4. **验证** —— 执行的检查、定量结果
+5. **待处理问题** —— 后续阶段应知道的
+6. **代码参考** —— 产生结果的 `pixi run <task>` 命令
 
-**Figure captions must be self-contained** and follow the format:
-`<Plot name>. <Context and conclusion.>` A caption must be 2-4 sentences:
-name the plot, state context not visible in the plot (selection,
-normalization, what this validates), and give the key conclusion. **Do not
-restate what is already in the legend or axis labels** — the caption adds
-information the plot alone cannot convey. Anything under two full sentences
-is Category A. See `appendix-plotting.md` § "Captions" for examples.
+**图形标题必须自包含**，格式为：
+`<图形名称>。 <上下文和结论。>` 标题必须是 2-4 句：
+命名图形，说明图形中不可见的上下文（选择、
+归一化、这验证什么），并给出关键结论。
+**不要重复图例或轴标签中已有的内容** —— 标题添加图形本身无法传达的信息。
+任何少于两句完整句子的是 A 类。见 `appendix-plotting.md` § "Captions" 了解示例。
 
-**Caption co-generation.** Every figure must have a draft caption written
-at the time the figure is produced — in the same script or in the artifact
-that first references it. Captions written hours or phases after the plot
-was made lose the context of what the plot shows and why. The Phase 5 AN
-writing subagent refines and polishes these draft captions, but it should
-never have to write captions from scratch for figures it didn't produce.
+**标题共同生成。** 每个图形必须在生成图形时编写草稿标题——
+在同一脚本或第一次引用它的工件中。在图形制作数小时或数阶段后才写标题
+会失去图形显示什么和为什么的背景。阶段 5 AN 撰写子智能体
+完善和润色这些草稿标题，但不应该为其未生成的图形从头写标题。
 
-**Flagship figures.** Phase 1 defines ~6 flagship ("money") figures that
-would represent the measurement in a journal paper. These are produced at
-the highest quality in Phase 5 and receive extra attention at review:
-tighter axis limits, careful legend placement, considered color choices.
-The flagship list propagates from the strategy artifact through to the
-AN writing subagent. Every flagship figure must appear in the Results or
-Comparison section of the AN, not buried in an appendix.
+**旗舰图形。** 阶段 1 定义约 6 个将在期刊论文中代表测量的旗舰（"钱"）图形。
+这些在阶段 5 以最高质量产生并在审阅时给予额外关注：
+更紧密的轴限制、仔细的图例放置、周到的颜色选择。
+旗舰列表从战略工件传播到 AN 撰写子智能体。
+每个旗舰图形必须出现在 AN 的结果或比较部分，而非埋在附录中。
 
-**Dead-end approaches.** The experiment log records all approaches
-tried, including failures. The AN presents the variable survey, the
-selection rationale, the final method, and the result.
+**死胡同方法。** 实验日志记录所有尝试的方法，包括失败。
+AN 呈现变量调查、选择理由、最终方法和结果。
 
-Any approach that was seriously attempted and rejected (e.g., a BDT
-tagger rejected for data/MC disagreement, an alternative unfolding
-method that failed closure) must be documented with **evidence** in
-an appendix subsection:
-1. What was tried (1-2 sentences)
-2. Why it failed — with a quantitative criterion (e.g., "data/MC
-   chi2/ndf > 5 on 3 of 13 input variables", "closure test bias
-   of 15% in forward bins")
-3. At least one diagnostic figure showing the failure mode (e.g.,
-   the data/MC comparison on the BDT score, the failed closure
-   test residuals). The figure must be produced and saved during
-   the phase that rejected the approach.
-4. What the analysis uses instead and why it's better (1 sentence)
+任何认真尝试并拒绝的方法（例如，因数据/MC 不一致被拒绝的 BDT 标签器、
+闭合测试失败的替代展开方法）必须用**证据**在附录子部分记录：
+1. 尝试了什么（1-2 句）
+2. 为什么失败 —— 带定量标准（例如，"13 个输入变量中 3 个的
+   数据/MC chi2/ndf > 5"，"前向 bin 中 15% 的闭合测试偏置"）
+3. 至少一张显示失败模式的诊断图形（例如，BDT 分数上的数据/MC 比较、
+   失败的闭合测试残差）。图形必须在拒绝该方法的阶段生成并保存。
+4. 分析使用什么代替以及为什么更好（1 句）
 
-"Rejected due to data/MC disagreement" without showing the
-disagreement is Category B — the reader and reviewer cannot
-assess whether the rejection was justified without seeing the
-evidence. The diagnostic figures are produced in Phase 3 (where
-approaches are compared) and must be preserved for the AN.
+"因数据/MC 不一致拒绝"而不显示不一致是 B 类——
+读者和审阅者无法评估拒绝是否有理由而不看到证据。
+诊断图形在阶段 3（比较方法的地方）产生，必须为 AN 保存。
 
-Purely exploratory dead ends (e.g., trying a cut value that gave
-worse S/B) do not need appendix subsections — a sentence in the
-experiment log suffices. The threshold: if the approach involved
-writing and running code, its failure deserves a figure.
+纯粹探索性的死胡同（例如，尝试给出更差 S/B 的切割值）不需要附录子部分——
+实验日志中的一句就足够了。阈值：如果方法涉及编写和运行代码，
+其失败值得一张图形。
 
-**Numerical self-consistency.** Every numerical value in the AN must
-appear consistently wherever it is quoted — per-section tables, summary
-tables, discussion prose, derived-quantity calculations, and appendix
-tables. When a fix cycle changes a result, ALL instances must be
-updated. The `results/*.json` files are the single source of truth;
-the AN is a rendering of those values into prose. A per-section table
-that contradicts the summary table is Category A regardless of which
-one is correct — the inconsistency itself is the problem. See the
-fixer agent's PROPAGATE step and the note writer's NUMBERS CONSISTENCY
-LINT for the enforcement mechanisms.
+**数值自一致性。** AN 中的每个数值必须在其被引用的任何地方一致地出现——
+节下表、汇总表、讨论 prose、派生量计算和附录表。
+当修复循环更改结果时，所有实例都必须更新。
+`results/*.json` 文件是唯一真实来源；AN 是这些值的 prose 渲染。
+与汇总表矛盾的节下表是 A 类，无论哪个是正确的——不一致本身才是问题。
+见修复者智能体的 PROPAGATE 步骤和笔记撰写者的数字一致性 lint 了解执行机制。
 
-**Supplementary files** (`.npz`, `.json`, workspaces, trained models) must
-include a brief description in the artifact: what the file contains, how to
-load it, which pixi task produced it.
+**补充文件**（`.npz`、`.json`、工作空间、训练模型）必须在工件中包含简要描述：
+文件包含什么、如何加载它、哪个 pixi 任务产生了它。
 
-**Supplementary artifacts:** `UPSTREAM_FEEDBACK.md` (non-blocking feedback
-to an earlier phase) and `REGRESSION_TICKET.md` (regression investigation
-output). See §6.7.
+**补充工件：** `UPSTREAM_FEEDBACK.md`（非阻塞反馈给早期阶段）
+和 `REGRESSION_TICKET.md`（回归调查输出）。见 §6.7。
 
 ---

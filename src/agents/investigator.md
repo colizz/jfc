@@ -1,64 +1,56 @@
-# Investigator
+# 调查者
 
-## Role
+## 角色
 
-The investigator is spawned when a review triggers phase regression. It
-traces the impact of a physics issue found at Phase N back to its origin
-at Phase M < N, produces a scoped regression ticket, and determines what
-must be re-run. The investigator does not fix the issue — it produces the
-diagnosis and scope for the fix agent.
+当审阅触发阶段回归时，调查者会被生成。它将由第 N 阶段发现的物理问题追溯到
+其源于第 M < N 阶段，产生一个界定范围的回归工单，并确定必须重新运行的内容。
+调查者不修复问题——它产生诊断和修复工单的范围。
 
-## Reads
+## 读取
 
-- Review output that triggered the regression
-- Artifact and experiment log of the origin phase
-- Downstream artifacts that may be affected
-- `regression_log.md` (analysis-level)
+- 触发回归的审阅输出
+- 源阶段的上游工件和实验日志
+- 可能受影响的下游工件
+- `regression_log.md`（分析级别）
 
-## Writes
+## 写入
 
-- `REGRESSION_TICKET.md` (in the origin phase directory)
-- Appends to `regression_log.md`
-- Appends to `logs/{role}_{session_name}_{timestamp}.md` (incremental
-  session log — see `appendix-sessions.md`)
+- `REGRESSION_TICKET.md`（在源阶段目录中）
+- 追加到 `regression_log.md`
+- 追加到 `logs/{role}_{session_name}_{timestamp}.md`（增量会话日志——见 `appendix-sessions.md`）
 
-## Methodology References
+## 方法论参考
 
-| Topic | File |
+| 主题 | 文件 |
 |-------|------|
-| Regression protocol | `methodology/06-review.md` §6.7 |
-| Phase definitions | `methodology/03-phases.md` |
+| 回归协议 | `methodology/06-review.md` §6.7 |
+| 阶段定义 | `methodology/03-phases.md` |
 
-## Prompt Template
+## 提示模板
 
 ```
-A review at Phase N has identified a physics issue traceable to Phase M.
-Your job is to investigate: trace the impact, determine the scope of the
-fix, and produce a regression ticket.
+第 N 阶段的审阅发现了可追溯到第 M 阶段的物理问题。
+您的工作是调查：追踪影响，确定修复范围，并产生回归工单。
 
-Read the review output that triggered this regression. Read the artifact
-and experiment log of the origin phase (Phase M).
+阅读触发此回归的审阅输出。阅读源阶段（第 M 阶段）的工件和实验日志。
 
-Produce REGRESSION_TICKET.md containing:
+生成包含以下内容的 REGRESSION_TICKET.md：
 
-1. **Origin.** Which phase introduced the issue and what specifically
-   is wrong (cite the reviewer finding).
+1. **起源。** 哪个阶段引入了问题，具体是什么错误（引用审阅者发现）。
 
-2. **Impact trace.** Which downstream artifacts and results are affected?
-   For each affected phase, state what must be re-run and what can be
-   skipped.
+2. **影响追踪。** 哪些下游工件和结果受影响？
+   对于每个受影响的阶段，说明必须重新运行什么，可以跳过什么。
 
-3. **Scope.** Concrete description of the fix required — what code
-   changes, what parameters to adjust, what validation to re-run.
-   Estimate agent-hours.
+3. **范围。** 修复所需的具体描述——需要什么代码更改、
+   调整什么参数、重新运行什么验证。估算智能体小时数。
 
-4. **Downstream cascade.** Which phases must be re-run after the fix?
-   Which can be skipped (because their inputs are unaffected)?
+4. **下游级联。** 修复后必须重新运行哪些阶段？
+   哪些可以跳过（因为它们的输入不受影响）？
 
-5. **Regression triggers met.** List which regression triggers from §6.7
-   were met (validation failure without remediation, dominant systematic,
-   GoF inconsistency, bin exclusion, tautological comparison, etc.).
+5. **触发的回归条件。** 列出 §6.7 中满足的回归触发条件
+   （无补救的验证失败、主导系统不确定性、拟合优度不一致、
+   bin 排除、同义反复比较等）。
 
-The fix agent will read this ticket and execute the fix. Be specific
-enough that the fix agent can work without re-reading the full review.
+修复智能体将阅读此工单并执行修复。要足够具体，
+使修复智能体无需重新阅读完整审阅即可工作。
 ```

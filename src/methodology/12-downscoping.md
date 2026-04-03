@@ -1,117 +1,97 @@
-## 12. Scope Management and Downscoping
+## 12. 范围管理和 Downscoping
 
-Downscoping is a last resort when the full-strength approach is genuinely
-infeasible. It is not a shortcut for avoiding difficulty, and it is not
-the default response to a hard problem. Every downscope weakens the
-analysis — the protocol exists to ensure the weakening is documented,
-quantified, and justified.
+Downscoping 是在真正不可行时作为最后手段。
+这不是避免困难的捷径，也不是对难题的默认响应。
+每次 downscope 都会削弱分析——协议存在以确保削弱被记录、量化并证明。
 
-### When to downscope
+### 何时 downscope
 
-Downscoping is justified only when the stronger approach has been
-**attempted and failed**, or when attempting it is **demonstrably
-infeasible** (not merely difficult or uncertain). Concrete triggers:
+Downscoping 仅当更强的方法已被**尝试并失败**，
+或尝试它被**证明不可行**（不仅仅是困难或不确定）时才是合理的。
+具体触发器：
 
-- Data or MC genuinely unavailable (not "hard to use" — unavailable)
-- Insufficient MC statistics after exploring all available samples
-- Compute limits that make the method impossible within the resource
-  envelope (not "slower than we'd like")
-- Missing external inputs with no viable substitute
-- Method attempted and shown to fail (with documented evidence)
+- 数据或 MC 真正不可用（不是"难以使用"——不可用）
+- 探索所有可用样本后 MC 统计不足
+- 使方法在资源范围内不可能的计算限制（不是"比我们想要的慢"）
+- 缺失外部输入且没有可行的替代
+- 方法被尝试并显示失败（有记录的证据）
 
-"The alternative might not work" or "the alternative would be harder" are
-not sufficient justifications. If the alternative is the stronger method,
-try it first. If it fails, document why and downscope with evidence.
+"替代可能不起作用"或"替代会更难"不是充分的理由。
+如果替代是更强的方法，先尝试它。如果它失败了，用证据记录为什么并 downscope。
 
-### How
+### 如何做
 
-0. **Attempt the full-strength approach first.** Before downscoping,
-   the executor must either (a) attempt the stronger method and document
-   its failure, or (b) document why attempting it is infeasible (not
-   merely difficult). "We expected it wouldn't work" is not evidence —
-   "we tried it and it failed because [specific reason]" is.
-1. **Document** the constraint in the experiment log.
-2. **Choose best achievable method.** Fall back along complexity ladder
-   (GNN → BDT → cut-based) or reduce scope.
+0. **首先尝试完整强度方法。** 在 downscoping 之前，
+   执行者必须 (a) 尝试更强的方法并记录其失败，
+   或 (b) 记录为什么尝试它是不可行的（不仅仅是困难）。
+   "我们预期它不起作用"不是证据——"我们尝试了，它失败了因为 [具体原因]"是。
+1. **在实验日志中记录**约束。
+2. **选择最佳可实现方法。** 沿着复杂性阶梯退步
+   （GNN → BDT → 基于切割）或减少范围。
 
-   **Label the status change.** When a method's role changes (e.g.,
-   "co-primary" → "cross-check", "primary unfolding" → "abandoned"),
-   record the transition in the experiment log with a [D] label:
-   `[D] SVD unfolding: co-primary → cross-check (diagonal fraction 24.7%,
-   below 30% threshold)`. The Phase 3/4 artifact must use the updated
-   status label. Silent status changes — where a method quietly
-   disappears or is relabeled without documentation — are Category A
-   at review.
-3. **Quantify impact.** Estimate what the missing resource would contribute.
-4. **Carry to the AN.** Every downscoping → method section + systematic
-   table + Future Directions. A limitation only in the experiment log is
-   not properly documented.
+   **标记状态变化。** 当方法角色改变时（例如，
+   "联合主要" → "交叉检查"，"主要展开" → "放弃"），
+   用 [D] 标签在实验日志中记录转换：
+   `[D] SVD 展开：联合主要 → 交叉检查（对角线分数 24.7%，低于 30% 阈值）`。
+   阶段 3/4 工件必须使用更新的状态标签。
+   静默状态变化——方法悄悄消失或被重新标记而没有文档——是 A 类审阅。
+3. **量化影响。** 估计缺失资源会贡献什么。
+4. **带到 AN。** 每个 downscoping → 方法部分 + 系统表 + 未来方向。
+   仅在实验日志中的限制没有正确文档化。
 
-### Key scenarios
+### 关键场景
 
-- **Missing MC:** Omit if small, or estimate from theory (sigma * epsilon from similar
-  process).
-- **Low MC stats:** Coarser binning, merged regions, cut-and-count. Include
-  MC stat uncertainty (Barlow-Beeston).
-- **Cannot evaluate a systematic from own data:** Never leave as zero. Use
-  literature value (via RAG), inflate conservatively, cite source.
-- **Skipping approach exploration.** Choosing a simpler approach (e.g.,
-  cut-based over MVA) without trying the alternative is a downscope. It must
-  follow the standard protocol: document the constraint, quantify the
-  expected impact, and carry the limitation to the AN. Concerns about the
-  alternative's costs (e.g., increased correlations, training difficulty)
-  are valid constraints to document, but they do not exempt the analysis
-  from quantifying what was foregone.
+- **缺失 MC：** 如果小则省略，或从理论估计（类似过程的 sigma * epsilon）。
+- **低 MC 统计：** 更粗的 binning、合并区域、切割计数。包括
+  MC 统计不确定性（Barlow-Beeston）。
+- **无法从自己的数据评估系统不确定性：** 永远不要留为零。
+  使用文献值（通过 RAG）、保守地膨胀、引用来源。
+- **跳过方法探索。** 不尝试替代方案就选择更简单的方法
+  （例如，BDT over MVA）是 downscope。它必须遵循标准协议：
+  记录约束、量化预期影响，并将限制带到 AN。
+  关于替代方案成本的担忧（例如，增加的相关性、训练困难）
+  是记录的有效约束，但它们不让分析豁免量化放弃的内容。
 
-### Review
+### 审阅
 
-Reviewers check: (1) was the stronger approach attempted or is
-infeasibility documented with evidence? (2) is the quantified impact
-credible? (3) is the limitation documented in the AN? Downscoping
-without evidence of attempting the stronger method is Category A.
+审阅者检查：(1) 更强的方法是否被尝试或不可行有证据记录？
+(2) 量化影响可信吗？ (3) 限制在 AN 中有文档吗？
+没有尝试更强方法的证据就 downscope 是 A 类。
 
-### Future Directions — implement, don't defer
+### 未来方向——实施，不要推迟
 
-**The default response to a feasible improvement is to implement it, not
-to write it in Future Directions.** When an agent identifies an
-improvement during the analysis — a better tagging method, a generator
-comparison, a calibration that would reduce a dominant systematic — the
-question is: "Can this be done in < 2 hours of implementation + compute?"
-If yes, do it now. If no, document it in Future Directions with a
-specific explanation of what makes it infeasible.
+**对可行改进的默认响应是实施它，而不是将其写入未来方向。**
+当智能体在分析期间识别出改进时——更好的标签方法、生成器比较、
+会减少主导系统不确定性的校准——问题是：
+"这可以在 < 2 小时的实施 + 计算内完成吗？"
+如果可以，现在做。如果不行，在未来方向中用具体解释记录什么使其不可行。
 
-**"Future Directions" is for genuinely infeasible improvements:**
-- Collecting more data (requires new running)
-- Developing a new algorithm architecture (requires R&D)
-- Running full detector simulation (requires multi-day compute + expertise)
-- Obtaining external inputs not available (requires other groups)
-- Implementing methods that require software not installable in the
-  current environment (after documented installation failure)
+**"未来方向"用于真正不可行的改进：**
+- 收集更多数据（需要新的运行）
+- 开发新算法架构（需要研发）
+- 运行完整探测器模拟（需要多日计算 + 专业知识）
+- 获取不可用的外部输入（需要其他组）
+- 实现需要当前环境无法安装的软件的方法（记录安装失败后）
 
-**"Future Directions" is NOT for:**
-- Running PYTHIA 8 at particle level (~30 min)
-- Trying a contamination matrix correction on an existing tagger (~1 hour)
-- Decomposing a systematic into normalization vs shape components (~1 hour)
-- Overlaying published measurements from a thesis (~1 hour)
-- Implementing a per-hemisphere truth label using available gen-level info
-  (~1 hour)
-- Attempting a data-driven calibration of an uncalibrated variable (~2 hours)
+**"未来方向"不用于：**
+- 在粒子级运行 PYTHIA 8（约 30 分钟）
+- 在现有标签器上尝试污染矩阵修正（约 1 小时）
+- 将系统不确定性分解为归一化 vs 形状分量（约 1 小时）
+- 从论文叠加已发布的测量（约 1 小时）
+- 使用可用生成器级信息实现每个半球星真实标签（约 1 小时）
+- 尝试未校准变量的数据驱动校准（约 2 小时）
 
-These are all tasks that were deferred to "Future Directions" in actual
-analyses but were later implemented (sometimes during regression) in ~1
-hour, producing significant improvements. The analysis would have been
-stronger if they had been attempted during the original phase execution.
+这些都是实际分析中被推迟到"未来方向"但后来（在回归期间有时）
+在约 1 小时内实施的任务，产生显著改进。
+如果它们在原始阶段执行期间被尝试，分析会更强。
 
-**Practical test:** When writing a Future Directions item, ask: "If the
-human reading this said 'do it now,' would the agent be able to complete
-it within the current session?" If yes, it should not be in Future
-Directions — it should be in the current plan. The orchestrator should
-monitor Future Directions items as they accumulate and trigger their
-implementation when feasible.
+**实践测试：** 当写未来方向项目时问："如果阅读这个的人工说'现在就做'，
+智能体能在当前会话中完成吗？"如果可以，它不应该在"未来方向"中——
+它应该在当前计划中。编排器应该监控积累的未来方向项目
+并在可行时触发其实施。
 
-Phase 5 AN must include a Future Directions section for genuinely
-infeasible items: what was downscoped, what resources are needed, expected
-improvement, and priority order. Each item must pass the feasibility test
-above — reviewers should flag any item that could have been implemented.
+阶段 5 AN 必须包含真正不可行项目的未来方向部分：
+什么被 downscope、需要什么资源、预期改进和优先级顺序。
+每个项目必须通过上面的可行性测试——审阅者应该标记任何可以实施的项目。
 
 ---

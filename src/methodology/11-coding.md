@@ -1,33 +1,29 @@
-## 11. Version Control and Coding Practices
+## 11. 版本控制和编码实践
 
 ### 11.1 Git
 
-**Conventional commits:** `<type>(phase): <description>`. Types: feat, fix,
-data, plot, doc, refactor, test, chore.
+**常规提交：** `<type>(phase): <description>`。类型：feat、fix、data、plot、doc、refactor、test、chore。
 
-**Commit after every meaningful step.** Commits are checkpoints — if the
-agent crashes, resume from the last commit.
+**在每个有意义的步骤后提交。** 提交是检查点——如果智能体崩溃，从最后一次提交恢复。
 
-**Branch per phase** (`phase1_strategy`, etc.). Merge to main after review
-passes.
+**每个阶段一个分支**（`phase1_strategy` 等）。审阅通过后合并到 main。
 
-### 11.2 Code Quality
+### 11.2 代码质量
 
-- **KISS/YAGNI.** Scripts, not frameworks. No CLIs, config systems, plugins.
-- **`__file__`-relative output paths.** Scripts must resolve output paths
-  relative to the script file, not the current working directory:
+- **KISS/YAGNI。** 脚本，不是框架。没有 CLI、配置系统、插件。
+- **`__file__`-相对输出路径。** 脚本必须相对于脚本文件解析输出路径，
+  而非当前工作目录：
   ```python
   HERE = Path(__file__).resolve().parent
   OUT = HERE.parent / "outputs"
   FIG = OUT / "figures"
   ```
-  This ensures `pixi run py path/to/script.py` produces the same output
-  regardless of the shell's CWD. CWD-relative paths like
-  `Path("phase4_inference/outputs/figures")` break when the script is
-  invoked from a different directory.
-- **Columnar.** Arrays + masks, not event loops.
-- **Logging, not printing.** `logging` + `rich.logging.RichHandler`. Ruff
-  `T201` enforces no `print()`. Standard setup:
+  这确保 `pixi run py path/to/script.py` 无论 shell 的 CWD 如何都产生相同的输出。
+  CWD 相对路径如 `Path("phase4_inference/outputs/figures")`
+  在从不同目录调用脚本时会破坏。
+- **列式。** 数组 + 掩码，而非事件循环。
+- **日志记录，而非打印。** `logging` + `rich.logging.RichHandler`。Ruff
+  `T201` 强制无 `print()`。标准设置：
 
 ```python
 import logging
@@ -37,105 +33,91 @@ logging.basicConfig(level=logging.INFO, format="%(message)s",
 log = logging.getLogger(__name__)
 ```
 
-- **Ruff + pre-commit** for formatting and linting on every commit.
+- **Ruff + pre-commit** 用于每次提交时的格式化和 lint。
 
-### 11.3 Testing
+### 11.3 测试
 
-Focus on **structural bugs** (wrong branch, wrong weight, inverted cut) —
-not unit test coverage. These are catastrophic because they require re-running
-everything and produce plausible-looking wrong numbers.
+专注于**结构性 bug**（错误分支、错误权重、反转切割）——
+而非单元测试覆盖率。这些是灾难性的，因为它们需要重新运行一切
+并产生看起来合理但错误的数字。
 
-**Always:** Smoke test per phase (~100 events, no crashes). Integration test
-(output files exist, correct structure, no NaN).
+**始终：** 每阶段冒烟测试（约 100 事件，无崩溃）。集成测试
+（输出文件存在、结构正确、无 NaN）。
 
-**Check:** Variable names → right quantities. Cut inversions → correct
-complement. Object efficiencies → consistent with published. Cutflow →
-monotonically decreasing. Systematic variations → expected direction.
-**Parallel outputs not identical.** If a parallel processing step
-produces N independent results (e.g., per-file histograms, per-year
-densities), verify they are not bit-for-bit identical. Identical
-outputs from independent inputs indicate a fork/threading bug.
+**检查：** 变量名 → 正确的量。切割反转 → 正确补集。
+对象效率 → 与已发布一致。切割流 → 单调递减。
+系统变化 → 预期方向。
+**并行输出不相同。** 如果并行处理步骤产生 N 个独立结果
+（例如，按文件的直方图、按年的密度），验证它们不是逐位相同的。
+来自独立输入的相同输出表示 fork/threading bug。
 
-### 11.4 Separation of Analysis and Plotting
+### 11.4 分析和绘图分离
 
-**Analysis code and plotting code must be independent.** Analysis scripts
-produce machine-readable artifacts (JSON, NPZ, CSV) — histograms, yields,
-fit results, systematic shifts. Plotting scripts read those artifacts and
-produce figures. The two must never be entangled in the same script.
+**分析代码和绘图代码必须独立。** 分析脚本产生机器可读工件
+（JSON、NPZ、CSV）——直方图、产量、拟合结果、系统偏移。
+绘图脚本读取那些工件并产生图形。两者永远不能在同一个脚本中纠缠。
 
-This separation provides three benefits:
-1. **Plots are rerunnable.** Tweaking a legend, axis range, or color does
-   not require re-running the analysis chain. `pixi run plot-X` regenerates
-   the figure in seconds from the saved artifact.
-2. **Artifacts are the handoff.** Downstream phases and the AN read
-   artifacts, not figures. If a plotting script crashes, no data is lost.
-3. **Review is cleaner.** Code reviewers can audit the analysis logic
-   without wading through matplotlib boilerplate, and vice versa.
+此分离提供三个好处：
+1. **图形可重新运行。** 调整图例、轴范围或颜色不需要重新运行分析链。
+   `pixi run plot-X` 从保存的工件在几秒内重新生成图形。
+2. **工件是交接。** 下游阶段和 AN 读取工件，而非图形。
+   如果绘图脚本崩溃，没有数据丢失。
+3. **审阅更清晰。** 代码审阅者可以审计分析逻辑而不必涉水 matplotlib 样板，
+   反之亦然。
 
-**In practice:**
-- Analysis scripts write to `outputs/` (JSON, NPZ): yields, efficiencies,
-  fit parameters, systematic shifts, histograms.
-- Plotting scripts read from `outputs/` and write to `outputs/figures/`
-  (PDF, PNG).
-- Each plotting script has its own pixi task (e.g., `p3-plots`,
-  `p4a-plots`). The `all` task runs analysis first, then plots.
-- Plotting scripts must NOT call `uproot.open()` or process ROOT files
-  directly. If a plot needs data not in the artifacts, the analysis script
-  must be extended to produce it — do not bypass the artifact layer.
+**实际上：**
+- 分析脚本写入 `outputs/`（JSON、NPZ）：产量、效率、拟合参数、系统偏移、直方图。
+- 绘图脚本从 `outputs/` 读取并写入 `outputs/figures/`（PDF、PNG）。
+- 每个绘图脚本有自己的 pixi 任务（例如 `p3-plots`、`p4a-plots`）。
+  `all` 任务先运行分析，然后绘图。
+- 绘图脚本必须不调用 `uproot.open()` 或直接处理 ROOT 文件。
+  如果图形需要不在工件中的数据，分析脚本必须扩展以产生它——
+  不要绕过工件层。
 
-**Exception:** Quick data/MC overlay plots during Phase 2 exploration may
-read ROOT files directly (exploration is inherently interactive). From
-Phase 3 onward, the separation is mandatory.
+**例外：** 阶段 2 探索期间的快速数据/MC 叠加图可能直接读取 ROOT 文件
+（探索本质上是交互式的）。从阶段 3 开始，分离是强制性的。
 
-### 11.5 Task Graph
+### 11.5 任务图
 
-**Every script → pixi task.** `pixi run all` reproduces the full analysis
-from raw data. Task names are human-readable. Scripts are idempotent (fixed
-seeds, fixed output paths).
+**每个脚本 → pixi 任务。** `pixi run all` 从原始数据重现完整分析。
+任务名称是人类可读的。脚本是幂等的（固定种子、固定输出路径）。
 
-The `all` task is the reproducibility backbone. It must:
-- Run every script in the correct order (not just the final step)
-- Be idempotent (running twice produces the same output)
-- Include systematic variation reruns, not just the nominal
-- Produce all figures, tables, and machine-readable outputs
-- Complete without manual intervention
+`all` 任务是可重现性的支柱。它必须：
+- 按正确顺序运行每个脚本（不仅仅是最后一步）
+- 是幂等的（运行两次产生相同输出）
+- 包括系统变化重新运行，而不仅仅是标称
+- 产生所有图形、表和机器可读输出
+- 无需人工干预即可完成
 
-Document the `all` task's execution graph in the AN reproduction
-contract appendix (see `analysis-note.md` → Reproduction contract).
-The reproduction contract makes the `all` task legible to a new user
-who needs to understand what it does and why, not just run it.
+在 AN 再现合同附录中记录 `all` 任务的执行图
+（见 `analysis-note.md` → 再现合同）。
+再现合同使 `all` 任务对新用户可理解，他需要了解它做什么和为什么，
+而不仅仅是运行它。
 
-Split scripts exceeding ~5 min into stages with intermediate outputs.
-Update `pixi.toml` whenever scripts are added or removed.
+将超过约 5 分钟的脚本拆分为带有中间输出的阶段。
+添加或删除脚本时更新 `pixi.toml`。
 
-### 11.6 Debug Code and Diagnostic Outputs
+### 11.6 调试代码和诊断输出
 
-Debug scripts are prefixed with `debug_` or placed in `scratch/`. They are
-never included in the `all` task and are not part of the reproducibility
-chain.
+调试脚本前缀为 `debug_` 或放在 `scratch/` 中。
+它们从不包含在 `all` 任务中，也不是重现链的一部分。
 
-**But debug outputs are valuable — preserve them in logs.** Debug plots,
-diagnostic tables, intermediate sanity checks, and exploratory figures
-should NOT be deleted or "cleaned up before review." They should be saved
-to `logs/` or `outputs/debug/` and referenced in the experiment log. A
-reviewer or future analyst tracing a decision ("why did you choose this
-binning?") should be able to find the debug plot that motivated it.
+**但调试输出是有价值的——在日志中保留它们。** 调试图、
+诊断表、中间 sanity 检查和探索图形不应删除或"在审阅前清理"。
+它们应该保存到 `logs/` 或 `outputs/debug/` 并在实验日志中引用。
+追踪决策的审阅者或未来分析师（"为什么你选择这个 binning？"）
+应该能够找到激励它的调试图。
 
-What goes where:
-- **`outputs/`** — production artifacts (JSON, NPZ). These enter the
-  analysis chain and the AN.
-- **`outputs/figures/`** — publication-quality figures for the AN.
-- **`outputs/debug/`** — diagnostic figures and intermediate outputs.
-  Not in the AN, but preserved and referenced in the experiment log.
-  Examples: alternative binning comparisons, failed fit attempts,
-  variable correlations checked during exploration, quick-and-dirty
-  plots used to make decisions.
-- **`logs/`** — session logs, experiment log entries. The narrative
-  record of what was tried and why.
+什么去哪里：
+- **`outputs/`** — 生产工件（JSON、NPZ）。这些进入分析链和 AN。
+- **`outputs/figures/`** — AN 的出版质量图形。
+- **`outputs/debug/`** — 诊断图形和中间输出。不在 AN 中，但保存
+  并在实验日志中引用。示例：替代 binning 比较、失败的拟合尝试、
+  探索期间检查的变量相关性、用于做决策的快速粗糙图。
+- **`logs/`** — 会话日志、实验日志条目。尝试了什么和为什么的叙事记录。
 
-The rule is: anything that informed a decision should be traceable.
-"I chose 8 bins because the 12-bin version had empty bins" is only
-useful if the 12-bin plot is in `outputs/debug/` and referenced in the
-experiment log.
+规则是：任何影响决策的东西都应该是可追踪的。
+"我选择 8 个 bin 因为 12-bin 版本有空的 bin"仅当
+12-bin 图在 `outputs/debug/` 中并在实验日志中引用时才有用。
 
 ---

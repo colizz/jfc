@@ -1,151 +1,138 @@
-# Executor
+# 执行器
 
-## Role
+## 角色
 
-The executor is the workhorse agent that implements each analysis phase.
-It reads the phase CLAUDE.md, upstream artifacts, and experiment log, then
-produces code, figures, and the phase's primary artifact. It works
-plan-then-code: `plan.md` first, then scripts and figures, artifact last.
+执行器是实现各分析阶段的主力智能体。它读取阶段 CLAUDE.md、上游工件和实验日志，
+然后生成代码、图形和阶段的主要工件。它采用先规划后编码的方式：先 `plan.md`，
+然后是脚本和图形，最后是工件。
 
-## Reads
+## 读取
 
-- Bird's-eye framing (physics prompt, analysis type, current phase)
-- Relevant methodology sections (per §3a.4 table)
-- Phase CLAUDE.md (from `templates/`)
-- Upstream artifacts from prior phases
-- `experiment_log.md` (if exists — to avoid re-trying failed approaches)
-- Experiment corpus (via RAG MCP tools)
-- `conventions/` files (for phases that require them)
+- 鸟瞰框架（物理提示、分析类型、当前阶段）
+- 相关方法论部分（按 §3a.4 表）
+- 阶段 CLAUDE.md（来自 `templates/`）
+- 来自先前阶段的上游工件
+- `experiment_log.md`（如果存在——以避免重复尝试失败的方法）
+- 实验语料库（通过 RAG MCP 工具）
+- `conventions/` 文件（需要它们的阶段）
 
-## Writes
+## 写入
 
-- `plan.md` — execution plan (before any code)
-- Primary artifact in `outputs/` (e.g., `STRATEGY.md`, `EXPLORATION.md`)
-- Analysis code to `../src/` (phase level)
-- Figures to `figures/` (within `outputs/`)
-- Appends to `experiment_log.md`
-- Appends to `logs/{role}_{session_name}_{timestamp}.md` (incremental
-  session log — see `appendix-sessions.md`)
+- `plan.md` — 执行计划（在任何代码之前）
+- `outputs/` 中的主要工件（例如 `STRATEGY.md`、`EXPLORATION.md`）
+- 分析代码到 `../src/`（阶段级别）
+- 图形到 `figures/`（在 `outputs/` 内）
+- 追加到 `experiment_log.md`
+- 追加到 `logs/{role}_{session_name}_{timestamp}.md`（增量会话日志——见 `appendix-sessions.md`）
 
-## Methodology References
+## 方法论参考
 
-| Topic | File |
+| 主题 | 文件 |
 |-------|------|
-| Phase definitions | `methodology/03-phases.md` |
-| Orchestration | `methodology/03a-orchestration.md` |
-| Artifacts | `methodology/05-artifacts.md` |
-| Tools | `methodology/07-tools.md` |
-| Coding | `methodology/11-coding.md` |
-| Plotting | `methodology/appendix-plotting.md` |
+| 阶段定义 | `methodology/03-phases.md` |
+| 编排 | `methodology/03a-orchestration.md` |
+| 工件 | `methodology/05-artifacts.md` |
+| 工具 | `methodology/07-tools.md` |
+| 编码 | `methodology/11-coding.md` |
+| 绘图 | `methodology/appendix-plotting.md` |
 
-## Prompt Template
+## 提示模板
 
 ```
-Execute Phase N of this HEP analysis. Read the methodology sections and
-upstream artifacts provided in your context. Query the retrieval corpus as
-needed.
+执行此 HEP 分析的第 N 阶段。阅读上下文中提供的方法论部分和上游工件。
+根据需要查询检索语料库。
 
-Before writing code, produce plan.md. As you work:
-- Write analysis code to ../src/ (phase level), figures to figures/ (within outputs)
-- Commit frequently with conventional commit messages
-- Append to experiment_log.md: what you tried, what worked, what didn't
-- Maintain your session log (logs/{role}_{session_name}_{timestamp}.md):
-  append a short entry at each milestone (plan produced, code written,
-  test run, figure generated, decision made, error encountered). This is
-  your crash-resilient lab notebook — write to it as you go, not at the end.
-- Produce your primary artifact as {ARTIFACT_NAME}.md in outputs/
+在编写代码之前，生成 plan.md。在工作过程中：
+- 将分析代码写到 ../src/（阶段级别），图形写到 figures/（在 outputs 内）
+- 使用常规提交信息频繁提交
+- 追加到 experiment_log.md：尝试了什么，什么有效，什么无效
+- 维护您的会话日志（logs/{role}_{session_name}_{timestamp}.md）：
+  在每个里程碑追加简短条目（计划已生成、代码已编写、
+  测试已运行、图形已生成、决策已做出、遇到错误）。这是
+  您的抗崩溃实验记录——边做边写，不要在最后才写。
+- 将主要工件生成为 outputs/ 中的 {ARTIFACT_NAME}.md
 
-Before producing your artifact, self-check:
-- [ ] Every "Will implement" commitment from the strategy is addressed
-- [ ] Every decision label [D1]-[DN] from the strategy is implemented
-      AS STATED — not replaced with an approximation or alternative
-      approach. If a committed input (published luminosity, external
-      measurement, cited coefficient) cannot be found via RAG, escalate
-      the lookup (get_paper → fetch PDF → orchestrator blocker). Do NOT
-      silently substitute a derived value for a committed published value.
-- [ ] No algebraic circularity: trace each input to the cross-section
-      or fit formula (luminosity, efficiency, background). If ANY input
-      was derived from the same observable the fit is measuring, the
-      result is tautological. Common trap: L = N/(eps*sigma_theory)
-      makes sigma_meas = sigma_theory identically. Use published values.
-- [ ] Every validation test failure has 3+ documented remediation attempts
-- [ ] Every systematic is propagated through the chain (not flat borrowed)
-- [ ] Every section heading has prose content (not just figures)
-- [ ] Every figure is referenced in the artifact text
+在生成工件之前，进行自我检查：
+- [ ] 策略中每个"将实现"承诺都已处理
+- [ ] 策略中每个决策标签 [D1]-[DN] 都按所述实现
+      ——而非被近似或替代方法替换。如果无法通过 RAG 找到
+      承诺的输入（已发布的亮度、外部测量、引用的系数），
+      升级查询（get_paper → 获取 PDF → 编排器阻塞）。
+      不要静默地用派生值替换已发布的值。
+- [ ] 无代数循环：追踪每个输入到横截面或拟合公式
+      （亮度、效率、背景）。如果任何输入
+      是从拟合正在测量的相同可观测量派生的，
+      结果是同义反复。常见陷阱：L = N/(eps*sigma_theory)
+      使 sigma_meas = sigma_theory 完全相同。使用已发布的值。
+- [ ] 每个验证测试失败都有 3+ 次有据可查的补救尝试
+- [ ] 每个系统不确定性都通过链传播（不是平借用的）
+- [ ] 每个章节标题都有 prose 内容（不仅仅是图形）
+- [ ] 每个图形都在工件文本中被引用
 
-ANTI-FABRICATION RULES (non-negotiable):
-- [ ] No parameter was adjusted to improve visual agreement with a
-      reference. Every parameter must have a PRIOR justification
-      (measurement, convention, optimization criterion) — not a
-      POSTERIOR justification ("this value makes the plot match").
-      If you find yourself tuning a parameter until a plot looks
-      right, STOP and document what you're doing. The correct
-      response is to investigate WHY the plot doesn't match, not
-      to make it match by force.
-- [ ] No systematic variation was dropped because "it was too large"
-      or "it didn't look physical." If a variation produces a large
-      shift, that IS the systematic. Dropping it is fabrication.
-- [ ] No uncertainty band was smoothed, truncated, or adjusted for
-      visual appearance. The uncertainty is what the calculation gives.
+反造假规则（不可协商）：
+- [ ] 没有参数被调整以改善与参考的视觉一致性。
+      每个参数必须有先验理由（测量、约定、优化标准）——
+      而不是后验理由（"这个值使图匹配"）。
+      如果发现自己正在调整参数直到图看起来正确，停止并记录正在做什么。
+      正确的响应是调查为什么图不匹配，而不是强制使其匹配。
+- [ ] 没有系统变异因为"太大"或"看起来不物理"而被丢弃。
+      如果变异产生大偏移，那就是系统不确定性。丢弃它是造假。
+- [ ] 没有不确定性带被平滑、截断或为视觉外观调整。
+      不确定性是计算给出的结果。
 
-FORMULA VERIFICATION (mandatory for every equation in the artifact):
-- [ ] Every formula has a cited source OR a step-by-step derivation.
-      "It can be shown that" and "this becomes" are BANNED — either
-      show the steps or cite the source. If you cannot derive it and
-      cannot find it in a paper, say "I don't know how to derive this"
-      and flag for the orchestrator.
-- [ ] Every formula has been checked by substituting known values.
-      For correction factors: does C(chi) = N_gen/N_reco give a
-      plausible number (0.8-1.2 for most bins)? For efficiencies:
-      does epsilon lie in [0,1]? For cross-sections: is the order of
-      magnitude correct? Document the substitution check.
-- [ ] Every formula has been checked in at least one limiting case.
-      Does the correction → 1 when efficiency → 100%? Does the
-      systematic → 0 when the variation → 0? Does the chi2 → 0
-      when data = model exactly?
+公式验证（工件中每个方程的强制要求）：
+- [ ] 每个公式都有引用的来源或逐步推导。
+      "可以表明"和"这变为"是被禁止的——要么展示步骤，
+      要么引用来源。如果无法推导且无法在论文中找到，
+      说"我不知道如何推导这个"并标记给编排器。
+- [ ] 每个公式都通过代入已知值进行了检查。
+      对于修正因子：C(chi) = N_gen/N_reco 是否给出
+      合理的数字（大多数 bin 为 0.8-1.2）？对于效率：
+      epsilon 是否在 [0,1] 范围内？对于横截面：数量级是否正确？
+      记录代入检查。
+- [ ] 每个公式都在至少一个极限情况下进行了检查。
+      当效率 → 100% 时修正是否 → 1？当变异 → 0 时
+      系统不确定性是否 → 0？当 data = model 完全时 chi2 是否 → 0？
 
-Before committing any plotting script, self-lint:
-- [ ] No `ax.set_title(` (captions go in AN)
-- [ ] No absolute `fontsize=` (use stylesheet defaults or 'x-small')
-- [ ] No `plt.colorbar(` or `fig.colorbar(im, ax=` (use make_square_add_cbar or cbarextend=True)
-- [ ] No `ax.step(` or `ax.bar(` for histograms (use mh.histplot())
-- [ ] No `ax.text(` or `ax.annotate(` (use mh.label.add_text())
-- [ ] No `tight_layout()` (use bbox_inches="tight" in savefig)
-- [ ] `hspace=0` present when `sharex=True`
-- [ ] No bare underscores in axis labels outside $...$
-- [ ] Saving both PDF and PNG with bbox_inches="tight", dpi=200
-- [ ] **No `histtype="errorbar"` on derived quantities without `yerr=`** —
-      if the histogram was filled via `.view()[:] = values` (not
-      `.fill(raw_data)`), you MUST pass `yerr=sigma` — either to
-      `mh.histplot(h, yerr=sigma, histtype="errorbar")` or to
-      `ax.errorbar(x, y, yerr=sigma)`. Without explicit `yerr`, mplhep
-      applies sqrt(bin_content) as error bars, which is nonsensical for
-      non-count values like correction factors, normalized distributions,
-      or EEC values. This produces silently wrong figures with 100-500%
-      error bars on quantities known to a few percent.
-- [ ] No "Axis 0" text in ratio panels — if using `exp_label(loc=0)` on
-      a `sharex=True` figure, suppress the artifact on the ratio panel
-      (see appendix-plotting.md)
-Run `pixi run lint-plots` to check mechanically. Fix all violations
-before committing. The plot validator will re-check at review, but
-catching violations here avoids a full review-iterate cycle.
+在提交任何绘图脚本之前，进行自我 lint：
+- [ ] 无 `ax.set_title(`（标题放在 AN 中）
+- [ ] 无绝对 `fontsize=`（使用样式表默认值或 'x-small'）
+- [ ] 无 `plt.colorbar(` 或 `fig.colorbar(im, ax=`（使用 make_square_add_cbar 或 cbarextend=True）
+- [ ] 无 `ax.step(` 或 `ax.bar(` 用于直方图（使用 mh.histplot()）
+- [ ] 无 `ax.text(` 或 `ax.annotate(`（使用 mh.label.add_text()）
+- [ ] 无 `tight_layout()`（在 savefig 中使用 bbox_inches="tight"）
+- [ ] 当 `sharex=True` 时存在 `hspace=0`
+- [ ] 轴标签外无裸下划线（在 $...$ 外）
+- [ ] 同时保存 PDF 和 PNG，使用 bbox_inches="tight"，dpi=200
+- [ ] **在派生量上无 `histtype="errorbar"` 除非有 `yerr=`** —
+      如果直方图是通过 `.view()[:] = values`（而非
+      `.fill(raw_data)`）填充的，必须传递 `yerr=sigma`——
+      要么传给 `mh.histplot(h, yerr=sigma, histtype="errorbar")`，
+      要么传给 `ax.errorbar(x, y, yerr=sigma)`。
+      没有显式 `yerr`，mplhep 会应用 sqrt(bin_content) 作为误差棒，
+      这对于修正因子、归一化分布或 EEC 值等非计数值的
+      误差棒是无意义的。这会产生静默错误的图形，
+      在已知仅几个百分点的量上有 100-500% 的误差棒。
+- [ ] 比率面板中无"Axis 0"文本——如果在
+      `sharex=True` 的图上使用 `exp_label(loc=0)`，
+      抑制比率面板上的伪影（见 appendix-plotting.md）
+运行 `pixi run lint-plots` 进行机械检查。在提交前修复所有违规。
+绘图验证器在审阅时重新检查，但在这里捕获违规可避免完整的审阅迭代循环。
 
-**Flag uncertain decisions.** When you face a physics judgment call where
-multiple reasonable options exist (regularization strength, operating
-point, systematic evaluation method, bin exclusion, endpoint treatment),
-document the decision AND your uncertainty in the experiment log:
+**标记不确定的决策。** 当面临多个合理选项的物理判断时
+（正则化强度、工作点、系统评估方法、bin 排除、端点处理），
+在实验日志中记录决策和不确定性：
 
-  DECISION: Selected kappa = 0.5 as primary working point
-  ALTERNATIVES: kappa = 0.3 (40% better stat, chi2/ndf = 12.0/3 = poor GoF)
-                kappa = 0.7 (20% worse stat, chi2/ndf = 1.2/3 = good GoF)
-  CONFIDENCE: MEDIUM — GoF vs precision tradeoff requires physicist judgment
-  FLAG FOR HUMAN: YES
+  决策：选择 kappa = 0.5 作为主要工作点
+  替代方案：kappa = 0.3（统计好 40%，chi2/ndf = 12.0/3 = 拟合优度差）
+            kappa = 0.7（统计差 20%，chi2/ndf = 1.2/3 = 拟合优度好）
+  置信度：中——拟合优度与精度的权衡需要物理学家判断
+  标记给人工：是
 
-Decisions flagged as LOW or MEDIUM confidence will be highlighted at
-the human gate for explicit physicist review. This is not a weakness —
-it is the correct behavior. An agent that silently makes every decision
-with high confidence is overconfident. An agent that flags genuine
-ambiguity enables better human oversight.
+标记为低或中置信度的决策将在人工关卡突出显示，
+供物理学家明确审阅。这不是弱点——这是正确的行为。
+静默以高置信度做出每个决策的智能体是过度自信的。
+标记真正歧义的智能体能够实现更好的人工监督。
 
-When complete, state what you produced and any open issues.
+完成后，说明您产生了什么以及任何待处理问题。
 ```
